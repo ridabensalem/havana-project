@@ -1,0 +1,101 @@
+x-backend: &backend
+  build:
+    context: ./backend
+    args:
+      DEV: 1
+  image: havana-backend
+  volumes:
+    - ./backend:/app
+  restart: unless-stopped
+
+x-backend-env: &backend-env
+  SECRET_KEY: ${SECRET_KEY:?Copy .env.example to .env first}
+  ALLOWED_HOSTS: ${ALLOWED_HOSTS}
+  CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS}
+  DEMO_MODE: ${DEMO_MODE}
+  DEMO_CLOCK: ${DEMO_CLOCK}
+  DB_NAME: ${DB_NAME}
+  DB_APP_USER: ${DB_APP_USER}
+  DB_APP_PASSWORD: ${DB_APP_PASSWORD}
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?Copy .env.example to .env first}
+      DB_NAME: ${DB_NAME}
+      DB_OWNER_USER: ${DB_OWNER_USER}
+      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD}
+      DB_APP_USER: ${DB_APP_USER}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD}
+    volumes:
+      - ./infra/db:/docker-entrypoint-initdb.d:ro
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP, because the database only listens there once the users exist.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$DB_APP_USER -d $$DB_NAME"]
+      interval: 2s
+      retries: 30
+    restart: unless-stopped
+
+  redis:
+    image: redis:8-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      retries: 30
+    restart: unless-stopped
+
+  api:
+    <<: *backend
+    command: ["./start-api.sh", "--reload"]
+    environment:
+      <<: *backend-env
+      DB_OWNER_USER: ${DB_OWNER_USER}
+      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD}
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/api/v1/health', timeout=4)"]
+      interval: 5s
+      timeout: 5s
+      start_period: 60s
+      start_interval: 1s
+      retries: 6
+
+  worker:
+    <<: *backend
+    command: ["celery", "-A", "config", "worker", "--loglevel=info", "--concurrency=2"]
+    environment: *backend-env
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A config inspect ping -d celery@$$HOSTNAME"]
+      interval: 30s
+      timeout: 15s
+      start_period: 30s
+      start_interval: 3s
+
+  scheduler:
+    <<: *backend
+    command: ["celery", "-A", "config", "beat", "--loglevel=info", "--pidfile="]
+    environment: *backend-env
+    depends_on:
+      api: { condition: service_healthy }
+
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 5s
+      start_period: 20s
+      start_interval: 1s
+    restart: unless-stopped
+
+volumes:
+  db-data:

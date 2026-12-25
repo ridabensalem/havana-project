@@ -1,0 +1,93 @@
+{
+    "openapi": "3.0.3",
+    "info": {
+        "title": "Havana Home Residence",
+        "version": "1.0.0",
+        "description": "All data in this project is invented."
+    },
+    "paths": {
+        "/api/v1/demo/reset": {
+            "post": {
+                "operationId": "demoReset",
+                "description": "Base for addresses that exist only in demo mode.\n\nNo login and no CSRF token, because the design check calls them directly.",
+                "summary": "Restore the invented data (demo mode only)",
+                "tags": [
+                    "demo"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/health": {
+            "get": {
+                "operationId": "health",
+                "summary": "Say whether the database and Redis answer",
+                "tags": [
+                    "core"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Health"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Health"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Health": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "$ref": "#/components/schemas/HealthState"
+                    },
+                    "database": {
+                        "$ref": "#/components/schemas/HealthState"
+                    },
+                    "redis": {
+                        "$ref": "#/components/schemas/HealthState"
+                    }
+                },
+                "required": [
+                    "database",
+                    "redis",
+                    "status"
+                ]
+            },
+            "HealthState": {
+                "enum": [
+                    "ok",
+                    "error"
+                ],
+                "type": "string",
+                "description": "* `ok` - ok\n* `error` - error"
+            }
+        }
+    }
+}

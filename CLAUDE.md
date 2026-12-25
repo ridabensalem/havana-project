@@ -61,10 +61,14 @@ Create these in the first step and keep this list correct.
 docker compose up --build                             whole system at http://localhost:8080
 docker compose exec api pytest                        backend tests
 docker compose exec api ruff check .                  backend lint
+docker compose exec api ruff format --check .         backend formatting
+docker compose exec api mypy .                        backend types
 docker compose exec api lint-imports                  module boundaries
-docker compose exec api python manage.py seed_demo    load the invented data
+docker compose exec api python manage.py seed_demo    load the invented data (from step 4)
+./infra/smoke-test.sh                                 is the running system answering?
 cd frontend && npm test                               frontend tests
-cd frontend && npm run lint
+cd frontend && npm run lint                           lint, formatting and library types
+cd frontend && npm run build                          build and type check the three apps
 cd frontend && npm run api                            regenerate the API client
 cd design/check && npm install && npx playwright install chromium     once
 cd design/check && npm run check -- bed-board         compare one screen with the design

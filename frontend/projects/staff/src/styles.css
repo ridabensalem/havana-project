@@ -1,0 +1,4 @@
+/* No reset: the design relies on browser defaults. See design/DESIGN.md. */
+body {
+  margin: 0;
+}

@@ -1,0 +1,20 @@
+.env
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.import_linter_cache/
+
+# Node and Angular
+node_modules/
+dist/
+.angular/
+coverage/
+
+# Design check pictures of failures
+design/check/results/

@@ -1,0 +1,47 @@
+{
+	admin off
+}
+
+(app) {
+	root * /srv/{args[0]}
+	# A missing file is a 404. Only page addresses fall back to the app.
+	@page {
+		not path_regexp \.[a-z0-9]+$
+		not file
+	}
+	rewrite @page /index.html
+	@hashed path_regexp -[A-Z0-9]{8}\.(js|css|woff2)$
+	@other not path_regexp -[A-Z0-9]{8}\.(js|css|woff2)$
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	header @other Cache-Control no-cache
+	file_server
+}
+
+:80 {
+	encode zstd gzip
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy same-origin
+		-Server
+	}
+
+	@api path /api/* /_allauth/*
+	handle @api {
+		reverse_proxy api:8000
+	}
+
+	redir /staff /staff/ permanent
+	handle_path /staff/* {
+		import app staff
+	}
+
+	redir /outreach /outreach/ permanent
+	handle_path /outreach/* {
+		import app outreach
+	}
+
+	handle {
+		import app public
+	}
+}

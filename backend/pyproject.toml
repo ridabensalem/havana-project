@@ -1,0 +1,74 @@
+[project]
+name = "havana"
+version = "0.1.0"
+description = "Havana Home Residence API and worker"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "celery[redis]~=5.7.0",
+  "django~=5.2.20",
+  "django-celery-beat~=2.9.0",
+  "djangorestframework~=3.18.3",
+  "drf-spectacular~=0.30.0",
+  "psycopg[binary]~=3.3.11",
+  "redis",
+  "uvicorn~=0.58.0",
+]
+
+[dependency-groups]
+dev = [
+  "celery-types",
+  "django-stubs",
+  "djangorestframework-stubs",
+  "import-linter~=2.18",
+  "mypy",
+  "pytest~=9.2",
+  "pytest-django~=4.14",
+  "ruff~=0.17.8",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S", "DJ", "DTZ", "RUF", "TID251"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/*" = ["S101", "S105", "S106"]
+"conftest.py" = ["S101"]
+"config/settings_test.py" = ["S324"]
+"**/migrations/*" = ["RUF012"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"django.utils.timezone.now".msg = "Use modules.core.clock.now()."
+"datetime.datetime.now".msg = "Use modules.core.clock.now()."
+"datetime.datetime.utcnow".msg = "Use modules.core.clock.now()."
+"datetime.date.today".msg = "Use modules.core.clock.now()."
+"django.db.models.functions.Now".msg = "Use modules.core.clock.now()."
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings_test"
+testpaths = ["modules"]
+addopts = "-q --strict-markers"
+cache_dir = "/tmp/pytest"
+
+[tool.mypy]
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+strict = true
+cache_dir = "/tmp/mypy"
+exclude = ["/tests/", "/migrations/", "conftest.py"]
+
+[[tool.mypy.overrides]]
+module = ["django_celery_beat.*"]
+ignore_missing_imports = true
+
+[tool.django-stubs]
+django_settings_module = "config.settings"
+
+[tool.importlinter]
+root_packages = ["config", "modules"]
+contract_types = ["modules_use_api_only: config.import_rules.ModulesUseApiOnly"]
+
+[[tool.importlinter.contracts]]
+name = "Modules use only each other's api.py, and core uses no other module"
+type = "modules_use_api_only"

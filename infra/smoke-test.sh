@@ -1,0 +1,20 @@
+#!/bin/sh
+# Checks a running system from the outside: three apps, health and demo reset.
+set -eu
+url=${APP_URL:-http://localhost:8080}
+
+expect() { # name, wanted, actual
+  if [ "$2" = "$3" ]; then echo "PASS  $1"; else echo "FAIL  $1: wanted '$2', got '$3'"; exit 1; fi
+}
+status() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
+title() { curl -s "$url$1" | sed -n 's:.*<title>\(.*\)</title>.*:\1:p'; }
+
+expect "public app opens" "Havana Home Residence" "$(title /)"
+expect "staff app opens" "Staff console, Havana Home Residence" "$(title /staff/)"
+expect "staff page address opens the staff app" "Staff console, Havana Home Residence" "$(title /staff/sign-in)"
+expect "outreach app opens" "Outreach, Havana Home Residence" "$(title /outreach/)"
+expect "missing file is a 404" 404 "$(status "$url/staff/missing.js")"
+expect "health" '{"status":"ok","database":"ok","redis":"ok"}' "$(curl -s "$url/api/v1/health")"
+expect "API description" 200 "$(status "$url/api/v1/schema/")"
+expect "demo reset" 204 "$(status -X POST "$url/api/v1/demo/reset")"
+expect "unknown API address is a 404" 404 "$(status "$url/api/v1/nothing-here")"

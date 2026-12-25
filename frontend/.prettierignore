@@ -1,0 +1,5 @@
+dist
+.angular
+package-lock.json
+projects/api/openapi.json
+projects/api/src/generated
