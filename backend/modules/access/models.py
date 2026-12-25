@@ -77,6 +77,8 @@ class Site(models.Model):
     name = models.CharField(max_length=120)
     protected = models.BooleanField(default=False)
     timezone = models.CharField(max_length=60, default="UTC")
+    # From the other shelters. Empty if nobody measured it.
+    minutes_by_van = models.PositiveSmallIntegerField(null=True, blank=True)
 
     class Meta:
         constraints: ClassVar = [

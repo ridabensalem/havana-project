@@ -16,6 +16,17 @@ export class Formats {
     return this.format(moment, { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '');
   }
 
+  /** 25 March, from a date without a time */
+  date(day: string): string {
+    const options = { day: 'numeric', month: 'long', timeZone: 'UTC' } as const;
+    return new Intl.DateTimeFormat(this.locale(), options).format(new Date(day));
+  }
+
+  /** a, b and c */
+  list(items: readonly string[]): string {
+    return new Intl.ListFormat(this.locale(), { type: 'conjunction' }).format(items);
+  }
+
   /** −7°, with a real minus sign */
   temperature(degrees: number): string {
     const round = new Intl.NumberFormat(this.locale(), { maximumFractionDigits: 0 });

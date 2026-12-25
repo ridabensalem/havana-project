@@ -5,7 +5,7 @@ from typing import Any
 
 from django.db.backends.postgresql.psycopg_any import DateTimeTZRange
 
-from modules.beds.models import Allocation, Bed, BedState, Kind, Room, RoomKind, WaitlistEntry
+from modules.beds.models import Allocation, Bed, BedState, Bunk, Kind, Room, RoomKind, WaitlistEntry
 from modules.beds.services import BEDS_CHANGED, HOLD_FOR
 from modules.core import clock, live
 from modules.core.demo import demo_id
@@ -37,6 +37,25 @@ def _bed(slug: str, room: Room, label: str, **more: Any) -> Bed:
 def _today(time: str) -> datetime:
     hour, minute = time.split(":")
     return clock.DEMO_EVENING.replace(hour=int(hour), minute=int(minute))
+
+
+def _seed_draft(draft: dict[str, Any]) -> None:
+    """The three beds that the design describes, and the earlier stay of the possible duplicate."""
+    for slug, label, facts in (
+        ("harbour-street", "1-07", {"bunk": Bunk.LOWER, "near_toilets": True, "quiet": True}),
+        ("harbour-street", "1-11", {"bunk": Bunk.UPPER}),
+        ("linden-house", "04", {"bunk": Bunk.LOWER}),
+    ):
+        Bed.objects.filter(id=demo_id("bed", f"{slug}/{label}")).update(**facts)
+    known = draft["possible_duplicate"]
+    left = datetime.fromisoformat(f"{known['last_stay']['date']}T08:00:00Z")
+    Allocation.objects.create(
+        id=demo_id("allocation", known["nickname"]),
+        bed_id=demo_id("bed", f"{known['last_stay']['site']}/04"),
+        kind=Kind.STAY,
+        guest_id=demo_id("guest", known["nickname"]),
+        period=DateTimeTZRange(left - timedelta(hours=14), left),
+    )
 
 
 def seed(data: dict[str, Any]) -> None:
@@ -91,5 +110,6 @@ def seed(data: dict[str, Any]) -> None:
             room = _room(site["slug"], "Room 1", kinds[site["slug"]])
             for number in range(1, site["free_beds"] + 1):
                 _bed(site["slug"], room, f"{number:02}")
+    _seed_draft(data["drafts"]["new_guest"])
     for site_id in _sites(data):
         live.announce(BEDS_CHANGED, site_id)

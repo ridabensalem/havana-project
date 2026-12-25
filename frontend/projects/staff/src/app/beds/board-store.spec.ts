@@ -89,6 +89,15 @@ describe('Bed board store', () => {
     alive(true);
   });
 
+  it('shows someone who was not asked about rooms for every free bed', async () => {
+    store.open('here');
+    await answerBoard(board([bed('1-01')], [waits('Sami', []), waits('Joel')]));
+    const names = () => store.people().map((entry) => entry.who.name);
+    expect(names()).toEqual(['Sami', 'Joel']);
+    store.select('2-01');
+    expect(names()).toEqual(['Sami']);
+  });
+
   it('selects the first free bed and the first person it suits', () => {
     expect(store.selected()?.bed.label).toBe('1-02');
     expect(store.chosen()?.who.name).toBe('Sami');

@@ -37,9 +37,10 @@
       }
     </div>
   </header>
+  <hh-saved-line />
 
   <div class="columns">
-    <section class="board" [attr.aria-label]="t('beds.board')">
+    <section #boardSection class="board" [attr.aria-label]="t('beds.board')">
       @if (board?.rooms?.length) {
         <div class="filters" role="group" [attr.aria-label]="t('beds.filters')">
           @for (filter of filters; track filter) {
@@ -69,7 +70,7 @@
                   [label]="tileLabel(t, bed)"
                   [selected]="bed.id === store.selected()?.bed?.id"
                   [faded]="store.filter() !== 'all' && store.filter() !== bed.status"
-                  (click)="store.select(bed.id)"
+                  (click)="open(bed.id)"
                 >
                   {{ bed.label }}
                 </button>

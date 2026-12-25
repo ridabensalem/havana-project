@@ -13,7 +13,7 @@ const t: Translate = (key, values = {}) => {
 const formats = new Formats('en', 'UTC');
 const entry = (facts: Partial<Waiting>): Waiting => ({
   who: { id: '', name: '', type: 'guest' },
-  fits: [],
+  fits: ['men'],
   source: null,
   since: null,
   coming_by_van: false,
@@ -32,6 +32,7 @@ describe('Sentences on the bed board', () => {
     [{ adults: 1, children: 0 }, 'One adult'],
     [{ adults: 3, children: 4 }, '3 adults and 4 children'],
     [{}, 'Waiting for a bed'],
+    [{ fits: [], source: 'at_door', since }, 'Waiting at the door since 18:25. Room not asked yet'],
   ])('%o is "%s"', (facts, sentence) => {
     expect(whyLine(t, formats, entry(facts))).toBe(sentence);
   });

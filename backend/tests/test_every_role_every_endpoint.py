@@ -17,6 +17,7 @@ from testing import send, signed_in
 EVERYONE = set(Role) | {"visitor"}
 ALL_STAFF = set(Role)
 BED_STAFF = {Role.INTAKE_WORKER, Role.SHELTER_MANAGER}
+INTAKE = {Role.INTAKE_WORKER}
 
 TABLE = {
     ("GET", "health"): EVERYONE,
@@ -30,6 +31,11 @@ TABLE = {
     ("GET", "sites/<slug:slug>/board"): BED_STAFF,
     ("GET", "live"): BED_STAFF,
     ("GET", "cold-plans/current"): BED_STAFF | {Role.OUTREACH_WORKER},
+    ("GET", "consent-options"): INTAKE,
+    ("POST", "guests"): INTAKE,
+    ("POST", "guests/duplicate-check"): INTAKE,
+    ("POST", "bed-suggestions"): INTAKE,
+    ("DELETE", "merges/<uuid:merge_id>"): BED_STAFF,
     ("POST", "bed-holds"): BED_STAFF,
     ("DELETE", "bed-holds/<uuid:allocation_id>"): BED_STAFF,
     ("POST", "bed-holds/<uuid:allocation_id>/move"): BED_STAFF,
@@ -46,6 +52,12 @@ def example(world, method, route):
         return route, {"persona": "dana"}
     if route == "session":
         return route, {"shared_computer": True}
+    if route in ("guests", "guests/duplicate-check", "bed-suggestions"):
+        return route, {"site": "here", "nickname": "Invented", "fits": ["men"]}
+    if route.startswith("merges"):
+        helper = signed_in(world.staff(Role.INTAKE_WORKER))
+        body = {"site": "here", "nickname": "Invented", "same_as": world.guest().pk}
+        return f"merges/{send(helper, 'POST', 'guests', body).json()['merge']}", {}
     if route == "live":
         return "live?site=here", {}
     if not route.startswith(("bed", "stays", "sites")):

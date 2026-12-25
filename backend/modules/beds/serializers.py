@@ -3,9 +3,13 @@ from typing import Any
 from rest_framework import serializers
 
 from modules.beds.models import Allocation, Kind, RoomKind, Source
+from modules.core import clock
+from modules.guests.api import Need, Purpose, Recipient
 
 STATUSES = ("free", "held", "occupied", "cleaning", "closed")
 WHO = ("guest", "household")
+HERE = ("waiting", "staying")
+FAMILY_AT_MOST = 12
 
 Plain = serializers.Serializer[Any]
 
@@ -110,6 +114,138 @@ class BoardSerializer(Plain):
     rooms = BoardRoomSerializer(many=True)
     waiting = WaitingSerializer(many=True)
     other_shelters = OtherShelterSerializer(many=True)
+
+
+class ConsentAnswerSerializer(Plain):
+    purpose = serializers.ChoiceField(choices=Purpose.choices)
+    agreed = serializers.BooleanField()
+
+
+class FamilyMemberSerializer(Plain):
+    """Someone who is here already, or a nickname."""
+
+    guest = serializers.UUIDField(required=False)
+    nickname = serializers.CharField(max_length=80, required=False)
+    is_child = serializers.BooleanField(default=False)
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        if ("guest" in attrs) == ("nickname" in attrs):
+            raise serializers.ValidationError("Name one guest or one nickname.")
+        return attrs
+
+
+class DraftSerializer(Plain):
+    """What the form knows so far."""
+
+    site = serializers.SlugField()
+    # Someone on the waiting list whose record this form completes.
+    guest = serializers.UUIDField(required=False)
+    nickname = serializers.CharField(max_length=80, allow_blank=True, default="")
+    legal_name = serializers.CharField(max_length=160, allow_blank=True, default="")
+    birth_year = serializers.IntegerField(min_value=1900, allow_null=True, default=None)
+    birth_year_about = serializers.BooleanField(default=False)
+    speaks = serializers.CharField(max_length=160, allow_blank=True, default="")
+    needs = serializers.ListField(
+        child=serializers.ChoiceField(choices=Need.choices), max_length=10, default=list
+    )
+    # The kinds of room that suit them. Empty if nobody has asked yet.
+    fits = serializers.ListField(
+        child=serializers.ChoiceField(choices=RoomKind.choices), max_length=4, default=list
+    )
+    family = FamilyMemberSerializer(many=True, default=list)
+
+    def validate_family(self, value: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        if len(value) > FAMILY_AT_MOST:
+            raise serializers.ValidationError("This family is too large for one form.")
+        return value
+
+    def validate_birth_year(self, value: int | None) -> int | None:
+        if value and value > clock.now().year:
+            raise serializers.ValidationError("This year is in the future.")
+        return value
+
+
+class RegistrationSerializer(DraftSerializer):
+    nickname = serializers.CharField(max_length=80)
+    consents = ConsentAnswerSerializer(many=True, default=list)
+    # A person decided that this is the same guest.
+    same_as = serializers.UUIDField(required=False)
+    beds = serializers.ListField(
+        child=serializers.UUIDField(), max_length=1 + FAMILY_AT_MOST, default=list
+    )
+    first_suggestion = serializers.UUIDField(required=False)
+    why_not_first = serializers.CharField(max_length=300, allow_blank=True, default="")
+
+    def validate_consents(self, value: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        if len({answer["purpose"] for answer in value}) != len(value):
+            raise serializers.ValidationError("Answer each question once.")
+        return value
+
+
+class RegisteredSerializer(Plain):
+    """No names, because a repeat of the request gets this answer again."""
+
+    guest = serializers.UUIDField()
+    merge = serializers.UUIDField(allow_null=True)
+    beds = serializers.ListField(child=serializers.UUIDField())
+    ends_at = serializers.DateTimeField(allow_null=True)
+
+
+class LastStaySerializer(Plain):
+    site = serializers.CharField()
+    on = serializers.DateField()
+
+
+class MatchSerializer(Plain):
+    guest = serializers.UUIDField()
+    nickname = serializers.CharField()
+    birth_year = serializers.IntegerField(allow_null=True)
+    birth_year_about = serializers.BooleanField()
+    speaks = serializers.CharField(allow_blank=True)
+    here = serializers.ChoiceField(choices=HERE, allow_null=True)
+    last_stay = LastStaySerializer(allow_null=True)
+    reasons = serializers.ListField(child=serializers.CharField())
+
+
+class MatchesSerializer(Plain):
+    matches = MatchSerializer(many=True)
+
+
+class ReasonSerializer(Plain):
+    code = serializers.CharField()
+    value = serializers.CharField(allow_null=True)
+
+
+class SuggestedBedSerializer(Plain):
+    bed = serializers.UUIDField()
+    label = serializers.CharField()  # type: ignore[assignment]
+
+
+class SuggestionSerializer(Plain):
+    beds = SuggestedBedSerializer(many=True)
+    room = serializers.CharField()
+    site = serializers.CharField()
+    # At another shelter.
+    elsewhere = serializers.BooleanField()
+    # False while the bed is being cleaned. It cannot be held yet.
+    ready = serializers.BooleanField()
+    good = ReasonSerializer(many=True)
+    bad = ReasonSerializer(many=True)
+
+
+class SuggestionsSerializer(Plain):
+    suggestions = SuggestionSerializer(many=True)
+
+
+class ConsentOptionSerializer(Plain):
+    purpose = serializers.ChoiceField(choices=Purpose.choices)
+    recipient = serializers.ChoiceField(choices=Recipient.choices)
+    ends_on = serializers.DateField(allow_null=True)
+
+
+class ConsentOptionsSerializer(Plain):
+    shelters = serializers.IntegerField()
+    options = ConsentOptionSerializer(many=True)
 
 
 def read(serializer: type[Plain], data: Any) -> dict[str, Any]:

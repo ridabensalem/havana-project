@@ -14,6 +14,7 @@ class SiteName:
     organisation_id: str
     protected: bool
     timezone: str
+    minutes_by_van: int | None
 
 
 @dataclass(frozen=True)

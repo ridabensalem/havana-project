@@ -19,6 +19,13 @@ const READY: Partial<Record<string, Routes>> = {
       loadComponent: () => import('./beds/beds').then((m) => m.Beds),
     },
   ],
+  'guests/new': [
+    {
+      path: '',
+      resolve: { demo: isDraftInDemo },
+      loadComponent: () => import('./guests/new-guest').then((m) => m.NewGuest),
+    },
+  ],
 };
 
 export const routes: Routes = [

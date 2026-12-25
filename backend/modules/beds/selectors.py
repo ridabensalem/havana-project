@@ -53,6 +53,20 @@ def other_free_beds(
     ]
 
 
+def who_has_a_bed(ids: Iterable[UUID | None], now: datetime) -> set[UUID]:
+    """Which of these guests and households have a held bed or a stay."""
+    wanted = {item for item in ids if item}
+    rows = Allocation.objects.filter(active(now)).filter(
+        Q(guest_id__in=wanted) | Q(household_id__in=wanted)
+    )
+    return {
+        who
+        for pair in rows.values_list("guest_id", "household_id")
+        for who in pair
+        if who is not None
+    }
+
+
 def _status(bed: Bed, allocation: Allocation | None) -> str:
     if allocation:
         return "held" if allocation.kind == Kind.HOLD else "occupied"
@@ -75,19 +89,26 @@ class _Names:
 
 def _waiting(site: SiteName, now: datetime) -> list[WaitlistEntry]:
     """Someone with a held bed comes back by themselves when the hold ends."""
-    has_bed = Allocation.objects.filter(active(now)).filter(
-        Q(guest_id=OuterRef("guest_id")) | Q(household_id=OuterRef("household_id"))
-    )
     door_first = Case(
         *(When(source=source, then=place) for place, source in enumerate(Source.values)),
         default=len(Source.values),
         output_field=IntegerField(),
     )
-    return list(
-        WaitlistEntry.objects.filter(~Exists(has_bed), site_id=site.id, closed_at=None).order_by(
+    entries = list(
+        WaitlistEntry.objects.filter(site_id=site.id, closed_at=None).order_by(
             door_first, F("since").asc(nulls_last=True), "id"
         )
     )
+    with rls.system():  # The bed may be at another shelter, where staff here see nothing.
+        have_bed = who_has_a_bed([entry.guest_id or entry.household_id for entry in entries], now)
+    # Two linked records can both have an entry. The first one counts.
+    first = {entry.guest_id or entry.household_id: entry for entry in reversed(entries)}
+    return [
+        entry
+        for entry in entries
+        if first[entry.guest_id or entry.household_id] is entry
+        and (entry.guest_id or entry.household_id) not in have_bed
+    ]
 
 
 def _other_shelters(site: SiteName) -> list[dict[str, Any]]:

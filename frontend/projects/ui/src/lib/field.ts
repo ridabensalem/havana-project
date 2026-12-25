@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  input,
+  output,
+} from '@angular/core';
 
 /** `<label hhField>Nickname<input hhInput /></label>` */
 @Component({
@@ -18,7 +25,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 })
 export class Field {}
 
-/** A real input, so forms, autofill and screen readers work as usual. */
+/** A real input, so forms, autofill and screen readers work as usual. `(typed)` gives its text. */
 @Component({
   selector: 'input[hhInput]',
   template: '',
@@ -37,9 +44,13 @@ export class Field {}
       font-size: 16px;
     }
   `,
+  host: { '(input)': 'typed.emit(element.value)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TextInput {}
+export class TextInput {
+  protected readonly element = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
+  readonly typed = output<string>();
+}
 
 /** `<input type="checkbox" hhCheckbox [size]="24" />` */
 @Component({

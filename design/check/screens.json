@@ -27,12 +27,21 @@
     { "id": "bed-board-loading", "route": "/staff/beds?draft=demo&state=loading", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
     { "id": "bed-board-load-failed", "route": "/staff/beds?draft=demo&state=load-failed", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
     { "id": "bed-board-no-beds", "route": "/staff/beds?draft=demo&state=no-beds", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "bed-board-saved", "route": "/staff/beds?draft=demo&state=saved", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
     { "id": "new-guest", "route": "/staff/guests/new?draft=demo", "persona": "dana", "at": ["console", "phone"], "states": {
       "start": [],
       "same-person": [{ "button": "^Same person$" }],
       "other-person": [{ "button": "^Different person$" }],
       "second-bed": [{ "button": "^Linden House 04" }]
     } },
+    { "id": "new-guest-empty", "route": "/staff/guests/new?draft=demo&state=empty", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "new-guest-no-nickname", "route": "/staff/guests/new?draft=demo&state=no-nickname", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "new-guest-family-open", "route": "/staff/guests/new?draft=demo&state=family-open", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "new-guest-family-linked", "route": "/staff/guests/new?draft=demo&state=family-linked", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "new-guest-bed-taken", "route": "/staff/guests/new?draft=demo&state=bed-taken", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "new-guest-bed-cleaning", "route": "/staff/guests/new?draft=demo&state=bed-cleaning", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "new-guest-no-bed-fits", "route": "/staff/guests/new?draft=demo&state=no-bed-fits", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "new-guest-not-saved", "route": "/staff/guests/new?draft=demo&state=not-saved", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
     { "id": "arrivals", "route": "/staff/arrivals", "persona": "dana", "at": ["console", "phone"], "states": {
       "start": [],
       "checked-in": [{ "button": "^Check in Emil$" }],

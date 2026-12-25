@@ -13,8 +13,11 @@ import {
   LiveEvents,
   markBedReady,
   releaseBed,
+  RoomKind,
+  Waiting,
   Who,
 } from 'api';
+import { after, codeOf, inTime, isNoAnswer } from '../answers';
 
 export type Filter = 'all' | BoardBed['status'];
 export type Connection = 'live' | 'checking' | 'lost';
@@ -35,8 +38,10 @@ interface Asked {
 
 /** How often to look again by itself, in milliseconds. */
 const LOOK_AGAIN: Record<Connection, number> = { live: 60_000, checking: 15_000, lost: 5_000 };
-const NO_ANSWER_AFTER = 10_000;
 const PROBLEMS: readonly string[] = ['guest_has_bed', 'bed_not_ready'];
+
+/** If nobody has asked yet which rooms suit someone, staff see them for every free bed. */
+const suits = ({ fits }: Waiting, kind: RoomKind) => !fits.length || fits.includes(kind);
 
 /** What the bed board knows. A bed changes on screen only after the server says so. */
 @Injectable()
@@ -76,7 +81,7 @@ export class BoardStore {
   /** Who is waiting and suits the room of the selected bed. */
   readonly people = computed(() => {
     const kind = this.selected()?.room.kind;
-    return this.board()?.waiting.filter((entry) => kind && entry.fits.includes(kind)) ?? [];
+    return this.board()?.waiting.filter((entry) => kind && suits(entry, kind)) ?? [];
   });
   readonly chosen = computed(
     () => this.people().find((entry) => entry.who.id === this.chosenId()) ?? this.people()[0],
@@ -95,9 +100,9 @@ export class BoardStore {
   });
   readonly suggestions = computed<Place[]>(() => {
     const [who, here] = [this.taken(), this.selected()];
-    const fits = this.board()?.waiting.find((entry) => entry.who.id === who?.id)?.fits ?? [];
+    const entry = this.board()?.waiting.find((waiting) => waiting.who.id === who?.id);
     const free = this.places().filter(
-      ({ bed, room }) => bed.status === 'free' && fits.includes(room.kind),
+      ({ bed, room }) => bed.status === 'free' && !!entry && suits(entry, room.kind),
     );
     const other = (place: Place) => Number(place.room.kind !== here?.room.kind);
     return free.sort((a, b) => other(a) - other(b)).slice(0, 3);
@@ -125,8 +130,10 @@ export class BoardStore {
     });
   }
 
-  open(site: string): void {
+  /** `selected`: a bed that was just held on another page. */
+  open(site: string, selected?: string): void {
     this.site = site;
+    if (selected) this.selectedId.set(selected);
     void this.refresh();
     this.stop = this.events.follow(
       site,
@@ -331,27 +338,4 @@ export class BoardStore {
     const code = codeOf(error);
     this.problem.set(PROBLEMS.includes(code) ? (code as Problem) : 'changed');
   }
-}
-
-function codeOf(error: unknown): string {
-  const body =
-    error instanceof HttpErrorResponse ? (error.error as { code?: string } | null) : null;
-  return body?.code ?? '';
-}
-
-/** The request may or may not have arrived. */
-function isNoAnswer(error: unknown): boolean {
-  return !(error instanceof HttpErrorResponse) || [0, 502, 503, 504].includes(error.status);
-}
-
-const after = <T>(time: number, value: T) =>
-  new Promise<T>((resolve) => setTimeout(resolve, time, value));
-
-function inTime<T>(work: Promise<T>): Promise<T> {
-  const late = new Promise<never>((_, reject) => {
-    const timer = setTimeout(() => reject(new Error('No answer in time')), NO_ANSWER_AFTER);
-    const stop = () => clearTimeout(timer);
-    work.then(stop, stop);
-  });
-  return Promise.race([work, late]);
 }

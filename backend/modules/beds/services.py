@@ -16,8 +16,8 @@ from django.http import Http404
 
 from modules.access.api import Actor, SiteName, record
 from modules.beds.models import Allocation, Bed, BedState, Kind, WaitlistEntry
-from modules.beds.selectors import allocations_of, beds_of, other_free_beds
-from modules.core import clock, live
+from modules.beds.selectors import BED_ROLES, allocations_of, beds_of, other_free_beds
+from modules.core import clock, live, rls
 from modules.core.errors import ApiError
 from modules.guests import api as guests
 
@@ -138,6 +138,37 @@ def hold(
     return allocation
 
 
+def lock_beds_anywhere(actor: Actor, ids: Collection[UUID]) -> dict[UUID, Bed]:
+    """Also beds at the other shelters of the organisation, but never at a protected one.
+
+    Staff cannot see those beds, so the system asks the database instead of the person.
+    """
+    organisations = {held.organisation_id for held in actor.held if held.role in BED_ROLES}
+    allowed = Q(room__site_id__in=actor.site_ids(*BED_ROLES)) | Q(
+        room__site__organisation_id__in=organisations, room__site__protected=False
+    )
+    with rls.system():
+        beds = {
+            bed.pk: bed
+            for bed in Bed.objects.select_related("room__site")
+            .select_for_update(of=("self",))
+            .filter(allowed, pk__in=ids)
+            .order_by("pk")
+        }
+    if len(beds) != len(set(ids)):
+        raise Http404
+    return beds
+
+
+def hold_for(actor: Actor, beds: dict[UUID, Bed], guest_ids: dict[UUID, UUID]) -> None:
+    """Hold several locked beds at once, guest by bed: all of them or none."""
+    now = clock.now()
+    with rls.system():
+        for bed_id, bed in beds.items():
+            allocation = _allocate(bed, Kind.HOLD, guest_ids[bed_id], None, now)
+            _record("bed_held", actor, allocation, bed)
+
+
 def _lock_allocation(actor: Actor, allocation_id: UUID, *more_beds: UUID) -> tuple[Allocation, Bed]:
     found = _find(actor, allocation_id)
     beds = _lock_beds(actor, [found.bed_id, *more_beds])
@@ -172,9 +203,10 @@ def check_in(actor: Actor, hold_id: UUID) -> Allocation:
         allocation.save(update_fields=["kind", "period"])
     else:
         allocation = _allocate(bed, Kind.STAY, *who, now)
-    WaitlistEntry.objects.filter(
-        Q(guest_id=who[0]) if who[0] else Q(household_id=who[1]), closed_at=None
-    ).update(closed_at=now)
+    with rls.system():  # They may have waited at another shelter.
+        WaitlistEntry.objects.filter(
+            Q(guest_id=who[0]) if who[0] else Q(household_id=who[1]), closed_at=None
+        ).update(closed_at=now)
     _record("checked_in", actor, allocation, bed)
     return allocation
 

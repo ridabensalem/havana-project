@@ -67,6 +67,19 @@ export class BedPanel {
     this.keepPlace();
   }
 
+  showIfBelow(board: HTMLElement): void {
+    afterNextRender(
+      () => {
+        const heading = this.heading()?.nativeElement;
+        if (!heading) return;
+        if (heading.getBoundingClientRect().top < board.getBoundingClientRect().bottom) return;
+        heading.focus({ preventScroll: true });
+        (heading.closest('aside') ?? heading).scrollIntoView({ block: 'start' });
+      },
+      { injector: this.injector },
+    );
+  }
+
   /** The button that was pressed is often gone. Keyboard users go on from the bed's name. */
   private keepPlace(): void {
     afterNextRender(

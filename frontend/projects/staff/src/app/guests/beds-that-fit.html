@@ -1,0 +1,126 @@
+<ng-container *transloco="let t">
+  <h2 hhSectionHeading>{{ t('newGuest.beds.heading') }}</h2>
+  <p class="muted">{{ t('newGuest.beds.youDecide') }}</p>
+
+  @if (store.askRooms()) {
+    <div class="group" role="group" [attr.aria-label]="t('newGuest.beds.whichRooms')">
+      <span class="label">{{ t('newGuest.beds.whichRooms') }}</span>
+      <div class="chips">
+        @for (kind of roomKinds; track kind) {
+          <button
+            type="button"
+            hhChip
+            [pressed]="store.fits().includes(kind)"
+            (click)="toggleRoom(kind)"
+          >
+            {{ t('beds.kind.' + kind) }}
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  @if (store.lost(); as lost) {
+    <hh-message kind="problem" icon="warning">{{
+      t('newGuest.lost.' + lost.code, { bed: bedName(t, lost.suggestion) })
+    }}</hh-message>
+    <div>{{ t('newGuest.lost.hint') }}</div>
+  }
+  @if (store.problem(); as problem) {
+    <hh-message kind="problem" icon="warning">{{ t('newGuest.problem.' + problem) }}</hh-message>
+  }
+
+  @if (!store.roomsAsked()) {
+    <p class="small">{{ t('newGuest.beds.askFirst') }}</p>
+  } @else if (store.suggestionsFailed()) {
+    <p class="small" role="status">{{ t('newGuest.beds.failed') }}</p>
+  } @else {
+    @for (item of store.suggestions(); track keyOf(item)) {
+      <button
+        type="button"
+        hhChoice="roomy"
+        [pressed]="item === store.chosen()"
+        (click)="store.choose(item)"
+      >
+        <span class="bed">
+          <span>{{ bedName(t, item) }}</span>
+          <span>{{ item === store.chosen() ? t('newGuest.beds.chosen') : '' }}</span>
+        </span>
+        <span class="good">{{ goodText(t, formats(), item) }}</span>
+        <span class="bad">{{ badText(t, item) }}</span>
+      </button>
+    } @empty {
+      @if (store.suggestions()) {
+        <div role="status">
+          <strong>{{ t('newGuest.beds.none') }}</strong><br />{{
+            store.nickname().trim()
+              ? t('newGuest.beds.noneHint', { name: store.nickname().trim() })
+              : t('newGuest.beds.noneHintNoName')
+          }}
+        </div>
+      } @else {
+        <p class="small" role="status">{{ t('newGuest.beds.looking') }}</p>
+      }
+    }
+  }
+
+  @if (store.notFirst()) {
+    <label hhField
+      >{{ t('newGuest.beds.whyNotFirst')
+      }}<input
+        id="why"
+        hhInput
+        type="text"
+        autocomplete="off"
+        maxlength="300"
+        [placeholder]="t('newGuest.beds.fewWords')"
+        [attr.aria-invalid]="store.invalid() === 'why' || null"
+        [value]="store.why()"
+        (typed)="store.why.set($event)"
+      />
+      @if (store.invalid() === 'why') {
+        <span class="wrong">{{ t('newGuest.invalid.why') }}</span>
+      }
+    </label>
+  }
+
+  @if (store.unanswered()) {
+    <div class="unanswered" role="status">
+      <strong>{{ t('newGuest.unanswered.title') }}</strong>
+      <span>{{ t('newGuest.unanswered.text') }}</span>
+    </div>
+  }
+
+  @if (store.chosen(); as chosen) {
+    <button
+      type="button"
+      hhButton="primary"
+      [attr.aria-disabled]="!chosen.ready || store.stopped() || null"
+      (click)="save.emit(true)"
+    >
+      {{
+        chosen.beds.length > 1
+          ? t('newGuest.beds.saveSeveral', { n: chosen.beds.length })
+          : t('newGuest.beds.save', { bed: bedName(t, chosen) })
+      }}
+    </button>
+    @if (!chosen.ready) {
+      <p class="small">{{ t('newGuest.beds.cleaning') }}</p>
+    }
+  } @else if (!store.suggestions()) {
+    <button type="button" hhButton="primary" aria-disabled="true">
+      {{ t('newGuest.beds.saveAny') }}
+    </button>
+  }
+  <button
+    type="button"
+    hhButton="secondary"
+    [attr.aria-disabled]="store.stopped() || null"
+    (click)="save.emit(false)"
+  >
+    {{ t('newGuest.beds.saveWithout') }}
+  </button>
+  <p class="logged">
+    <svg hhIcon="lock" [size]="18"></svg><span>{{ t('newGuest.logged') }}</span>
+  </p>
+</ng-container>

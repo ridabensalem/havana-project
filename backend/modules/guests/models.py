@@ -1,6 +1,20 @@
 import uuid
+from typing import ClassVar
 
+from django.contrib.postgres.fields import ArrayField
+from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models
+
+from modules.guests.consent import Purpose, Recipient
+
+
+class Need(models.TextChoices):
+    LOWER_BUNK = "lower_bunk"
+    STEP_FREE = "step_free"
+    QUIET_SPOT = "quiet_spot"
+    MEDICINE_FRIDGE = "medicine_fridge"
+    PET = "pet"
+    INTERPRETER = "interpreter"
 
 
 class Household(models.Model):
@@ -17,11 +31,73 @@ class Household(models.Model):
 
 
 class Guest(models.Model):
-    """A nickname is enough to get a bed. Step 6 adds the optional answers."""
+    """Only a nickname is needed. Everything else can stay empty."""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     organisation = models.ForeignKey("access.Organisation", on_delete=models.PROTECT)
     nickname = models.CharField(max_length=80)
+    legal_name = models.CharField(max_length=160, blank=True)
+    birth_year = models.PositiveSmallIntegerField(null=True, blank=True)
+    birth_year_about = models.BooleanField(default=False)
+    speaks = models.CharField(max_length=160, blank=True)
+    needs = ArrayField(
+        models.CharField(max_length=20, choices=Need.choices), default=list, blank=True
+    )
+    is_child = models.BooleanField(default=False)
+    household = models.ForeignKey(
+        Household, on_delete=models.SET_NULL, null=True, blank=True, related_name="members"
+    )
+    # Set while this record is part of another one. Undoing the merge empties it again.
+    merged_into = models.ForeignKey(
+        "self", on_delete=models.CASCADE, null=True, blank=True, related_name="+"
+    )
+
+    def __str__(self) -> str:
+        return str(self.id)
+
+
+class GuestAlias(models.Model):
+    """An earlier nickname."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    guest = models.ForeignKey(Guest, on_delete=models.CASCADE, related_name="aliases")
+    nickname = models.CharField(max_length=80)
+
+    def __str__(self) -> str:
+        return str(self.id)
+
+
+class Consent(models.Model):
+    """One answer to one question. The newest answer to a question counts."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    guest = models.ForeignKey(Guest, on_delete=models.CASCADE, related_name="consents")
+    purpose = models.CharField(max_length=30, choices=Purpose.choices)
+    recipient = models.CharField(max_length=30, choices=Recipient.choices)
+    agreed = models.BooleanField()
+    answered_at = models.DateTimeField()
+    # The last day. Empty for a yes that lasts while the guest stays, and for every no.
+    ends_on = models.DateField(null=True, blank=True)
+
+    def __str__(self) -> str:
+        return str(self.id)
+
+
+class Merge(models.Model):
+    """What one merge moved and changed, so that undo can put it back."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    kept = models.ForeignKey(Guest, on_delete=models.CASCADE, related_name="+")
+    merged = models.ForeignKey(Guest, on_delete=models.CASCADE, related_name="+")
+    # Where it was made. Staff of that shelter may undo it.
+    site_id = models.UUIDField()
+    made_by = models.UUIDField(null=True)
+    made_at = models.DateTimeField()
+    undone_at = models.DateTimeField(null=True, blank=True)
+    moved = models.JSONField(encoder=DjangoJSONEncoder)
+
+    class Meta:
+        indexes: ClassVar = [models.Index(fields=["kept", "undone_at"], name="merges_of_guest")]
 
     def __str__(self) -> str:
         return str(self.id)

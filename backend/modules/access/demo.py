@@ -27,6 +27,7 @@ def seed(data: dict[str, Any]) -> None:
                 "name": site["name"],
                 "protected": site["protected"],
                 "timezone": data["timezone"],
+                "minutes_by_van": site.get("minutes_away_by_van"),
             },
         )
     people = [demo_id("staff", person["persona"]) for person in data["staff"]]

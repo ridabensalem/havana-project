@@ -25,6 +25,11 @@ class Kind(models.TextChoices):
     STAY = "stay"
 
 
+class Bunk(models.TextChoices):
+    LOWER = "lower"
+    UPPER = "upper"
+
+
 class Source(models.TextChoices):
     AT_DOOR = "at_door"
     OUTREACH = "outreach"
@@ -54,6 +59,10 @@ class Bed(models.Model):
     label = models.CharField(max_length=20)
     state = models.CharField(max_length=20, choices=BedState.choices, default=BedState.READY)
     closed_reason = models.CharField(max_length=40, blank=True)
+    # Empty or false means that nobody recorded it, not that it is not so.
+    bunk = models.CharField(max_length=10, choices=Bunk.choices, blank=True)
+    near_toilets = models.BooleanField(default=False)
+    quiet = models.BooleanField(default=False)
 
     class Meta:
         constraints: ClassVar = [
@@ -119,7 +128,7 @@ class WaitlistEntry(models.Model):
     household = models.ForeignKey(
         "guests.Household", on_delete=models.PROTECT, null=True, blank=True
     )
-    # The kinds of room that suit them.
+    # The kinds of room that suit them. Empty if nobody has asked yet.
     fits = ArrayField(models.CharField(max_length=20, choices=RoomKind.choices))
     source = models.CharField(max_length=20, choices=Source.choices, blank=True)
     since = models.DateTimeField(null=True, blank=True)

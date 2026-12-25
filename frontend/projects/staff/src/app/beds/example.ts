@@ -1,4 +1,5 @@
 import { Board, BoardBed, Who } from 'api';
+import { JustRegistered } from '../guests/just-registered';
 import { BoardStore } from './board-store';
 
 /** Changes one bed of the demo evening, and counts again. */
@@ -18,7 +19,12 @@ function withHeld(board: Board, label: string, who: Who): Board {
  * `?draft=demo&state=taken`: states that are hard to reach on purpose, for the design check.
  * It starts from the real demo evening and works only in demo mode.
  */
-export async function show(store: BoardStore, site: string, state: string | null): Promise<void> {
+export async function show(
+  store: BoardStore,
+  site: string,
+  state: string | null,
+  tell: (result: JustRegistered) => void,
+): Promise<void> {
   if (state === 'loading') return;
   if (state === 'load-failed') {
     store.pose({ failed: true });
@@ -44,6 +50,16 @@ export async function show(store: BoardStore, site: string, state: string | null
         selected: id('1-07'),
         taken: sami,
       });
+      break;
+    case 'saved':
+      if (!sami) break;
+      tell({
+        name: 'Sami',
+        held: { what: 'Bed 1-07', many: false, until: '18:55', bed: '' },
+        linkedTo: 'Samy',
+        merge: 'example',
+      });
+      store.pose({ board: withHeld(board, '1-07', sami), coldPlan, selected: id('1-07') });
       break;
     case 'nobody-waiting':
       store.pose({ board: { ...board, waiting: [] }, coldPlan });

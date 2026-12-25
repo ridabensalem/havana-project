@@ -180,6 +180,43 @@
                 }
             }
         },
+        "/api/v1/bed-suggestions": {
+            "post": {
+                "operationId": "suggestBeds",
+                "description": "Names are sent in the body, never in the address, so they stay out of logs.",
+                "summary": "Up to three beds that suit someone, with reasons for and against",
+                "tags": [
+                    "beds"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Draft"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Suggestions"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/beds/{bed_id}/ready": {
             "post": {
                 "operationId": "markBedReady",
@@ -238,6 +275,33 @@
                 }
             }
         },
+        "/api/v1/consent-options": {
+            "get": {
+                "operationId": "consentOptions",
+                "description": "Names are sent in the body, never in the address, so they stay out of logs.",
+                "summary": "What a guest can agree to share today, with whom and until when",
+                "tags": [
+                    "guests"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConsentOptions"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/demo/login": {
             "post": {
                 "operationId": "demoLogin",
@@ -281,6 +345,91 @@
                 "responses": {
                     "204": {
                         "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/guests": {
+            "post": {
+                "operationId": "registerGuest",
+                "description": "Names are sent in the body, never in the address, so they stay out of logs.",
+                "summary": "Save a guest with consent, family and beds: everything or nothing",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "guests"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Registration"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Registered"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/guests/duplicate-check": {
+            "post": {
+                "operationId": "checkDuplicates",
+                "description": "Names are sent in the body, never in the address, so they stay out of logs.",
+                "summary": "Guests who may be the same person, with the reasons. Changes nothing",
+                "tags": [
+                    "guests"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Draft"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Matches"
+                                }
+                            }
+                        },
+                        "description": ""
                     }
                 }
             }
@@ -339,6 +488,37 @@
                             }
                         },
                         "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/merges/{merge_id}": {
+            "delete": {
+                "operationId": "undoMerge",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Separate two linked records again",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "merge_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "guests"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
                     }
                 }
             }
@@ -850,6 +1030,78 @@
                     "opened_at"
                 ]
             },
+            "ConsentAnswer": {
+                "type": "object",
+                "properties": {
+                    "purpose": {
+                        "$ref": "#/components/schemas/ConsentPurpose"
+                    },
+                    "agreed": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "agreed",
+                    "purpose"
+                ]
+            },
+            "ConsentOption": {
+                "type": "object",
+                "properties": {
+                    "purpose": {
+                        "$ref": "#/components/schemas/ConsentPurpose"
+                    },
+                    "recipient": {
+                        "$ref": "#/components/schemas/ConsentRecipient"
+                    },
+                    "ends_on": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "ends_on",
+                    "purpose",
+                    "recipient"
+                ]
+            },
+            "ConsentOptions": {
+                "type": "object",
+                "properties": {
+                    "shelters": {
+                        "type": "integer"
+                    },
+                    "options": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ConsentOption"
+                        }
+                    }
+                },
+                "required": [
+                    "options",
+                    "shelters"
+                ]
+            },
+            "ConsentPurpose": {
+                "enum": [
+                    "bed_and_stay_dates",
+                    "food_needs_without_name",
+                    "health_details"
+                ],
+                "type": "string",
+                "description": "* `bed_and_stay_dates` - Bed And Stay Dates\n* `food_needs_without_name` - Food Needs\n* `health_details` - Health Details"
+            },
+            "ConsentRecipient": {
+                "enum": [
+                    "our_shelters",
+                    "kitchen",
+                    "partner_clinic"
+                ],
+                "type": "string",
+                "description": "* `our_shelters` - Our Shelters\n* `kitchen` - Kitchen\n* `partner_clinic` - Partner Clinic"
+            },
             "Counts": {
                 "type": "object",
                 "properties": {
@@ -908,6 +1160,85 @@
                 "required": [
                     "persona"
                 ]
+            },
+            "Draft": {
+                "type": "object",
+                "description": "What the form knows so far.",
+                "properties": {
+                    "site": {
+                        "type": "string",
+                        "pattern": "^[-a-zA-Z0-9_]+$"
+                    },
+                    "guest": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "nickname": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 80
+                    },
+                    "legal_name": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 160
+                    },
+                    "birth_year": {
+                        "type": "integer",
+                        "minimum": 1900,
+                        "nullable": true
+                    },
+                    "birth_year_about": {
+                        "type": "boolean",
+                        "default": false
+                    },
+                    "speaks": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 160
+                    },
+                    "needs": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Need"
+                        },
+                        "maxItems": 10
+                    },
+                    "fits": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RoomKind"
+                        },
+                        "maxItems": 4
+                    },
+                    "family": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FamilyMember"
+                        }
+                    }
+                },
+                "required": [
+                    "site"
+                ]
+            },
+            "FamilyMember": {
+                "type": "object",
+                "description": "Someone who is here already, or a nickname.",
+                "properties": {
+                    "guest": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "nickname": {
+                        "type": "string",
+                        "maxLength": 80
+                    },
+                    "is_child": {
+                        "type": "boolean",
+                        "default": false
+                    }
+                }
             },
             "FirstPage": {
                 "type": "object",
@@ -969,6 +1300,14 @@
                     "sites"
                 ]
             },
+            "Here": {
+                "enum": [
+                    "waiting",
+                    "staying"
+                ],
+                "type": "string",
+                "description": "* `waiting` - waiting\n* `staying` - staying"
+            },
             "Hold": {
                 "type": "object",
                 "properties": {
@@ -987,6 +1326,93 @@
                 },
                 "required": [
                     "bed"
+                ]
+            },
+            "LastStay": {
+                "type": "object",
+                "properties": {
+                    "site": {
+                        "type": "string"
+                    },
+                    "on": {
+                        "type": "string",
+                        "format": "date"
+                    }
+                },
+                "required": [
+                    "on",
+                    "site"
+                ]
+            },
+            "Match": {
+                "type": "object",
+                "properties": {
+                    "guest": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "nickname": {
+                        "type": "string"
+                    },
+                    "birth_year": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "birth_year_about": {
+                        "type": "boolean"
+                    },
+                    "speaks": {
+                        "type": "string"
+                    },
+                    "here": {
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/Here"
+                            },
+                            {
+                                "$ref": "#/components/schemas/NullEnum"
+                            }
+                        ]
+                    },
+                    "last_stay": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/LastStay"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "reasons": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "birth_year",
+                    "birth_year_about",
+                    "guest",
+                    "here",
+                    "last_stay",
+                    "nickname",
+                    "reasons",
+                    "speaks"
+                ]
+            },
+            "Matches": {
+                "type": "object",
+                "properties": {
+                    "matches": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Match"
+                        }
+                    }
+                },
+                "required": [
+                    "matches"
                 ]
             },
             "Me": {
@@ -1022,6 +1448,18 @@
                 "required": [
                     "bed"
                 ]
+            },
+            "Need": {
+                "enum": [
+                    "lower_bunk",
+                    "step_free",
+                    "quiet_spot",
+                    "medicine_fridge",
+                    "pet",
+                    "interpreter"
+                ],
+                "type": "string",
+                "description": "* `lower_bunk` - Lower Bunk\n* `step_free` - Step Free\n* `quiet_spot` - Quiet Spot\n* `medicine_fridge` - Medicine Fridge\n* `pet` - Pet\n* `interpreter` - Interpreter"
             },
             "NullEnum": {
                 "enum": [
@@ -1073,6 +1511,143 @@
                         }
                     }
                 }
+            },
+            "Reason": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "code",
+                    "value"
+                ]
+            },
+            "Registered": {
+                "type": "object",
+                "description": "No names, because a repeat of the request gets this answer again.",
+                "properties": {
+                    "guest": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "merge": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true
+                    },
+                    "beds": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    "ends_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "beds",
+                    "ends_at",
+                    "guest",
+                    "merge"
+                ]
+            },
+            "Registration": {
+                "type": "object",
+                "description": "What the form knows so far.",
+                "properties": {
+                    "site": {
+                        "type": "string",
+                        "pattern": "^[-a-zA-Z0-9_]+$"
+                    },
+                    "guest": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "nickname": {
+                        "type": "string",
+                        "maxLength": 80
+                    },
+                    "legal_name": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 160
+                    },
+                    "birth_year": {
+                        "type": "integer",
+                        "minimum": 1900,
+                        "nullable": true
+                    },
+                    "birth_year_about": {
+                        "type": "boolean",
+                        "default": false
+                    },
+                    "speaks": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 160
+                    },
+                    "needs": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Need"
+                        },
+                        "maxItems": 10
+                    },
+                    "fits": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RoomKind"
+                        },
+                        "maxItems": 4
+                    },
+                    "family": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FamilyMember"
+                        }
+                    },
+                    "consents": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ConsentAnswer"
+                        }
+                    },
+                    "same_as": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "beds": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "maxItems": 13
+                    },
+                    "first_suggestion": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "why_not_first": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 300
+                    }
+                },
+                "required": [
+                    "nickname",
+                    "site"
+                ]
             },
             "Role": {
                 "enum": [
@@ -1133,6 +1708,80 @@
                 "required": [
                     "name",
                     "slug"
+                ]
+            },
+            "SuggestedBed": {
+                "type": "object",
+                "properties": {
+                    "bed": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "label": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "bed",
+                    "label"
+                ]
+            },
+            "Suggestion": {
+                "type": "object",
+                "properties": {
+                    "beds": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SuggestedBed"
+                        }
+                    },
+                    "room": {
+                        "type": "string"
+                    },
+                    "site": {
+                        "type": "string"
+                    },
+                    "elsewhere": {
+                        "type": "boolean"
+                    },
+                    "ready": {
+                        "type": "boolean"
+                    },
+                    "good": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Reason"
+                        }
+                    },
+                    "bad": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Reason"
+                        }
+                    }
+                },
+                "required": [
+                    "bad",
+                    "beds",
+                    "elsewhere",
+                    "good",
+                    "ready",
+                    "room",
+                    "site"
+                ]
+            },
+            "Suggestions": {
+                "type": "object",
+                "properties": {
+                    "suggestions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Suggestion"
+                        }
+                    }
+                },
+                "required": [
+                    "suggestions"
                 ]
             },
             "Waiting": {

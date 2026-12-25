@@ -1,0 +1,156 @@
+<ng-container *transloco="let t">
+  @if (store.unanswered()) {
+    <hh-message kind="connection" icon="offline">{{ t('newGuest.unanswered.bar') }}</hh-message>
+  }
+  <header>
+    <h1 hhPageHeading>{{ t('newGuest.heading') }}</h1>
+    <p>{{ t('newGuest.hint') }}</p>
+  </header>
+  @if (store.loadFailed()) {
+    <div>
+      <hh-message kind="problem" icon="warning">{{ t('newGuest.loadFailed') }}</hh-message>
+    </div>
+    <div>
+      <button type="button" hhButton="primary" (click)="tryAgain()">
+        {{ t('beds.tryAgain') }}
+      </button>
+    </div>
+  }
+  <div class="columns">
+    <!-- While we wait for an answer, the form must stay as it was sent. -->
+    <div class="form" [attr.inert]="store.stopped() ? '' : null">
+      <section hhCard class="about">
+        <h2 hhSectionHeading>{{ t('newGuest.about') }}</h2>
+        <div class="fields">
+          <label hhField
+            >{{ t('newGuest.nickname')
+            }}<input
+              id="nickname"
+              hhInput
+              type="text"
+              autocomplete="off"
+              maxlength="80"
+              [attr.aria-invalid]="store.invalid() === 'nickname' || null"
+              [value]="store.nickname()"
+              (typed)="store.nickname.set($event)"
+            />
+            @if (store.invalid() === 'nickname') {
+              <span class="wrong">{{ t('newGuest.invalid.nickname') }}</span>
+            }
+          </label>
+          <label hhField
+            >{{ t('newGuest.legalName')
+            }}<input
+              hhInput
+              type="text"
+              autocomplete="off"
+              maxlength="160"
+              [value]="store.legalName()"
+              (typed)="store.legalName.set($event)"
+          /></label>
+          <label hhField
+            >{{ t('newGuest.birthYear')
+            }}<input
+              id="birth-year"
+              hhInput
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              maxlength="40"
+              [attr.aria-invalid]="store.invalid() === 'birthYear' || null"
+              [value]="store.birthYear()"
+              (typed)="store.birthYear.set($event)"
+            />
+            @if (store.invalid() === 'birthYear') {
+              <span class="wrong">{{ t('newGuest.invalid.birthYear') }}</span>
+            }
+          </label>
+          <label hhField
+            >{{ t('newGuest.speaks')
+            }}<input
+              hhInput
+              type="text"
+              autocomplete="off"
+              maxlength="160"
+              [value]="store.speaks()"
+              (typed)="store.speaks.set($event)"
+          /></label>
+        </div>
+        <div class="needs" role="group" [attr.aria-label]="t('newGuest.needs')">
+          <span>{{ t('newGuest.needs') }}</span>
+          <div class="chips">
+            @for (need of needs; track need) {
+              <button
+                type="button"
+                hhChip
+                [pressed]="store.needs().includes(need)"
+                (click)="toggleNeed(need)"
+              >
+                {{ t('newGuest.need.' + need) }}
+              </button>
+            }
+          </div>
+        </div>
+        <hh-family [formats]="formats()" />
+      </section>
+
+      @if (store.question(); as match) {
+        <section class="duplicate" aria-live="polite">
+          <h2 hhSectionHeading>
+            <svg hhIcon="warning" [size]="24"></svg>{{ t('newGuest.match.heading') }}
+          </h2>
+          <p>{{ matchText(t, formats(), match) }}</p>
+          <div class="answers">
+            <button type="button" hhButton="secondary" (click)="decide(true)">
+              {{ t('newGuest.match.same') }}
+            </button>
+            <button type="button" hhButton="secondary" (click)="decide(false)">
+              {{ t('newGuest.match.different') }}
+            </button>
+          </div>
+          <p class="note">{{ t('newGuest.match.askFirst') }}</p>
+        </section>
+      } @else if (store.same() || store.allDifferent()) {
+        <section class="decided" role="status">
+          <span>{{
+            store.same()
+              ? t('newGuest.match.linked', { name: store.same()?.nickname })
+              : t('newGuest.match.separate')
+          }}</span>
+          <button type="button" hhButton="secondary" (click)="undoDecision()">
+            {{ t('newGuest.match.undo') }}
+          </button>
+        </section>
+      }
+
+      <section hhCard class="consents">
+        <h2 hhSectionHeading>{{ t('newGuest.consent.heading') }}</h2>
+        <p>{{ t('newGuest.consent.hint') }}</p>
+        @for (option of store.options()?.options; track option.purpose) {
+          @let agreed = store.agreed().includes(option.purpose);
+          <label>
+            <input
+              hhCheckbox
+              type="checkbox"
+              [size]="24"
+              [checked]="agreed"
+              (change)="toggleConsent(option.purpose)"
+            />
+            <span class="what"
+              ><strong>{{ t('newGuest.consent.what.' + option.purpose) }}</strong
+              ><br /><span class="who">{{
+                t('newGuest.consent.who.' + option.recipient, {
+                  n: shelters(t, store.options()?.shelters ?? 0),
+                })
+              }}</span></span
+            >
+            <span class="until">{{ consentUntil(t, formats(), option, agreed) }}</span>
+          </label>
+        }
+      </section>
+    </div>
+    <aside hhCard [attr.aria-label]="t('newGuest.beds.heading')">
+      <hh-beds-that-fit [formats]="formats()" (save)="save($event)" />
+    </aside>
+  </div>
+</ng-container>

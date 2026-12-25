@@ -41,5 +41,6 @@ export function whyLine(t: Translate, formats: Formats, entry: Waiting): string 
     why = t(`beds.why.${entry.source}`, { time: formats.time(entry.since) });
   else if (entry.adults) why = people(t, entry.adults, entry.children ?? 0);
   else why = t('beds.why.waiting');
-  return entry.coming_by_van ? t('beds.why.byVan', { why }) : why;
+  if (entry.coming_by_van) why = t('beds.why.byVan', { why });
+  return entry.fits.length ? why : t('beds.why.roomNotAsked', { why });
 }

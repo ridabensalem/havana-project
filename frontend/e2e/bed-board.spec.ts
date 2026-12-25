@@ -188,6 +188,7 @@ const STATES = [
   'loading',
   'load-failed',
   'no-beds',
+  'saved',
 ];
 
 for (const state of STATES) {

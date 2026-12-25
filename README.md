@@ -8,7 +8,7 @@ A management system for homeless shelters:
 
 This is a portfolio project. **All people and data are invented.** Never add real guest records.
 
-It is being built step by step from [docs/PROMPTS.md](docs/PROMPTS.md). **Done so far: steps 1 to 5.** Staff can sign in with a password and a code, or try the demo as one of four people. Each sees the menu of their role. Intake workers and managers have a live bed board: open it in two browsers, hold a bed in one, and watch the other. 200 requests for one bed give it to exactly one guest. The other pages behind the menu are not built yet. The outreach app and the public site are still blank.
+It is being built step by step from [docs/PROMPTS.md](docs/PROMPTS.md). **Done so far: steps 1 to 6.** Staff can sign in with a password and a code, or try the demo as one of four people. Each sees the menu of their role. Intake workers and managers have a live bed board: open it in two browsers, hold a bed in one, and watch the other. 200 requests for one bed give it to exactly one guest. Intake workers can register a guest with a nickname only, with consent, family, a check for earlier records and suggested beds: open http://localhost:8080/staff/guests/new?draft=demo for the example. The other pages behind the menu are not built yet. The outreach app and the public site are still blank.
 
 ## Run it
 
@@ -73,7 +73,7 @@ docker compose exec api lint-imports
 cd frontend && npm test
 cd frontend && npm run lint
 cd frontend && npm run api       writes the API client again
-cd frontend && npm run e2e       browser tests: keyboard, accessibility, real sign-in, live beds
+cd frontend && npm run e2e       browser tests: keyboard, accessibility, real sign-in, live beds, new guest
 cd design/check && npm run check -- sign-in      compares a screen with the design
 ```
 

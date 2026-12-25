@@ -196,7 +196,8 @@
       "outreach": "Outreach request",
       "waiting_list": "Waiting list since {{time}}",
       "waiting": "Waiting for a bed",
-      "byVan": "{{why}}, coming by van"
+      "byVan": "{{why}}, coming by van",
+      "roomNotAsked": "{{why}}. Room not asked yet"
     },
     "people": {
       "adult": "One adult",
@@ -209,5 +210,157 @@
     "others": "Other shelters tonight",
     "othersFree": "{{n}} free",
     "protected": "Protected, address hidden"
+  },
+  "newGuest": {
+    "heading": "New guest",
+    "hint": "Only a nickname is needed. Everything else can wait until morning.",
+    "loadFailed": "We could not load this form. Check the internet connection of this computer.",
+    "about": "About the guest",
+    "nickname": "Nickname",
+    "legalName": "Legal name (optional)",
+    "birthYear": "Birth year (optional)",
+    "speaks": "Speaks",
+    "needs": "Tonight they need",
+    "need": {
+      "lower_bunk": "Lower bunk",
+      "step_free": "Step-free",
+      "quiet_spot": "Quiet spot",
+      "medicine_fridge": "Medicine fridge",
+      "pet": "Pet with them",
+      "interpreter": "Interpreter"
+    },
+    "invalid": {
+      "nickname": "Type a nickname. Any name is fine.",
+      "birthYear": "Type a year with 4 numbers, like 1985.",
+      "why": "Say why in a few words."
+    },
+    "family": {
+      "link": "Link a family member",
+      "hint": "People who are linked get beds in the same room.",
+      "here": "Already here",
+      "notYet": "Not registered yet",
+      "addAdult": "Add {{name}} as an adult",
+      "addChild": "Add {{name}} as a child",
+      "close": "Close",
+      "together": "Stays together with",
+      "remove": "Remove",
+      "removeWho": "Remove {{name}}",
+      "hasBed": "Has bed {{bed}}",
+      "newChild": "Child, not registered before",
+      "newAdult": "Adult, not registered before"
+    },
+    "match": {
+      "heading": "This may be someone we already know",
+      "name": "“{{name}}”",
+      "born": "born {{year}}",
+      "bornAbout": "born about {{year}}",
+      "speaks": "speaks {{language}}",
+      "waiting": "Waiting for a bed here now.",
+      "staying": "Has a bed here now.",
+      "lastStay": "Last stayed at {{site}} on {{day}}.",
+      "reason": {
+        "name_same": "the name is the same",
+        "name_sounds_the_same": "the name sounds the same",
+        "name_similar": "the name is similar",
+        "birth_year_same": "the birth year is the same",
+        "birth_year_close": "the birth year is close"
+      },
+      "same": "Same person",
+      "different": "Different person",
+      "askFirst": "Ask the guest first. A merge can be undone later.",
+      "linked": "Linked to {{name}}’s earlier record.",
+      "separate": "Saved as a different person.",
+      "undo": "Undo"
+    },
+    "consent": {
+      "heading": "What the guest agrees to share",
+      "hint": "Read each one aloud. Saying no never costs a bed.",
+      "three": "three",
+      "what": {
+        "bed_and_stay_dates": "Bed and stay dates",
+        "food_needs_without_name": "Food needs, without a name",
+        "health_details": "Health details"
+      },
+      "who": {
+        "our_shelters": "With our {{n}} shelters",
+        "kitchen": "With the kitchen",
+        "partner_clinic": "With the partner clinic"
+      },
+      "until": "Until {{day}}",
+      "whileStaying": "While staying",
+      "notShared": "Not shared"
+    },
+    "beds": {
+      "heading": "Beds that fit",
+      "youDecide": "These are suggestions. You decide.",
+      "whichRooms": "Which rooms suit them?",
+      "askFirst": "Ask the guest, do not guess. Then you see beds that fit.",
+      "looking": "Looking for beds that fit.",
+      "failed": "We could not look for beds. You can save without a bed.",
+      "chosen": "Chosen",
+      "several": "{{room}}, {{n}} beds",
+      "none": "No free bed fits tonight",
+      "noneHint": "Save without a bed, and {{name}} goes on the waiting list. You can also change what they need.",
+      "noneHintNoName": "Save without a bed, and the guest goes on the waiting list. You can also change what they need.",
+      "whyNotFirst": "Why not the first suggestion?",
+      "fewWords": "A few words for the record",
+      "save": "Save and hold {{bed}}",
+      "saveSeveral": "Save and hold {{n}} beds",
+      "saveAny": "Save and hold a bed",
+      "saveWithout": "Save without a bed",
+      "cleaning": "This bed is still being cleaned, so you cannot hold it yet. Choose another bed, or save without one and hold this bed when it is ready."
+    },
+    "good": {
+      "nothing": "A bed in {{room}}.",
+      "lower_bunk": "lower bunk",
+      "near_toilets": "close to the toilets",
+      "quiet_spot": "quiet corner",
+      "step_free": "step-free room",
+      "same_language": "same room as other {{value}} speakers",
+      "stayed_before": "possibly stayed there before",
+      "family_room": "same room as their family",
+      "family_together": "beds {{beds}}. Room for families, everyone together"
+    },
+    "bad": {
+      "nothing": "No drawbacks found.",
+      "cleaning": "still being cleaned",
+      "upper_bunk": "upper bunk",
+      "bunk_not_recorded": "bunk not recorded",
+      "bunks_not_recorded": "bunks are not recorded",
+      "quiet_spot_not_recorded": "nobody recorded if it is quiet",
+      "medicine_fridge_not_recorded": "ask about a fridge for medicine",
+      "pet_not_recorded": "ask if a pet can stay",
+      "interpreter_not_recorded": "ask if there is an interpreter",
+      "minutes_away": "{{value}} minutes away by van",
+      "another_shelter": "at another shelter",
+      "not_family_room": "not in the room of their family"
+    },
+    "lost": {
+      "bed_taken": "Someone else took {{bed}}",
+      "bed_not_ready": "{{bed}} is not ready any more",
+      "hint": "Nothing is saved yet, and everything you typed is still here. Choose another bed, or save without one."
+    },
+    "problem": {
+      "guest_has_bed": "This guest already has a bed. Nothing is saved yet. Save without a bed, or look at the bed board.",
+      "two_families": "These people belong to two families. Nothing is saved yet. Remove one of them.",
+      "merged_again": "This link was changed. Nothing is saved yet. Look again.",
+      "changed": "Something changed meanwhile. Nothing is saved yet. Check the form and save again."
+    },
+    "unanswered": {
+      "bar": "No connection. We do not know yet if this is saved.",
+      "title": "Not confirmed",
+      "text": "We got no answer. Do not promise the bed yet. Keep this page open, and we ask again when the connection is back."
+    },
+    "logged": "Opening or changing this record is logged.",
+    "saved": {
+      "withoutBed": "{{name}} is registered and on the waiting list.",
+      "registered": "{{name}} is registered.",
+      "held": "{{what}} is held until {{until}}.",
+      "heldMany": "{{what}} are held until {{until}}.",
+      "undoLink": "Undo the link",
+      "done": "The link is undone. {{name}} and {{other}} are two guests again.",
+      "no_answer": "We got no answer. Try again when the connection is back.",
+      "refused": "We could not undo the link. Someone may have changed it."
+    }
   }
 }
