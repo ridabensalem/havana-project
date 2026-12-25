@@ -8,8 +8,8 @@ from django.db import DatabaseError, connection, transaction
 from modules.access import api, views
 from modules.access.models import AuditEvent, Organisation, Role, RoleAssignment, Site
 from modules.access.policies import AnyStaff
-from modules.access.tests.helpers import signed_in
 from modules.core import clock, rls
+from testing import signed_in
 
 
 def acting(user):

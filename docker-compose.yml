@@ -23,6 +23,8 @@ x-backend-env: &backend-env
 services:
   db:
     image: postgres:17-alpine
+    # test_proof_1_last_bed opens 200 connections at once.
+    command: ["postgres", "-c", "max_connections=300"]
     environment:
       POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?Copy .env.example to .env first}
       DB_NAME: ${DB_NAME}

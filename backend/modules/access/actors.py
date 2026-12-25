@@ -11,6 +11,8 @@ class SiteName:
     id: str
     slug: str
     name: str
+    organisation_id: str
+    protected: bool
 
 
 @dataclass(frozen=True)
@@ -30,6 +32,16 @@ class Actor:
 
     def has_role(self, *roles: Role) -> bool:
         return any(held.role in roles for held in self.held)
+
+    def _sites(self, roles: tuple[Role, ...]) -> list[SiteName]:
+        return [site for held in self.held if held.role in roles for site in held.sites]
+
+    def site_ids(self, *roles: Role) -> set[str]:
+        """The sites where the person has one of these roles."""
+        return {site.id for site in self._sites(roles)}
+
+    def site(self, slug: str, *roles: Role) -> SiteName | None:
+        return next((site for site in self._sites(roles) if site.slug == slug), None)
 
     def context(self) -> Context:
         scopes: dict[str, Scope] = {}

@@ -1,0 +1,171 @@
+from collections import Counter
+from collections.abc import Iterable
+from datetime import datetime
+from typing import Any
+from uuid import UUID
+
+from django.db.models import Case, Count, Exists, F, IntegerField, OuterRef, Q, QuerySet, When
+
+from modules.access.api import Actor, Role, SiteName, other_sites
+from modules.beds.models import Allocation, Bed, BedState, Kind, Room, Source, WaitlistEntry
+from modules.core import clock, rls
+from modules.guests import api as guests
+
+# Who works with beds and sees who sleeps where.
+BED_ROLES = (Role.INTAKE_WORKER, Role.SHELTER_MANAGER)
+
+
+def active(now: datetime) -> Q:
+    return Q(cancelled_at__isnull=True, period__contains=now)
+
+
+def beds_of(actor: Actor) -> QuerySet[Bed]:
+    return Bed.objects.filter(room__site_id__in=actor.site_ids(*BED_ROLES))
+
+
+def allocations_of(actor: Actor) -> QuerySet[Allocation]:
+    return Allocation.objects.filter(bed__room__site_id__in=actor.site_ids(*BED_ROLES))
+
+
+def free_beds() -> QuerySet[Bed]:
+    taken = Allocation.objects.filter(active(clock.now()), bed=OuterRef("pk"))
+    return Bed.objects.filter(~Exists(taken), state=BedState.READY)
+
+
+def other_free_beds(
+    bed: Bed, guest_id: UUID | None, household_id: UUID | None
+) -> list[dict[str, Any]]:
+    """Up to three free beds at the same shelter, in a kind of room that suits the guest."""
+    who = Q(guest_id=guest_id) if guest_id else Q(household_id=household_id)
+    waiting = WaitlistEntry.objects.filter(who, site_id=bed.room.site_id, closed_at=None).first()
+    kinds = waiting.fits if waiting else [bed.room.kind]
+    same_kind_first = Case(When(room__kind=bed.room.kind, then=0), default=1)
+    found = (
+        free_beds()
+        .filter(room__site_id=bed.room.site_id, room__kind__in=kinds)
+        .exclude(pk=bed.pk)
+        .select_related("room")
+        .order_by(same_kind_first, "label")[:3]
+    )
+    return [
+        {"bed": str(item.pk), "label": item.label, "room": item.room.name, "kind": item.room.kind}
+        for item in found
+    ]
+
+
+def _status(bed: Bed, allocation: Allocation | None) -> str:
+    if allocation:
+        return "held" if allocation.kind == Kind.HOLD else "occupied"
+    return "free" if bed.state == BedState.READY else bed.state
+
+
+class _Names:
+    def __init__(self, rows: Iterable[Allocation | WaitlistEntry]) -> None:
+        rows = list(rows)
+        self.guests = guests.nicknames(row.guest_id for row in rows if row.guest_id)
+        self.households = guests.households(row.household_id for row in rows if row.household_id)
+
+    def who(self, row: Allocation | WaitlistEntry) -> dict[str, Any]:
+        if row.household_id:
+            name = self.households[row.household_id].name
+            return {"type": "household", "id": row.household_id, "name": name}
+        assert row.guest_id  # noqa: S101 The database guarantees one of the two.
+        return {"type": "guest", "id": row.guest_id, "name": self.guests[row.guest_id]}
+
+
+def _waiting(site: SiteName, now: datetime) -> list[WaitlistEntry]:
+    """Someone with a held bed comes back by themselves when the hold ends."""
+    has_bed = Allocation.objects.filter(active(now)).filter(
+        Q(guest_id=OuterRef("guest_id")) | Q(household_id=OuterRef("household_id"))
+    )
+    door_first = Case(
+        *(When(source=source, then=place) for place, source in enumerate(Source.values)),
+        default=len(Source.values),
+        output_field=IntegerField(),
+    )
+    return list(
+        WaitlistEntry.objects.filter(~Exists(has_bed), site_id=site.id, closed_at=None).order_by(
+            door_first, F("since").asc(nulls_last=True), "id"
+        )
+    )
+
+
+def _other_shelters(site: SiteName) -> list[dict[str, Any]]:
+    """Only a name and a number leave the other shelters. The system counts, not the person."""
+    shelters = other_sites(site.id)
+    with rls.system():
+        free = dict(
+            free_beds()
+            .filter(room__site_id__in=[item.id for item in shelters])
+            .order_by()
+            .values_list("room__site_id")
+            .annotate(Count("id"))
+        )
+    return [
+        {
+            "name": item.name,
+            "protected": item.protected,
+            "free": free.get(UUID(item.id), 0),
+        }
+        for item in shelters
+    ]
+
+
+def board(site: SiteName) -> dict[str, Any]:
+    now = clock.now()
+    rooms = list(Room.objects.filter(site_id=site.id).order_by("name"))
+    beds = list(Bed.objects.filter(room__in=rooms).order_by("label"))
+    allocations = {
+        item.bed_id: item for item in Allocation.objects.filter(active(now), bed__in=beds)
+    }
+    waiting = _waiting(site, now)
+    names = _Names([*allocations.values(), *waiting])
+    counts: Counter[str] = Counter()
+
+    def show(bed: Bed) -> dict[str, Any]:
+        allocation = allocations.get(bed.pk)
+        status = _status(bed, allocation)
+        counts[status] += 1
+        return {
+            "id": bed.pk,
+            "label": bed.label,
+            "status": status,
+            "closed_reason": bed.closed_reason,
+            "allocation": allocation
+            and {
+                "id": allocation.pk,
+                "who": names.who(allocation),
+                "since": allocation.period.lower,
+                "ends_at": allocation.period.upper,
+            },
+        }
+
+    def wait(entry: WaitlistEntry) -> dict[str, Any]:
+        household = names.households.get(entry.household_id) if entry.household_id else None
+        return {
+            "who": names.who(entry),
+            "adults": household and household.adults,
+            "children": household and household.children,
+            "fits": entry.fits,
+            "source": entry.source or None,
+            "since": entry.since,
+            "coming_by_van": entry.coming_by_van,
+        }
+
+    shown = [
+        {
+            "name": room.name,
+            "kind": room.kind,
+            "beds": [show(bed) for bed in beds if bed.room_id == room.pk],
+        }
+        for room in rooms
+    ]
+    statuses = ("free", "held", "occupied", "cleaning", "closed")
+    return {
+        "site": {"slug": site.slug, "name": site.name},
+        "now": now,
+        "counts": {"all": len(beds), **{status: counts[status] for status in statuses}},
+        "rooms": shown,
+        "waiting": [wait(entry) for entry in waiting],
+        "other_shelters": _other_shelters(site),
+    }

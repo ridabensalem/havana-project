@@ -37,8 +37,9 @@ select = ["E", "F", "I", "UP", "B", "S", "DJ", "DTZ", "RUF", "TID251"]
 [tool.ruff.lint.per-file-ignores]
 "**/tests/*" = ["S101", "S105", "S106"]
 "conftest.py" = ["S101"]
+"testing.py" = ["S101", "S105", "S106"]
 "config/settings_test.py" = ["S324"]
-"**/migrations/*" = ["RUF012"]
+"**/migrations/*" = ["RUF012", "S608"]
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 "django.utils.timezone.now".msg = "Use modules.core.clock.now()."
@@ -49,7 +50,7 @@ select = ["E", "F", "I", "UP", "B", "S", "DJ", "DTZ", "RUF", "TID251"]
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings_test"
-testpaths = ["modules"]
+testpaths = ["modules", "tests"]
 addopts = "-q --strict-markers"
 cache_dir = "/tmp/pytest"
 
@@ -57,7 +58,7 @@ cache_dir = "/tmp/pytest"
 plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
 strict = true
 cache_dir = "/tmp/mypy"
-exclude = ["/tests/", "/migrations/", "conftest.py"]
+exclude = ["(^|/)tests/", "testing.py", "/migrations/", "conftest.py"]
 
 [[tool.mypy.overrides]]
 module = ["django_celery_beat.*", "allauth.*", "qrcode.*"]

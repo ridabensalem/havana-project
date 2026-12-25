@@ -1,6 +1,6 @@
 import pytest
 from django.db import connection
-from django.test import Client
+from django.test import Client, TransactionTestCase
 
 from config.settings import database
 
@@ -43,3 +43,31 @@ def private_cache(settings, request):
 def client():
     """Requests arrive through one proxy, as they do behind Caddy."""
     return Client(headers={"x-forwarded-for": "203.0.113.5"})
+
+
+@pytest.fixture
+def world(db):
+    from testing import World
+
+    return World()
+
+
+@pytest.fixture
+def committed_world(transactional_db, monkeypatch):
+    """For tests with several connections, which only see committed rows.
+
+    Emptying the tables afterwards needs the owner. The app user may not empty audit events.
+    """
+    from testing import World
+
+    empty_tables = TransactionTestCase._fixture_teardown
+
+    def as_owner(case):
+        _sign_in_to_database_as("owner")
+        try:
+            empty_tables(case)
+        finally:
+            _sign_in_to_database_as("app")
+
+    monkeypatch.setattr(TransactionTestCase, "_fixture_teardown", as_owner)
+    return World()

@@ -14,6 +14,7 @@ class ApiDescriptionView(SpectacularJSONAPIView):
 urlpatterns = [
     path("api/v1/", include("modules.core.urls")),
     path("api/v1/", include("modules.access.urls")),
+    path("api/v1/", include("modules.beds.urls")),
     path("api/v1/schema/", ApiDescriptionView.as_view()),
     path("_allauth/browser/v1/", include(sign_in_urlpatterns)),
 ]

@@ -40,4 +40,4 @@ class AuditEventSerializer(serializers.ModelSerializer[AuditEvent]):
 
     class Meta:
         model = AuditEvent
-        fields = ("id", "at", "action", "staff", "site", "guest_id", "reason")
+        fields = ("id", "at", "action", "staff", "site", "guest_id", "household_id", "reason")

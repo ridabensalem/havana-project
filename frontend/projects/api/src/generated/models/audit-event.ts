@@ -5,6 +5,7 @@ export interface AuditEvent {
   action: string;
   at: string;
   guest_id?: string | null;
+  household_id?: string | null;
   id: string;
   reason?: string;
   site?: string | null;

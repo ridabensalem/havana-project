@@ -125,6 +125,7 @@ class AuditEvent(models.Model):
     site = models.ForeignKey(Site, on_delete=models.PROTECT, null=True, blank=True)
     staff = models.ForeignKey(StaffUser, on_delete=models.PROTECT, null=True, blank=True)
     guest_id = models.UUIDField(null=True, blank=True)
+    household_id = models.UUIDField(null=True, blank=True)
     reason = models.TextField(blank=True)
 
     class Meta:

@@ -24,6 +24,7 @@ def record(
     staff_id: Id | None = None,
     site_id: Id | None = None,
     guest_id: Id | None = None,
+    household_id: Id | None = None,
     reason: str = "",
 ) -> None:
     """Add an audit event in the current transaction. Never put a name in `action`."""
@@ -35,6 +36,7 @@ def record(
             staff_id=staff_id,
             site_id=site_id,
             guest_id=guest_id,
+            household_id=household_id,
             reason=reason,
         )
 

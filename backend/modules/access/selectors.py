@@ -5,6 +5,24 @@ from modules.access.models import AuditEvent, Role, RoleAssignment, Site, StaffU
 from modules.core import clock, rls
 
 
+def _site_name(site: Site) -> SiteName:
+    return SiteName(
+        id=str(site.pk),
+        slug=site.slug,
+        name=site.name,
+        organisation_id=str(site.organisation_id),
+        protected=site.protected,
+    )
+
+
+def other_sites(site_id: str) -> list[SiteName]:
+    """The other sites of the same organisation. Staff cannot read these rows themselves."""
+    with rls.system():
+        organisation = Site.objects.values("organisation_id").filter(pk=site_id)
+        sites = Site.objects.filter(organisation_id__in=organisation).exclude(pk=site_id)
+        return [_site_name(site) for site in sites.order_by("name")]
+
+
 def load_actor(user: StaffUser) -> Actor:
     """Read a person's roles. The system asks, because we do not know their rights yet."""
     now = clock.now()
@@ -25,7 +43,7 @@ def load_actor(user: StaffUser) -> Actor:
             organisation_id=str(item.organisation_id),
             organisation_wide=item.site_id is None,
             sites=tuple(
-                SiteName(str(site.pk), site.slug, site.name)
+                _site_name(site)
                 for site in sites
                 if site.pk == item.site_id
                 or (item.site_id is None and site.organisation_id == item.organisation_id)

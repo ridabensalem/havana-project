@@ -44,6 +44,173 @@
                 }
             }
         },
+        "/api/v1/bed-holds": {
+            "post": {
+                "operationId": "holdBed",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Hold a bed for 15 minutes",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "beds"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Hold"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Allocation"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/bed-holds/{allocation_id}": {
+            "delete": {
+                "operationId": "releaseBed",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Release a held bed",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "allocation_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "beds"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/bed-holds/{allocation_id}/move": {
+            "post": {
+                "operationId": "moveHold",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Hold another bed instead, for a new 15 minutes",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "allocation_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "beds"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Move"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Allocation"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/beds/{bed_id}/ready": {
+            "post": {
+                "operationId": "markBedReady",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "The bedding is changed",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "bed_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "beds"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
         "/api/v1/demo/login": {
             "post": {
                 "operationId": "demoLogin",
@@ -199,10 +366,231 @@
                     }
                 }
             }
+        },
+        "/api/v1/sites/{slug}/board": {
+            "get": {
+                "operationId": "board",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Every bed of one shelter, who is in it and who is waiting",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "beds"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Board"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/stays": {
+            "post": {
+                "operationId": "checkIn",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Check in the guest of a held bed",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "beds"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CheckIn"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Allocation"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/stays/{allocation_id}/check-out": {
+            "post": {
+                "operationId": "checkOut",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "End a stay. The bed goes to cleaning",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "allocation_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "beds"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Allocation"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/stays/{allocation_id}/move": {
+            "post": {
+                "operationId": "moveStay",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Move a guest to another bed. The old one goes to cleaning",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "allocation_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "beds"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Move"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Allocation"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
         }
     },
     "components": {
         "schemas": {
+            "Allocation": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "bed": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/AllocationKind"
+                    },
+                    "since": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "ends_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "bed",
+                    "ends_at",
+                    "id",
+                    "kind",
+                    "since"
+                ]
+            },
+            "AllocationKind": {
+                "enum": [
+                    "hold",
+                    "stay"
+                ],
+                "type": "string",
+                "description": "* `hold` - Hold\n* `stay` - Stay"
+            },
             "AuditEvent": {
                 "type": "object",
                 "properties": {
@@ -232,6 +620,11 @@
                         "format": "uuid",
                         "nullable": true
                     },
+                    "household_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true
+                    },
                     "reason": {
                         "type": "string"
                     }
@@ -240,6 +633,199 @@
                     "action",
                     "at",
                     "id"
+                ]
+            },
+            "BedAllocation": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "who": {
+                        "$ref": "#/components/schemas/Who"
+                    },
+                    "since": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "ends_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "ends_at",
+                    "id",
+                    "since",
+                    "who"
+                ]
+            },
+            "BedStatus": {
+                "enum": [
+                    "free",
+                    "held",
+                    "occupied",
+                    "cleaning",
+                    "closed"
+                ],
+                "type": "string",
+                "description": "* `free` - free\n* `held` - held\n* `occupied` - occupied\n* `cleaning` - cleaning\n* `closed` - closed"
+            },
+            "Board": {
+                "type": "object",
+                "description": "For intake workers and managers. It has guest names.",
+                "properties": {
+                    "site": {
+                        "$ref": "#/components/schemas/BoardSite"
+                    },
+                    "now": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "counts": {
+                        "$ref": "#/components/schemas/Counts"
+                    },
+                    "rooms": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BoardRoom"
+                        }
+                    },
+                    "waiting": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Waiting"
+                        }
+                    },
+                    "other_shelters": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OtherShelter"
+                        }
+                    }
+                },
+                "required": [
+                    "counts",
+                    "now",
+                    "other_shelters",
+                    "rooms",
+                    "site",
+                    "waiting"
+                ]
+            },
+            "BoardBed": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/BedStatus"
+                    },
+                    "closed_reason": {
+                        "type": "string"
+                    },
+                    "allocation": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/BedAllocation"
+                            }
+                        ],
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "allocation",
+                    "closed_reason",
+                    "id",
+                    "label",
+                    "status"
+                ]
+            },
+            "BoardRoom": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/RoomKind"
+                    },
+                    "beds": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BoardBed"
+                        }
+                    }
+                },
+                "required": [
+                    "beds",
+                    "kind",
+                    "name"
+                ]
+            },
+            "BoardSite": {
+                "type": "object",
+                "properties": {
+                    "slug": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "name",
+                    "slug"
+                ]
+            },
+            "CheckIn": {
+                "type": "object",
+                "properties": {
+                    "hold": {
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "hold"
+                ]
+            },
+            "Counts": {
+                "type": "object",
+                "properties": {
+                    "all": {
+                        "type": "integer"
+                    },
+                    "free": {
+                        "type": "integer"
+                    },
+                    "held": {
+                        "type": "integer"
+                    },
+                    "occupied": {
+                        "type": "integer"
+                    },
+                    "cleaning": {
+                        "type": "integer"
+                    },
+                    "closed": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "all",
+                    "cleaning",
+                    "closed",
+                    "free",
+                    "held",
+                    "occupied"
                 ]
             },
             "DemoLogin": {
@@ -314,6 +900,26 @@
                     "sites"
                 ]
             },
+            "Hold": {
+                "type": "object",
+                "properties": {
+                    "bed": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "guest": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "household": {
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "bed"
+                ]
+            },
             "Me": {
                 "type": "object",
                 "properties": {
@@ -334,6 +940,43 @@
                     "name",
                     "roles",
                     "shared_computer"
+                ]
+            },
+            "Move": {
+                "type": "object",
+                "properties": {
+                    "bed": {
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "bed"
+                ]
+            },
+            "NullEnum": {
+                "enum": [
+                    null
+                ]
+            },
+            "OtherShelter": {
+                "type": "object",
+                "description": "Never more than this, because one of them is protected.",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "protected": {
+                        "type": "boolean"
+                    },
+                    "free": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "free",
+                    "name",
+                    "protected"
                 ]
             },
             "PaginatedAuditEventList": {
@@ -376,6 +1019,16 @@
                 "type": "string",
                 "description": "* `intake_worker` - Intake Worker\n* `case_worker` - Case Worker\n* `outreach_worker` - Outreach Worker\n* `kitchen_lead` - Kitchen Lead\n* `volunteer` - Volunteer\n* `shelter_manager` - Shelter Manager\n* `organisation_admin` - Organisation Admin\n* `auditor` - Auditor"
             },
+            "RoomKind": {
+                "enum": [
+                    "men",
+                    "women",
+                    "family",
+                    "step_free"
+                ],
+                "type": "string",
+                "description": "* `men` - Men\n* `women` - Women\n* `family` - Family\n* `step_free` - Step Free"
+            },
             "Session": {
                 "type": "object",
                 "properties": {
@@ -412,6 +1065,93 @@
                     "name",
                     "slug"
                 ]
+            },
+            "Waiting": {
+                "type": "object",
+                "properties": {
+                    "who": {
+                        "$ref": "#/components/schemas/Who"
+                    },
+                    "adults": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "children": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "fits": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RoomKind"
+                        }
+                    },
+                    "source": {
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/WaitingSource"
+                            },
+                            {
+                                "$ref": "#/components/schemas/NullEnum"
+                            }
+                        ]
+                    },
+                    "since": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "coming_by_van": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "adults",
+                    "children",
+                    "coming_by_van",
+                    "fits",
+                    "since",
+                    "source",
+                    "who"
+                ]
+            },
+            "WaitingSource": {
+                "enum": [
+                    "at_door",
+                    "outreach",
+                    "waiting_list"
+                ],
+                "type": "string",
+                "description": "* `at_door` - At Door\n* `outreach` - Outreach\n* `waiting_list` - Waiting List"
+            },
+            "Who": {
+                "type": "object",
+                "properties": {
+                    "type": {
+                        "$ref": "#/components/schemas/WhoType"
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "type"
+                ]
+            },
+            "WhoType": {
+                "enum": [
+                    "guest",
+                    "household"
+                ],
+                "type": "string",
+                "description": "* `guest` - guest\n* `household` - household"
             }
         },
         "securitySchemes": {

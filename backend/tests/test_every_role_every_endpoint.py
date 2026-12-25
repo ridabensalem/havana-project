@@ -3,18 +3,20 @@
 A later step adds its endpoints to TABLE. An endpoint without a policy fails too.
 """
 
-import json
+import re
+from uuid import uuid4
 
 import pytest
 from django.core.management import call_command
 from django.urls import URLResolver, get_resolver
 
 from modules.access.models import Role
-from modules.access.tests.helpers import signed_in
 from modules.core.policies import Policy
+from testing import send, signed_in
 
 EVERYONE = set(Role) | {"visitor"}
 ALL_STAFF = set(Role)
+BED_STAFF = {Role.INTAKE_WORKER, Role.SHELTER_MANAGER}
 
 TABLE = {
     ("GET", "health"): EVERYONE,
@@ -25,11 +27,41 @@ TABLE = {
     ("GET", "me"): ALL_STAFF,
     ("PUT", "session"): ALL_STAFF,
     ("GET", "audit-events"): {Role.AUDITOR},
+    ("GET", "sites/<slug:slug>/board"): BED_STAFF,
+    ("POST", "bed-holds"): BED_STAFF,
+    ("DELETE", "bed-holds/<uuid:allocation_id>"): BED_STAFF,
+    ("POST", "bed-holds/<uuid:allocation_id>/move"): BED_STAFF,
+    ("POST", "beds/<uuid:bed_id>/ready"): BED_STAFF,
+    ("POST", "stays"): BED_STAFF,
+    ("POST", "stays/<uuid:allocation_id>/move"): BED_STAFF,
+    ("POST", "stays/<uuid:allocation_id>/check-out"): BED_STAFF,
 }
-BODIES = {
-    ("POST", "demo/login"): {"persona": "dana"},
-    ("PUT", "session"): {"shared_computer": True},
-}
+
+
+def example(world, method, route):
+    """A real address and body, so that a role that is allowed gets a real answer."""
+    if route == "demo/login":
+        return route, {"persona": "dana"}
+    if route == "session":
+        return route, {"shared_computer": True}
+    if not route.startswith(("bed", "stays", "sites")):
+        return route, {}
+    bed, other = world.bed("1-01"), world.bed("1-02")
+    guest = world.guest()
+    if route == "bed-holds":
+        return route, {"bed": bed.pk, "guest": guest.pk}
+    helper = signed_in(world.staff(Role.INTAKE_WORKER))
+    held = send(helper, "POST", "bed-holds", {"bed": bed.pk, "guest": guest.pk}).json()["id"]
+    if route == "stays":
+        return route, {"hold": held}
+    if route.startswith("stays/"):
+        send(helper, "POST", "stays", {"hold": held})
+    address = (
+        route.replace("<slug:slug>", "here")
+        .replace("<uuid:allocation_id>", held)
+        .replace("<uuid:bed_id>", str(bed.pk))
+    )
+    return address, {"bed": other.pk} if route.endswith("move") else {}
 
 
 def endpoints(patterns, prefix=""):
@@ -74,14 +106,10 @@ def test_role_against_endpoint(world, client, settings, method, route, who):
         call_command("seed_demo")
     if who != "visitor":
         client = signed_in(world.staff(who))
-    response = client.generic(
-        method,
-        f"/api/v1/{route}",
-        data=json.dumps(BODIES.get((method, route), {})),
-        content_type="application/json",
-    )
+    address, body = example(world, method, route)
+    response = send(client, method, address, body)
     if who in TABLE[method, route]:
-        assert response.status_code in (200, 204), response.content
+        assert response.status_code in (200, 201, 204), response.content
     else:
         assert response.status_code == (401 if who == "visitor" else 403), response.content
 
@@ -89,7 +117,8 @@ def test_role_against_endpoint(world, client, settings, method, route, who):
 @pytest.mark.parametrize(("method", "route"), [k for k, v in TABLE.items() if "visitor" not in v])
 class TestWhoIsStoppedEverywhere:
     def ask(self, client, method, route):
-        return client.generic(method, f"/api/v1/{route}", content_type="application/json")
+        address = re.sub(r"<uuid:\w+>", str(uuid4()), route).replace("<slug:slug>", "here")
+        return send(client, method, address)
 
     def test_someone_who_only_gave_a_password(self, world, method, route):
         client = signed_in(world.staff(Role.AUDITOR), two_steps=False)

@@ -8,7 +8,7 @@ A management system for homeless shelters:
 
 This is a portfolio project. **All people and data are invented.** Never add real guest records.
 
-It is being built step by step from [docs/PROMPTS.md](docs/PROMPTS.md). **Done so far: steps 1 to 3.** Staff can sign in with a password and a code, or try the demo as one of four people. Each sees the menu of their role. The pages behind the menu are not built yet. The outreach app and the public site are still blank.
+It is being built step by step from [docs/PROMPTS.md](docs/PROMPTS.md). **Done so far: steps 1 to 4.** Staff can sign in with a password and a code, or try the demo as one of four people. Each sees the menu of their role. The API can hold, move, check in and check out beds, and 200 requests for one bed give it to exactly one guest. The pages behind the menu are not built yet. The outreach app and the public site are still blank.
 
 ## Run it
 
@@ -64,7 +64,8 @@ docker compose up --build                    changed dependencies
 ### Checks
 
 ```
-docker compose exec api pytest
+docker compose exec api pytest                                  all backend tests
+docker compose exec api pytest -k test_proof_1_last_bed         200 requests for the last bed
 docker compose exec api ruff check .
 docker compose exec api ruff format --check .
 docker compose exec api mypy .

@@ -30,12 +30,18 @@ if DEMO_CLOCK not in {"frozen", "running"}:
 
 DEMO_DATA = env("DEMO_DATA", "/srv/demo-data.json")
 # Each function restores the tables of its own module.
-DEMO_SEEDERS = ["modules.access.demo.seed"]
+DEMO_SEEDERS = [
+    "modules.beds.demo.clear",
+    "modules.access.demo.seed",
+    "modules.guests.demo.seed",
+    "modules.beds.demo.seed",
+]
 
 INSTALLED_APPS = [
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
+    "django.contrib.postgres",
     "rest_framework",
     "drf_spectacular",
     "allauth",
@@ -159,6 +165,11 @@ SPECTACULAR_SETTINGS = {
     "ENUM_NAME_OVERRIDES": {
         "HealthState": "modules.core.serializers.STATES",
         "Role": "modules.access.models.Role",
+        "RoomKind": "modules.beds.models.RoomKind",
+        "AllocationKind": "modules.beds.models.Kind",
+        "WaitingSource": "modules.beds.models.Source",
+        "BedStatus": "modules.beds.serializers.STATUSES",
+        "WhoType": "modules.beds.serializers.WHO",
     },
 }
 

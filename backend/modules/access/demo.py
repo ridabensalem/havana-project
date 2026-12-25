@@ -1,7 +1,6 @@
 """The invented organisation, sites and staff in design/demo-data.json."""
 
 from typing import Any
-from uuid import NAMESPACE_URL, UUID, uuid5
 
 from allauth.mfa.models import Authenticator
 from django.contrib.auth.hashers import make_password
@@ -10,12 +9,8 @@ from django.utils.text import slugify
 from modules.access.models import Organisation, RoleAssignment, Site, StaffUser
 from modules.core import clock
 from modules.core import demo as core_demo
+from modules.core.demo import demo_id
 from modules.core.errors import ApiError
-
-
-def demo_id(kind: str, name: str) -> UUID:
-    """The same id after every reset, so that open pages keep working."""
-    return uuid5(NAMESPACE_URL, f"https://demo.invalid/{kind}/{name}")
 
 
 def seed(data: dict[str, Any]) -> None:

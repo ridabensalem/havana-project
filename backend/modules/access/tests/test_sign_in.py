@@ -11,8 +11,8 @@ from django.test import Client
 from django.urls import Resolver404, resolve
 
 from modules.access.models import AuditEvent, Role
-from modules.access.tests.helpers import PASSWORD, signed_in
 from modules.core import clock, rls
+from testing import PASSWORD, signed_in
 
 AUTH = "/_allauth/browser/v1"
 LOGIN = f"{AUTH}/auth/login"
