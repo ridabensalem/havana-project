@@ -18,7 +18,9 @@
 }
 
 :80 {
-	encode zstd gzip
+	# A live stream must reach the browser at once, message by message.
+	@complete not path /api/v1/live
+	encode @complete zstd gzip
 	header {
 		X-Content-Type-Options nosniff
 		X-Frame-Options DENY

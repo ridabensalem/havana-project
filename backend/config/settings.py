@@ -35,6 +35,7 @@ DEMO_SEEDERS = [
     "modules.access.demo.seed",
     "modules.guests.demo.seed",
     "modules.beds.demo.seed",
+    "modules.outreach.demo.seed",
 ]
 
 INSTALLED_APPS = [
@@ -152,7 +153,7 @@ REST_FRAMEWORK = {
     "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "EXCEPTION_HANDLER": "modules.core.errors.exception_handler",
-    # A full design check resets the demo 37 times, so the limit leaves room for that.
+    # A full design check resets the demo 67 times, so the limit leaves room for that.
     "DEFAULT_THROTTLE_RATES": {"demo": "120/min"},
     "NUM_PROXIES": 1,
 }
@@ -178,3 +179,16 @@ CELERY_TASK_IGNORE_RESULT = True
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_BEAT_SCHEDULER = "django_celery_beat.schedulers:DatabaseScheduler"
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+# A run that waited longer than its interval is dropped, because a newer one does the same work.
+CELERY_BEAT_SCHEDULE = {
+    "publish-due-events": {
+        "task": "modules.core.tasks.publish_due_events",
+        "schedule": 5.0,
+        "options": {"expires": 5},
+    },
+    "forget-old-events": {
+        "task": "modules.core.tasks.forget_old_events",
+        "schedule": 60 * 60.0,
+        "options": {"expires": 60 * 60},
+    },
+}

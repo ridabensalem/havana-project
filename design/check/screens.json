@@ -19,6 +19,14 @@
       "family-room": [{ "button": "^4-01" }],
       "after-hold": [{ "button": "^Hold bed for Sami$" }]
     } },
+    { "id": "bed-board-taken", "route": "/staff/beds?draft=demo&state=taken", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "bed-board-taken-none", "route": "/staff/beds?draft=demo&state=taken-none", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "bed-board-nobody-waiting", "route": "/staff/beds?draft=demo&state=nobody-waiting", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "bed-board-not-confirmed", "route": "/staff/beds?draft=demo&state=not-confirmed", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "bed-board-no-connection", "route": "/staff/beds?draft=demo&state=no-connection", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "bed-board-loading", "route": "/staff/beds?draft=demo&state=loading", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "bed-board-load-failed", "route": "/staff/beds?draft=demo&state=load-failed", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "bed-board-no-beds", "route": "/staff/beds?draft=demo&state=no-beds", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
     { "id": "new-guest", "route": "/staff/guests/new?draft=demo", "persona": "dana", "at": ["console", "phone"], "states": {
       "start": [],
       "same-person": [{ "button": "^Same person$" }],

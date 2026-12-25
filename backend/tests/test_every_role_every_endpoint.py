@@ -28,6 +28,8 @@ TABLE = {
     ("PUT", "session"): ALL_STAFF,
     ("GET", "audit-events"): {Role.AUDITOR},
     ("GET", "sites/<slug:slug>/board"): BED_STAFF,
+    ("GET", "live"): BED_STAFF,
+    ("GET", "cold-plans/current"): BED_STAFF | {Role.OUTREACH_WORKER},
     ("POST", "bed-holds"): BED_STAFF,
     ("DELETE", "bed-holds/<uuid:allocation_id>"): BED_STAFF,
     ("POST", "bed-holds/<uuid:allocation_id>/move"): BED_STAFF,
@@ -44,6 +46,8 @@ def example(world, method, route):
         return route, {"persona": "dana"}
     if route == "session":
         return route, {"shared_computer": True}
+    if route == "live":
+        return "live?site=here", {}
     if not route.startswith(("bed", "stays", "sites")):
         return route, {}
     bed, other = world.bed("1-01"), world.bed("1-02")

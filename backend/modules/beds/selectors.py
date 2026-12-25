@@ -162,7 +162,7 @@ def board(site: SiteName) -> dict[str, Any]:
     ]
     statuses = ("free", "held", "occupied", "cleaning", "closed")
     return {
-        "site": {"slug": site.slug, "name": site.name},
+        "site": {"slug": site.slug, "name": site.name, "timezone": site.timezone},
         "now": now,
         "counts": {"all": len(beds), **{status: counts[status] for status in statuses}},
         "rooms": shown,

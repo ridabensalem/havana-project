@@ -89,6 +89,7 @@ class OtherShelterSerializer(Plain):
 class BoardSiteSerializer(Plain):
     slug = serializers.CharField()
     name = serializers.CharField()
+    timezone = serializers.CharField()
 
 
 class CountsSerializer(Plain):

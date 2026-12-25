@@ -17,12 +17,13 @@ from django.http import Http404
 from modules.access.api import Actor, SiteName, record
 from modules.beds.models import Allocation, Bed, BedState, Kind, WaitlistEntry
 from modules.beds.selectors import allocations_of, beds_of, other_free_beds
-from modules.core import clock
+from modules.core import clock, live
 from modules.core.errors import ApiError
 from modules.guests import api as guests
 
 HOLD_FOR = timedelta(minutes=15)
 RECORD_VIEW_EVERY = timedelta(minutes=15)
+BEDS_CHANGED = "beds_changed"
 
 
 def _lock_beds(actor: Actor, ids: Collection[UUID]) -> dict[UUID, Bed]:
@@ -76,7 +77,7 @@ def _allocate(
     until = now + HOLD_FOR if kind == Kind.HOLD else None
     try:
         with transaction.atomic():
-            return Allocation.objects.create(
+            allocation = Allocation.objects.create(
                 bed=bed,
                 kind=kind,
                 guest_id=guest_id,
@@ -95,6 +96,9 @@ def _allocate(
         if rule == "guest_has_bed":
             raise ApiError("guest_has_bed", "This guest already has a bed.", status=409) from None
         raise
+    if until:
+        live.announce(BEDS_CHANGED, bed.room.site_id, at=until)
+    return allocation
 
 
 def _end(allocation: Allocation, now: datetime) -> None:
@@ -112,6 +116,8 @@ def _end(allocation: Allocation, now: datetime) -> None:
 
 
 def _record(action: str, actor: Actor, allocation: Allocation, bed: Bed) -> None:
+    """Every change is recorded for the auditor and announced to open boards."""
+    live.announce(BEDS_CHANGED, bed.room.site_id)
     record(
         action,
         organisation_id=bed.room.site.organisation_id,
@@ -224,6 +230,7 @@ def mark_ready(actor: Actor, bed_id: UUID) -> None:
         bed.state = BedState.READY
         bed.save(update_fields=["state"])
         site = bed.room.site
+        live.announce(BEDS_CHANGED, site.pk)
         record(
             "bed_ready",
             organisation_id=site.organisation_id,

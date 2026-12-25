@@ -11,6 +11,10 @@ export const isDemo: ResolveFn<boolean> = async () => {
   }
 };
 
+/** For pages after sign-in. It only asks when someone wants an example, so pages open faster. */
+export const isDraftInDemo: ResolveFn<boolean> = (route, state) =>
+  route.queryParamMap.has('draft') && isDemo(route, state);
+
 /**
  * `?draft=demo&state=wrong` shows an approved page with example data, for the design check.
  * It works only in demo mode, so nobody can send staff a link to a false set-up page.

@@ -10,7 +10,7 @@ const PAGES = {
   'recovery-code': '/staff/sign-in/code?draft=demo&state=recovery',
   'set-up': '/staff/sign-in/set-up?draft=demo',
   'save-codes': '/staff/sign-in/recovery-codes?draft=demo',
-  'not-ready': 'Intake worker',
+  'not-ready': 'Kitchen lead',
 };
 
 for (const [name, url] of Object.entries(PAGES)) {
@@ -26,8 +26,8 @@ for (const [name, url] of Object.entries(PAGES)) {
       } else {
         await page.goto('/staff/sign-in');
         await page.getByRole('button', { name: url }).click();
-        await page.waitForURL('**/staff/beds');
-        await expect(page.getByRole('heading', { level: 1, name: 'Beds' })).toBeVisible();
+        await page.waitForURL('**/staff/kitchen');
+        await expect(page.getByRole('heading', { level: 1, name: 'Kitchen' })).toBeVisible();
       }
       await page.waitForSelector('html[data-ready="true"]');
       await page.evaluate(() => document.fonts.ready);

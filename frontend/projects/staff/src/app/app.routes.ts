@@ -3,12 +3,23 @@ import { Routes } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { PAGES, WELCOME } from './pages';
 import { mayOpen, signedIn, toFirstPage } from './session';
-import { isDemo } from './settings';
+import { isDemo, isDraftInDemo } from './settings';
 import { newRecoveryCodes, SaveCodes } from './sign-in/save-codes';
 import { phoneToSetUp, SetUp } from './sign-in/set-up';
 
 const title = (key: string) => () => inject(TranslocoService).translate<string>(key);
 const notReady = () => import('./not-ready/not-ready').then((m) => m.NotReady);
+
+/** The pages that are built. */
+const READY: Partial<Record<string, Routes>> = {
+  beds: [
+    {
+      path: '',
+      resolve: { demo: isDraftInDemo },
+      loadComponent: () => import('./beds/beds').then((m) => m.Beds),
+    },
+  ],
+};
 
 export const routes: Routes = [
   {
@@ -52,7 +63,7 @@ export const routes: Routes = [
         title: title(page.label),
         canActivate: [mayOpen(page)],
         data: { label: page.label },
-        children: [
+        children: READY[page.path] ?? [
           { path: '', loadComponent: notReady },
           { path: ':id', loadComponent: notReady },
         ],

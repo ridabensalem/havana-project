@@ -1,0 +1,119 @@
+<ng-container *transloco="let t">
+  @if (store.selected(); as here) {
+    <div>
+      <div class="room">{{ roomLine(t, here.room) }}</div>
+      <h2 hhPageHeading #heading tabindex="-1">{{ t('beds.bed', { bed: here.bed.label }) }}</h2>
+    </div>
+
+    @if (store.taken(); as who) {
+      <hh-message kind="problem" icon="warning">{{ t('beds.taken') }}</hh-message>
+      <div>
+        @if (here.bed.status === 'held' && here.bed.allocation?.who; as holder) {
+          @if (holder.type === 'guest') {
+            {{ t('beds.takenFor', { holder: holder.name }) }}
+          }
+        }
+        {{ t('beds.stillNeeds', { name: who.name }) }}
+      </div>
+      <div class="group">
+        <h3>{{ t('beds.otherBeds', { name: insideSentence(who) }) }}</h3>
+        @for (option of store.suggestions(); track option.bed.id) {
+          <button type="button" hhChoice="compact" [pressed]="false" (click)="pick(option.bed.id)">
+            <span class="name">{{ t('beds.bed', { bed: option.bed.label }) }}</span>
+            <span class="why">{{ roomLine(t, option.room) }}</span>
+          </button>
+        } @empty {
+          <div>{{ t('beds.noOther', { name: insideSentence(who) }) }}</div>
+        }
+      </div>
+    } @else {
+      @if (store.problem(); as problem) {
+        <hh-message kind="problem" icon="warning">{{ t('beds.problem.' + problem) }}</hh-message>
+      }
+      <div class="title" role="status">{{ title(t) }}</div>
+      <div>{{ text(t) }}</div>
+
+      @if (store.unanswered(); as who) {
+        <div class="unanswered" role="status">
+          <strong>{{ t('beds.waitingAnswer') }}</strong>
+          <span>{{ t('beds.askAgain', { name: insideSentence(who) }) }}</span>
+        </div>
+      } @else {
+        @switch (here.bed.status) {
+          @case ('free') {
+            <div class="group">
+              <h3>{{ t('beds.who') }}</h3>
+              @for (entry of store.people(); track entry.who.id) {
+                <button
+                  type="button"
+                  hhChoice="compact"
+                  [pressed]="entry.who.id === store.chosen()?.who?.id"
+                  (click)="store.choose(entry.who.id)"
+                >
+                  <span class="name">{{ entry.who.name }}</span>
+                  <span class="why">{{ whyLine(t, formats(), entry) }}</span>
+                </button>
+              } @empty {
+                <div>{{ t('beds.nobody') }}</div>
+              }
+              @if (store.chosen(); as entry) {
+                <button
+                  type="button"
+                  hhButton="primary"
+                  [attr.aria-disabled]="blocked() || null"
+                  (click)="run(store.hold())"
+                >
+                  {{ t('beds.hold', { name: entry.who.name }) }}
+                </button>
+                <div class="small">{{ t(offline() ? 'beds.holdLater' : 'beds.holdEnds') }}</div>
+              }
+            </div>
+          }
+          @case ('held') {
+            <div class="group">
+              <a hhButton="primary" routerLink="/arrivals">{{ t('beds.checkIn') }}</a>
+              <button
+                type="button"
+                hhButton="secondary"
+                [attr.aria-disabled]="blocked() || null"
+                (click)="run(store.release())"
+              >
+                {{ t('beds.release') }}
+              </button>
+            </div>
+          }
+          @case ('occupied') {
+            <div class="group">
+              <a hhButton="secondary" routerLink="/arrivals">{{ t('beds.checkOut') }}</a>
+            </div>
+          }
+          @case ('cleaning') {
+            <button
+              type="button"
+              hhButton="primary"
+              [attr.aria-disabled]="blocked() || null"
+              (click)="run(store.markReady())"
+            >
+              {{ t('beds.markReady') }}
+            </button>
+          }
+        }
+      }
+    }
+  }
+
+  <div class="others" [class.alone]="!store.selected()">
+    <h3>{{ t('beds.others') }}</h3>
+    @for (shelter of store.board()?.other_shelters; track shelter.name) {
+      <div class="shelter">
+        <span>
+          {{ shelter.name }}
+          @if (shelter.protected) {
+            <br /><span class="small">{{ t('beds.protected') }}</span>
+          }
+        </span>
+        <strong>{{ t('beds.othersFree', { n: shelter.free }) }}</strong>
+      </div>
+    }
+  </div>
+</ng-container>

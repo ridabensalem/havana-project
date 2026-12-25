@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-/** `<button type="button" hhChip [pressed]="on()">` */
+/** `<button type="button" hhChip [pressed]="on()">`. dark: the filters on the bed board. */
 @Component({
   selector: 'button[hhChip]',
   template: '<ng-content />',
@@ -21,12 +21,24 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       border-color: var(--action);
       background: var(--action-soft);
     }
+    :host(.dark) {
+      padding: 0 14px;
+      border-color: var(--night-line-strong);
+      background: var(--night);
+      color: var(--surface);
+    }
+    :host(.dark[aria-pressed='true']) {
+      border-color: var(--surface);
+      background: var(--surface);
+      color: var(--text);
+    }
   `,
-  host: { '[attr.aria-pressed]': 'pressed()' },
+  host: { '[attr.aria-pressed]': 'pressed()', '[class.dark]': 'dark()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Chip {
   readonly pressed = input.required<boolean>();
+  readonly dark = input(false);
 }
 
 /**

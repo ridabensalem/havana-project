@@ -1,0 +1,80 @@
+:host {
+  display: contents;
+}
+
+.room {
+  color: var(--text-muted);
+}
+
+h2:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.title {
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.name {
+  display: block;
+  font-weight: 700;
+}
+
+.why {
+  display: block;
+  color: var(--text-soft);
+  font-size: 14px;
+}
+
+.small {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+/* Dashed means not certain yet. */
+.unanswered {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 2px dashed var(--lit-frame);
+  border-radius: var(--radius-control);
+}
+
+.unanswered span {
+  color: var(--text-soft);
+  font-size: 14px;
+}
+
+.others {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.others.alone {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.shelter {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}

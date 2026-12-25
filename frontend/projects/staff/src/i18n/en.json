@@ -103,5 +103,111 @@
     "shelter_manager": "Shelter manager",
     "organisation_admin": "Organisation admin",
     "auditor": "Auditor"
+  },
+  "beds": {
+    "heading": "Beds at {{site}}",
+    "headingWithoutSite": "Beds",
+    "when": "{{day}}, {{time}}.",
+    "live": "Updates by itself.",
+    "checking": "Live updates stopped. We check every 15 seconds.",
+    "lost": "Not updating now.",
+    "loading": "Loading the beds",
+    "loadingWait": "Loading the beds. This takes a moment.",
+    "failed": "We could not load the beds",
+    "failedHint": "Check the internet connection of this computer. Nothing was changed.",
+    "tryAgain": "Try again",
+    "none": "There are no beds here yet",
+    "noneHint": "An administrator adds the rooms and beds of this shelter. They appear here by themselves.",
+    "noConnection": "No connection. You see the beds as they were at {{time}}. We keep trying.",
+    "coldNight": "Cold night plan open, {{temperature}} by {{time}}",
+    "register": "Register a guest",
+    "board": "Bed board",
+    "filters": "Show beds",
+    "filter": {
+      "all": "All {{n}}",
+      "free": "Free {{n}}",
+      "held": "Held {{n}}",
+      "occupied": "Occupied {{n}}",
+      "cleaning": "Cleaning {{n}}",
+      "closed": "Closed {{n}}"
+    },
+    "kind": {
+      "men": "Men",
+      "women": "Women",
+      "family": "Family",
+      "step_free": "Step-free"
+    },
+    "kindInRoom": {
+      "men": "{{room}}, men",
+      "women": "{{room}}, women",
+      "family": "{{room}}, family",
+      "step_free": "{{room}}, step-free"
+    },
+    "tile": {
+      "free": "Free",
+      "held": "{{name}}, held",
+      "heldFamily": "Family, held",
+      "cleaning": "Cleaning",
+      "closed": "Closed"
+    },
+    "selected": "Selected bed",
+    "bed": "Bed {{bed}}",
+    "title": {
+      "free": "Free now",
+      "held": "Held for {{name}}",
+      "occupied": "{{name}} is staying here",
+      "cleaning": "Being cleaned",
+      "closed": "Closed",
+      "closedForRepair": "Closed for repair",
+      "unanswered": "Not confirmed"
+    },
+    "text": {
+      "free": "Clean bedding is on. Locker {{bed}} is empty.",
+      "held": "If nobody checks in within 15 minutes of the hold, the bed is free again.",
+      "occupied": "Checked in. Locker {{bed}}.",
+      "cleaning": "Mark it as ready when bedding is changed.",
+      "closed": "It cannot be assigned until a manager reopens it.",
+      "unanswered": "We asked for this bed for {{name}}, but got no answer. Do not promise it yet."
+    },
+    "who": "Who is it for?",
+    "nobody": "Nobody is waiting for a bed in this room. Register a guest to give them this bed.",
+    "hold": "Hold bed for {{name}}",
+    "holdEnds": "The hold ends after 15 minutes unless the guest checks in.",
+    "holdLater": "You can hold a bed again when the connection is back.",
+    "checkIn": "Check in",
+    "release": "Release bed",
+    "checkOut": "Go to check out",
+    "markReady": "Mark as ready",
+    "waitingAnswer": "Waiting for an answer",
+    "askAgain": "We ask again when the connection is back. Then you see here if {{name}} has the bed.",
+    "taken": "Someone else took this bed",
+    "takenFor": "It is now held for {{holder}}.",
+    "stillNeeds": "{{name}} still needs a bed.",
+    "otherBeds": "Other beds for {{name}}",
+    "noOther": "No other free bed here suits {{name}}. Look at the other shelters below, or wait for a bed to be cleaned.",
+    "problem": {
+      "guest_has_bed": "This guest already has a bed.",
+      "bed_not_ready": "This bed is not ready any more. Choose another one.",
+      "no_answer": "We got no answer. Look here again when the connection is back.",
+      "changed": "This did not work. You now see the newest beds."
+    },
+    "why": {
+      "at_door": "Waiting at the door since {{time}}",
+      "outreach": "Outreach request",
+      "waiting_list": "Waiting list since {{time}}",
+      "waiting": "Waiting for a bed",
+      "byVan": "{{why}}, coming by van"
+    },
+    "people": {
+      "adult": "One adult",
+      "adults2": "Two adults",
+      "adults": "{{n}} adults",
+      "withChild": "{{adults}} and a child",
+      "withChildren2": "{{adults}} and two children",
+      "withChildren": "{{adults}} and {{n}} children"
+    },
+    "others": "Other shelters tonight",
+    "othersFree": "{{n}} free",
+    "protected": "Protected, address hidden"
   }
 }

@@ -13,6 +13,7 @@ class SiteName:
     name: str
     organisation_id: str
     protected: bool
+    timezone: str
 
 
 @dataclass(frozen=True)

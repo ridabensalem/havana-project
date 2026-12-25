@@ -211,6 +211,33 @@
                 }
             }
         },
+        "/api/v1/cold-plans/current": {
+            "get": {
+                "operationId": "currentColdPlan",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "The cold night plan that is open now, if there is one",
+                "tags": [
+                    "cold nights"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CurrentPlan"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/demo/login": {
             "post": {
                 "operationId": "demoLogin",
@@ -778,11 +805,15 @@
                     },
                     "name": {
                         "type": "string"
+                    },
+                    "timezone": {
+                        "type": "string"
                     }
                 },
                 "required": [
                     "name",
-                    "slug"
+                    "slug",
+                    "timezone"
                 ]
             },
             "CheckIn": {
@@ -795,6 +826,28 @@
                 },
                 "required": [
                     "hold"
+                ]
+            },
+            "ColdPlan": {
+                "type": "object",
+                "properties": {
+                    "opened_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "lowest_temperature": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "lowest_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "lowest_at",
+                    "lowest_temperature",
+                    "opened_at"
                 ]
             },
             "Counts": {
@@ -826,6 +879,22 @@
                     "free",
                     "held",
                     "occupied"
+                ]
+            },
+            "CurrentPlan": {
+                "type": "object",
+                "properties": {
+                    "plan": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ColdPlan"
+                            }
+                        ],
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "plan"
                 ]
             },
             "DemoLogin": {

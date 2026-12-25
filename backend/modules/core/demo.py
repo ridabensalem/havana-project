@@ -10,7 +10,7 @@ from django.conf import settings
 from django.utils.module_loading import import_string
 
 from modules.core import rls
-from modules.core.models import AnsweredRequest
+from modules.core.models import AnsweredRequest, OutboxEvent
 
 
 @cache
@@ -30,6 +30,7 @@ def reset() -> None:
     with rls.system():
         # An old answer would name a hold that no longer exists.
         AnsweredRequest.objects.all().delete()
+        OutboxEvent.objects.all().delete()
         # Each module restores its own tables, in this order. Core knows only their names.
         for name in settings.DEMO_SEEDERS:
             import_string(name)(data())

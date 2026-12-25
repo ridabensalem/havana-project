@@ -3,6 +3,7 @@ from django.urls import path
 from modules.beds import views
 
 urlpatterns = [
+    path("live", views.LiveView.as_view()),
     path("sites/<slug:slug>/board", views.BoardView.as_view()),
     path("bed-holds", views.HoldsView.as_view()),
     path("bed-holds/<uuid:allocation_id>", views.HoldView.as_view()),

@@ -4,4 +4,5 @@
 export interface BoardSite {
   name: string;
   slug: string;
+  timezone: string;
 }

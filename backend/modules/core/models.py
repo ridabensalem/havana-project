@@ -23,3 +23,25 @@ class AnsweredRequest(models.Model):
 
     def __str__(self) -> str:
         return str(self.id)
+
+
+class OutboxEvent(models.Model):
+    """Something changed at a site. Never says what or about whom. The id is the version."""
+
+    id = models.BigAutoField(primary_key=True)
+    type = models.CharField(max_length=40)
+    site_id = models.UUIDField()
+    due_at = models.DateTimeField()
+    published_at = models.DateTimeField(null=True)
+
+    class Meta:
+        indexes: ClassVar = [
+            models.Index(
+                fields=["due_at"],
+                condition=models.Q(published_at__isnull=True),
+                name="outbox_waiting",
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.type} {self.pk}"

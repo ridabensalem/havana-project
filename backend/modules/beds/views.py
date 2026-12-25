@@ -1,8 +1,15 @@
+from collections.abc import Iterable
 from typing import Any
 from uuid import UUID
 
-from django.http import Http404
+from asgiref.sync import sync_to_async
+from django.db import connection
+from django.http import Http404, HttpRequest, StreamingHttpResponse
+from django.http.response import HttpResponseBase
+from django.views import View
 from drf_spectacular.utils import extend_schema
+from rest_framework.negotiation import DefaultContentNegotiation
+from rest_framework.renderers import BaseRenderer
 from rest_framework.request import Request
 from rest_framework.response import Response
 
@@ -18,6 +25,7 @@ from modules.beds.serializers import (
     MoveSerializer,
     read,
 )
+from modules.core import live
 from modules.core.idempotency import KEY_HEADER, once
 
 
@@ -43,6 +51,56 @@ class BoardView(BedView):
             raise Http404
         services.note_board_view(actor, site)
         return Response(BoardSerializer(selectors.board(site)).data)
+
+
+class _AnyAccept(DefaultContentNegotiation):
+    """A browser asks for an event stream, and gets errors as JSON all the same."""
+
+    def select_renderer(
+        self, request: Request, renderers: Iterable[BaseRenderer], format_suffix: str | None = None
+    ) -> tuple[BaseRenderer, str]:
+        first = next(iter(renderers))
+        return first, first.media_type or ""
+
+
+class _MayFollowView(BedView):
+    """The same checks and error answers as every other endpoint. Answers with the site id."""
+
+    schema = None
+    content_negotiation_class = _AnyAccept
+
+    def get(self, request: Request) -> Response:
+        site = actor_of(request).site(request.query_params.get("site", ""), *BED_ROLES)
+        if site is None:
+            raise Http404
+        return Response(site.id)
+
+
+def _may_follow(request: HttpRequest) -> HttpResponseBase:
+    answer = _MayFollowView.as_view()(request)
+    if isinstance(answer, Response):
+        answer.render()
+    # The stream stays open for minutes. It must not keep a database connection that long.
+    if not connection.in_atomic_block:
+        connection.close()
+    return answer
+
+
+class LiveView(View):
+    """Server-sent events: `beds_changed`, and nothing about guests. See modules/core/live.py.
+
+    Not in the API description, because a generated client cannot follow a stream.
+    """
+
+    policy = HasRole(*BED_ROLES)
+
+    async def get(self, request: HttpRequest) -> HttpResponseBase:
+        answer = await sync_to_async(_may_follow)(request)
+        if not isinstance(answer, Response) or answer.status_code != 200:
+            return answer
+        parts = live.stream(answer.data, request.GET["site"])
+        headers = {"Cache-Control": "no-store"}
+        return StreamingHttpResponse(parts, content_type="text/event-stream", headers=headers)
 
 
 class HoldsView(BedView):

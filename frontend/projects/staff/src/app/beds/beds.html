@@ -1,0 +1,117 @@
+<ng-container *transloco="let t">
+  @let board = store.board();
+  @if (board && store.connection() === 'lost') {
+    <hh-message kind="connection" icon="offline">
+      {{ t('beds.noConnection', { time: formats().time(board.now) }) }}
+    </hh-message>
+  }
+
+  <header>
+    <div class="where">
+      <h1 hhPageHeading>
+        {{ board ? t('beds.heading', { site: board.site.name }) : t('beds.headingWithoutSite') }}
+      </h1>
+      <div class="when">
+        @if (board) {
+          {{ t('beds.when', { day: formats().day(board.now), time: formats().time(board.now) }) }}
+          {{ t('beds.' + store.connection()) }}
+        } @else {
+          {{ t(store.phase() === 'failed' ? 'beds.failed' : 'beds.loading') }}
+        }
+      </div>
+    </div>
+    <div class="actions">
+      @if (store.coldPlan(); as plan) {
+        <div class="cold">
+          <svg hhIcon="snow"></svg>
+          {{
+            t('beds.coldNight', {
+              temperature: formats().temperature(plan.lowest_temperature),
+              time: formats().time(plan.lowest_at),
+            })
+          }}
+        </div>
+      }
+      @if (mayRegister()) {
+        <a hhButton="primary" routerLink="/guests/new">{{ t('beds.register') }}</a>
+      }
+    </div>
+  </header>
+
+  <div class="columns">
+    <section class="board" [attr.aria-label]="t('beds.board')">
+      @if (board?.rooms?.length) {
+        <div class="filters" role="group" [attr.aria-label]="t('beds.filters')">
+          @for (filter of filters; track filter) {
+            <button
+              type="button"
+              hhChip
+              [dark]="true"
+              [pressed]="store.filter() === filter"
+              (click)="store.filter.set(filter)"
+            >
+              {{ t('beds.filter.' + filter, { n: board?.counts?.[filter] }) }}
+            </button>
+          }
+        </div>
+        @for (room of board?.rooms; track room.name) {
+          <div class="room">
+            <div class="name">
+              <h2>{{ room.name }}</h2>
+              <div class="kind">{{ t('beds.kind.' + room.kind) }}</div>
+            </div>
+            <div class="beds">
+              @for (bed of room.beds; track bed.id) {
+                <button
+                  type="button"
+                  hhBedTile
+                  [look]="bed.status"
+                  [label]="tileLabel(t, bed)"
+                  [selected]="bed.id === store.selected()?.bed?.id"
+                  [faded]="store.filter() !== 'all' && store.filter() !== bed.status"
+                  (click)="store.select(bed.id)"
+                >
+                  {{ bed.label }}
+                </button>
+              }
+            </div>
+          </div>
+        }
+      } @else if (store.phase() === 'loading') {
+        @for (room of outlines; track $index) {
+          <div class="room" aria-hidden="true">
+            <div class="name">
+              <div class="line"></div>
+              <div class="line short"></div>
+            </div>
+            <div class="beds">
+              @for (bed of room; track $index) {
+                <div class="outline"></div>
+              }
+            </div>
+          </div>
+        }
+      } @else {
+        <div class="empty" role="status">
+          <h2>{{ t(board ? 'beds.none' : 'beds.failed') }}</h2>
+          <div>{{ t(board ? 'beds.noneHint' : 'beds.failedHint') }}</div>
+          @if (!board) {
+            <button type="button" hhButton="primary" (click)="store.tryAgain()">
+              {{ t('beds.tryAgain') }}
+            </button>
+          }
+        </div>
+      }
+    </section>
+
+    @if (board) {
+      <aside hhCard [attr.aria-label]="t('beds.selected')">
+        <hh-bed-panel [formats]="formats()" />
+      </aside>
+    } @else if (store.phase() === 'loading') {
+      <aside hhCard [attr.aria-label]="t('beds.selected')">
+        <div class="when" role="status">{{ t('beds.loadingWait') }}</div>
+      </aside>
+    }
+  </div>
+</ng-container>

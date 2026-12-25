@@ -12,6 +12,7 @@ def _site_name(site: Site) -> SiteName:
         name=site.name,
         organisation_id=str(site.organisation_id),
         protected=site.protected,
+        timezone=site.timezone,
     )
 
 

@@ -31,6 +31,12 @@ export type ButtonKind = 'primary' | 'secondary';
       background: var(--surface);
       color: var(--text);
     }
+    :host([aria-disabled='true']) {
+      border-color: var(--line-button);
+      background: var(--surface-soft);
+      color: var(--text-soft);
+      cursor: default;
+    }
   `,
   host: { '[class.secondary]': "hhButton() === 'secondary'" },
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -44,6 +44,7 @@ def test_demo_board_has_the_30_beds_of_the_design(dana):
 def test_demo_board_shows_the_facts_of_the_design(dana):
     board = dana.get(BOARD).json()
     assert board["now"] == "2026-12-25T18:40:00Z"
+    assert board["site"]["timezone"] == "UTC"
     shown = beds(board)
     assert shown["1-01"]["allocation"]["who"]["name"] == "Old Tom"
     assert shown["1-09"]["allocation"]["ends_at"] == "2026-12-25T18:49:00Z"

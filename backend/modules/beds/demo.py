@@ -6,8 +6,8 @@ from typing import Any
 from django.db.backends.postgresql.psycopg_any import DateTimeTZRange
 
 from modules.beds.models import Allocation, Bed, BedState, Kind, Room, RoomKind, WaitlistEntry
-from modules.beds.services import HOLD_FOR
-from modules.core import clock
+from modules.beds.services import BEDS_CHANGED, HOLD_FOR
+from modules.core import clock, live
 from modules.core.demo import demo_id
 
 
@@ -91,3 +91,5 @@ def seed(data: dict[str, Any]) -> None:
             room = _room(site["slug"], "Room 1", kinds[site["slug"]])
             for number in range(1, site["free_beds"] + 1):
                 _bed(site["slug"], room, f"{number:02}")
+    for site_id in _sites(data):
+        live.announce(BEDS_CHANGED, site_id)

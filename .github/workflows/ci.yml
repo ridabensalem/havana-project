@@ -81,7 +81,7 @@ jobs:
       - run: npm ci && npx playwright install --with-deps chromium && npm run e2e
         working-directory: frontend
       # Add each screen here in the step that builds it.
-      - run: npm ci && npx playwright install chromium && npm run check -- sign-in sign-in-wrong sign-in-timed-out sign-in-code sign-in-code-wrong sign-in-recovery sign-in-set-up sign-in-save-codes
+      - run: npm ci && npx playwright install chromium && npm run check -- sign-in sign-in-wrong sign-in-timed-out sign-in-code sign-in-code-wrong sign-in-recovery sign-in-set-up sign-in-save-codes bed-board bed-board-taken bed-board-taken-none bed-board-nobody-waiting bed-board-not-confirmed bed-board-no-connection bed-board-loading bed-board-load-failed bed-board-no-beds
         working-directory: design/check
       - if: failure()
         run: docker compose logs --tail 100

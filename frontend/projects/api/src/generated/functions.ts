@@ -23,6 +23,8 @@ export type { CheckOut$Params as CheckOut$Params } from './fn/beds/check-out';
 export { checkOut as checkOut } from './fn/beds/check-out';
 export type { MoveStay$Params as MoveStay$Params } from './fn/beds/move-stay';
 export { moveStay as moveStay } from './fn/beds/move-stay';
+export type { CurrentColdPlan$Params as CurrentColdPlan$Params } from './fn/cold-nights/current-cold-plan';
+export { currentColdPlan as currentColdPlan } from './fn/cold-nights/current-cold-plan';
 export type { DemoLogin$Params as DemoLogin$Params } from './fn/demo/demo-login';
 export { demoLogin as demoLogin } from './fn/demo/demo-login';
 export type { DemoReset$Params as DemoReset$Params } from './fn/demo/demo-reset';
