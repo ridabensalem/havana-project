@@ -1,0 +1,139 @@
+{
+  "about": "Every fact shown on the approved screens. The demo seed must load exactly this. All people are invented.",
+  "now": "2026-12-25T18:40:00Z",
+  "timezone": "UTC",
+  "organisation": "Havana Home Residence",
+  "staff": [
+    { "persona": "dana", "name": "Dana K.", "role": "intake_worker", "site": "harbour-street", "demo_button": "Intake worker", "lands_on": "/staff/beds" },
+    { "persona": "amira", "name": "Amira S.", "role": "case_worker", "site": "harbour-street", "demo_button": "Case worker", "lands_on": "/staff/cases/rosa" },
+    { "persona": "tomas", "name": "Tomas R.", "role": "kitchen_lead", "site": "harbour-street", "demo_button": "Kitchen lead", "lands_on": "/staff/kitchen" },
+    { "persona": "helena", "name": "Helena M.", "role": "shelter_manager", "site": "harbour-street", "demo_button": "Shelter manager", "lands_on": "/staff/tonight" },
+    { "persona": "samir", "name": "Samir B.", "role": "outreach_worker", "team": "Team Station", "lands_on": "/outreach/", "note": "Name is not on the screens" },
+    { "persona": "jonas", "name": "Jonas", "role": "case_worker", "site": "harbour-street", "note": "Second member of Rosa's case team" }
+  ],
+  "sites": [
+    { "slug": "harbour-street", "name": "Harbour Street", "protected": false },
+    { "slug": "linden-house", "name": "Linden House", "protected": false, "free_beds": 4, "extra_beds_available": 6, "extra_beds_open": 0, "minutes_away_by_van": 25 },
+    { "slug": "rowan-house", "name": "Rowan House", "protected": true, "free_beds": 2, "extra_beds_available": 0, "extra_beds_open": 0 }
+  ],
+  "harbour_street": {
+    "extra_beds_open": 8,
+    "extra_beds_place": "Dining hall",
+    "rooms": [
+      { "name": "Room 1", "kind": "men", "beds": {
+        "1-01": "Old Tom", "1-02": "Kofi", "1-03": "Pavel", "1-04": "Nino", "1-05": "Dede", "1-06": "Yusuf", "1-07": { "status": "free" }, "1-08": "Birch",
+        "1-09": { "status": "held", "guest": "Emil", "ends_in_minutes": 9 }, "1-10": "Jory", "1-11": { "status": "cleaning" }, "1-12": "Ravi" } },
+      { "name": "Room 2", "kind": "women", "beds": {
+        "2-01": "Marta", "2-02": "Rosa", "2-03": "Blue", "2-04": { "status": "free" }, "2-05": "Lena", "2-06": "Ines",
+        "2-07": { "status": "held", "guest": "Wren", "ends_in_minutes": 13 }, "2-08": "Ada" } },
+      { "name": "Room 3", "kind": "family", "beds": { "3-01": "Noor", "3-02": "Noor", "3-03": "Noor", "3-04": "Noor" }, "note": "One household of four" },
+      { "name": "Room 4", "kind": "family", "beds": { "4-01": { "status": "free" }, "4-02": { "status": "free" }, "4-03": { "status": "free" }, "4-04": { "status": "free" } } },
+      { "name": "Room 5", "kind": "step_free", "beds": { "5-01": "Abel", "5-02": { "status": "closed", "reason": "repair" } } }
+    ],
+    "counts": { "all": 30, "free": 6, "held": 2, "occupied": 20, "cleaning": 1, "closed": 1 },
+    "waiting": [
+      { "guest": "Sami", "fits": ["men", "step_free"], "source": "at_door", "since": "18:25" },
+      { "guest": "Emre", "fits": ["men", "step_free"], "source": "outreach", "coming_by": "van" },
+      { "guest": "Joel", "fits": ["men", "step_free"], "source": "waiting_list", "since": "17:50" },
+      { "guest": "Mina", "fits": ["women"], "source": "at_door", "since": "18:32" },
+      { "guest": "Tess", "fits": ["women"], "source": "waiting_list", "since": "17:55" },
+      { "household": "The Haddad family", "fits": ["family"], "members": "Two adults and a child", "coming_by": "van" }
+    ]
+  },
+  "arrivals": {
+    "check_in": [
+      { "guest": "Emil", "place": "at_desk", "bed": "1-09", "hold_ends_in_minutes": 9, "steps_done": ["bed_shown", "locker_key_given"] },
+      { "guest": "Wren", "place": "at_desk", "bed": "2-07", "hold_ends_in_minutes": 13, "steps_done": [] },
+      { "guest": "Emre", "place": "on_the_way_by_van", "bed": null, "expected": "19:10", "steps_done": [] }
+    ],
+    "check_out": [
+      { "guest": "Jory", "reason": "Moving to a new flat", "bed": "1-10", "leaves": "today" },
+      { "guest": "Ada", "reason": "Staying with family", "bed": "2-08", "leaves": "today" }
+    ]
+  },
+  "drafts": {
+    "new_guest": {
+      "nickname": "Sami", "birth_year": "About 1985", "speaks": "Arabic, some English", "needs": ["lower_bunk"],
+      "consents": [
+        { "what": "bed_and_stay_dates", "with": "our_three_shelters", "until": "2027-03-25", "agreed": true },
+        { "what": "food_needs_without_name", "with": "kitchen", "until": "while_staying", "agreed": true },
+        { "what": "health_details", "with": "partner_clinic", "until": "2027-01-25", "agreed": false }
+      ],
+      "possible_duplicate": { "nickname": "Samy", "born_about": 1984, "speaks": "Arabic", "last_stay": { "site": "linden-house", "date": "2026-12-02" }, "reasons": ["name_sounds_the_same", "birth_year_close"] },
+      "suggestions": [
+        { "bed": "1-07", "site": "harbour-street", "for": ["Lower bunk", "close to the toilets", "quiet corner"], "against": [] },
+        { "bed": "04", "site": "linden-house", "for": ["Lower bunk", "Possibly stayed there before"], "against": ["25 minutes away by van"] },
+        { "bed": "1-11", "site": "harbour-street", "for": ["Same room as other Arabic speakers"], "against": ["Still being cleaned", "upper bunk"] }
+      ]
+    },
+    "outreach_contact": { "place": "Bus station, north door", "place_ar": "محطة الحافلات، الباب الشمالي", "gave": ["hot_drink", "blanket"], "wants_bed": true }
+  },
+  "case_rosa": {
+    "guest": "Rosa", "bed": "2-02", "arrived": "2026-12-21", "speaks": "Spanish", "plan_day": 5, "plan_days": 7, "team": ["Amira", "Jonas"],
+    "way_home": [
+      { "step": "Plan made", "note": "Day 5 of 7", "done": true }, { "step": "Home found", "note": "Two flats to visit" },
+      { "step": "Application accepted", "note": "Next step" }, { "step": "Moved in", "note": "With rent help" }, { "step": "Still home", "note": "Checked at 6 months" }
+    ],
+    "goals": [
+      { "area": "Papers", "summary": "1 of 2 done", "goal": "Replace the lost identity card", "tasks": [{ "text": "Book an appointment", "done": "2026-12-22" }, { "text": "Go together to the office", "due": "2026-12-28" }] },
+      { "area": "Health", "summary": "Not started", "goal": "See a doctor about the cough", "tasks": [{ "text": "Referral to the partner clinic", "due": "2026-12-29" }] },
+      { "area": "Income", "summary": "1 of 2 done", "goal": "Start a paid kitchen role", "tasks": [{ "text": "Talk with the kitchen lead", "done": "2026-12-23" }, { "text": "First trial shift", "due": "2027-01-02" }] },
+      { "area": "Family", "summary": "Rosa’s choice", "goal": "Call a daughter in the city", "tasks": [{ "text": "Rosa decides when", "due": null }] },
+      { "area": "Housing", "summary": "2 visits planned", "goal": "A small flat near a bus line", "tasks": [{ "text": "Visit Mill Lane 4", "due": "2026-12-30" }, { "text": "Visit Garden Row 11", "due": "2026-12-31" }] }
+    ],
+    "notes": [
+      { "by": "Amira", "date": "2026-12-24", "text": "Rosa slept well and wants to work mornings. Prefers a flat on the ground floor." },
+      { "by": "Jonas", "date": "2026-12-22", "text": "Papers were lost in the autumn. The office needs one photo and a letter from us." }
+    ],
+    "opened_by": [{ "who": "Amira S.", "as": "case worker", "at": "17:12" }, { "who": "Dana K.", "as": "bed details only", "at": "09:30" }]
+  },
+  "kitchen": {
+    "dinner": { "at": "19:30", "guests_in": 20, "expected": 2, "spare": 8, "portions": 30, "lowest_portions": 22 },
+    "food_needs": { "No pork": 9, "Vegetarian": 5, "Suitable for diabetes": 3, "No nuts": 2, "Soft food": 1 },
+    "stock": [
+      { "item": "Milk", "batch": "M-118", "use_by": "2026-12-27", "in_stock": "6 litres", "lasts": "1 day", "status": "running_low" },
+      { "item": "Red lentils", "batch": "L-042", "use_by": "2027-03-14", "in_stock": "4 kg", "lasts": "2 days", "status": "running_low" },
+      { "item": "Bread", "batch": "B-301", "use_by": "2026-12-26", "in_stock": "18 loaves", "lasts": "2 days", "status": "use_first" },
+      { "item": "Rice", "batch": "R-027", "use_by": "2027-08-30", "in_stock": "42 kg", "lasts": "12 days", "status": "enough" },
+      { "item": "Tinned tomatoes", "batch": "T-090", "use_by": "2027-11-11", "in_stock": "64 tins", "lasts": "9 days", "status": "enough" },
+      { "item": "Blankets", "batch": "K-015", "use_by": null, "in_stock": "6", "lasts": "Tonight", "status": "running_low" }
+    ],
+    "week": [
+      { "date": "2026-12-25", "cook": "Our kitchen", "menu": "Lentil soup, rice, fruit" }, { "date": "2026-12-26", "cook": "Corner bakery", "menu": "Bean stew, fresh bread" },
+      { "date": "2026-12-27", "cook": "Neighbour families", "menu": "Shared table, guests cook too" }, { "date": "2026-12-28", "cook": "Our kitchen", "menu": "Chicken and vegetables" },
+      { "date": "2026-12-29", "cook": "Lantern café", "menu": "Pasta, salad" }, { "date": "2026-12-30", "cook": null, "menu": null }, { "date": "2026-12-31", "cook": "Our kitchen", "menu": "New Year supper" }
+    ]
+  },
+  "cold_night": {
+    "opened_at": "2026-12-25T16:00:00Z", "opened_by": "forecast", "opens_at_or_below": -5, "closes_above": -2,
+    "asked": 9, "have_bed": 7, "on_the_way": 2, "turned_away": 0,
+    "forecast_from_18_00_hourly": [-3, -4, -5, -5.4, -5.8, -6.2, -6.5, -6.8, -7, -6.8, -6.5, -6.1, -5.6, -4.8, -3.4, -1.8],
+    "teams": [
+      { "name": "Team North", "doing": "Bringing Emre and one more to Harbour Street", "arrives": "19:10" },
+      { "name": "Team Station", "doing": "Handing out blankets and tea", "offline_last_seen": "18:21", "back": "20:30" },
+      { "name": "Night staff", "doing": "Ines P. and Karim B. are on site all night", "present": 2, "needed": 2 }
+    ]
+  },
+  "outreach_tonight": {
+    "team": "Team Station",
+    "contacts": [
+      { "name": "Woman, red scarf", "place": "Bus station", "at": "18:34", "wants_bed": true, "sync": "waiting_on_phone" },
+      { "name": "Tariq", "place": "Mill bridge", "at": "18:26", "gave": ["tea", "blanket"], "wants_bed": false, "sync": "waiting_on_phone" },
+      { "name": "Emre", "place": "Market hall", "at": "18:02", "wants_bed": true, "sync": "sent", "bed": null, "ride": { "team": "Team North", "at": "19:10" } },
+      { "name": "Pavel", "place": "Market hall", "at": "17:40", "wants_bed": true, "sync": "sent", "bed": "1-03", "site": "harbour-street" }
+    ]
+  },
+  "public": {
+    "phone": "[SHELTER PHONE]",
+    "needs": [
+      { "item": "Blankets", "needed": 25, "unit": "", "promised": 9 }, { "item": "Red lentils", "needed": 20, "unit": "kg", "promised": 5 },
+      { "item": "Milk", "needed": 40, "unit": "litres", "promised": 28 }, { "item": "Warm socks", "needed": 60, "unit": "pairs", "promised": 42 }
+    ],
+    "shifts": [
+      { "name": "Serve dinner", "start": "2026-12-26T17:00", "end": "20:00", "needs": "No experience needed", "places_left": 3 },
+      { "name": "Cook for the shared table", "start": "2026-12-27T16:00", "end": "21:00", "needs": "Food hygiene certificate", "places_left": 1 },
+      { "name": "Drive with an outreach team", "start": "2026-12-28T19:00", "end": "23:00", "needs": "Driving licence and training", "places_left": 2 }
+    ],
+    "receipt_example": "HH-2048"
+  }
+}

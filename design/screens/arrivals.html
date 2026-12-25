@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Check in and check out</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+body{margin:0}
+a{color:#1f4fbf}a:hover{color:#163a8f}
+nav a:hover{color:#ffc74d}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #e08a00;outline-offset:2px}
+
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #f1f4f8; color: #14203a; font-family: 'Atkinson Hyperlegible Next','Atkinson Hyperlegible',Verdana,sans-serif; font-size: 16px; line-height: 1.45">
+<nav aria-label="Main" style="flex: 1 1 220px; box-sizing: border-box; background: #14203a; color: #ffffff; padding: 22px 16px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; align-items: center; gap: 12px; padding: 0 6px"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34" style="flex: none"><path d="M3 14L17 3l14 11v17H3z" fill="none" stroke="#ffffff" stroke-width="2.500" stroke-linejoin="round"/><rect x="9" y="15" width="6" height="6" fill="none" stroke="#ffffff" stroke-width="1.800"/><rect x="19" y="15" width="6" height="6" fill="#ffc74d"/><rect x="9" y="23" width="6" height="5" fill="none" stroke="#ffffff" stroke-width="1.800"/><rect x="19" y="23" width="6" height="5" fill="none" stroke="#ffffff" stroke-width="1.800"/></svg><div style="font-family: 'Bricolage Grotesque','Trebuchet MS',sans-serif; font-weight: 700; font-size: 18px; line-height: 1.1">Havana Home<br>Residence</div></div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<a href="bed-board.html" style="display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: 10px; text-decoration: none; font-size: 16px; color: #dbe3f1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="10.5" r="1.6"/></svg><span>Beds</span></a>
+<a href="new-guest.html" style="display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: 10px; text-decoration: none; font-size: 16px; color: #dbe3f1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1-4 4-5.6 7.5-5.6s6.500 1.600 7.500 5.600"/></svg><span>New guest</span></a>
+<a href="arrivals.html" aria-current="page" style="display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: 10px; text-decoration: none; font-size: 16px; background: #ffffff; color: #14203a; font-weight: 700"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M6 21V4h9v17M3 21h18M12 12.5v.5"/></svg><span>Arrivals</span></a>
+</div>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid #3a4a6b; padding: 16px 6px 0">
+<div style="display: flex; align-items: center; gap: 10px"><div aria-hidden="true" style="width: 38px; height: 38px; border-radius: 50%; background: #2f4066; display: flex; align-items: center; justify-content: center; font-weight: 700">D</div><div style="line-height: 1.25"><div style="font-weight: 700">Dana K.</div><div style="font-size: 14px; color: #b9c6dd">Intake worker</div></div></div>
+<a href="sign-in.html" style="color: #dbe3f1; font-size: 15px; min-height: 32px; display: flex; align-items: center">Sign out</a>
+</div>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 26px 32px 32px; display: flex; flex-direction: column; gap: 20px">
+<header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px"><div><h1 style="margin: 0; font-family: 'Bricolage Grotesque','Trebuchet MS',sans-serif; font-weight: 700; font-size: 30px; line-height: 1.15; letter-spacing: -0.01em; color: #14203a">Arrivals and departures</h1><p style="margin: 4px 0 0; color: #526079">Harbour Street, Friday 25 December, 18:40</p></div>
+<div role="group" aria-label="Show" style="display: flex; background: #dde4ee; border-radius: 12px; padding: 4px; gap: 4px"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="2"><button type="button" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="font: inherit; font-weight: 700; min-height: 44px; padding: 0 20px; border: 0; border-radius: 9px; cursor: pointer; background: {{t.bg}}; color: #14203a">{{t.label}}</button></sc-for></div></header>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<section aria-label="Guests" style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{people}}" as="p" hint-placeholder-count="3"><button type="button" onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="font: inherit; text-align: left; cursor: pointer; padding: 16px 18px; border-radius: 14px; border: 2px solid {{p.line}}; background: {{p.bg}}; color: #14203a; display: flex; justify-content: space-between; align-items: center; gap: 14px"><span><span style="display: block; font-size: 19px; font-weight: 700">{{p.name}}</span><span style="display: block; color: #46536b">{{p.note}}</span></span><span style="text-align: right; font-weight: 700">{{p.bed}}<span style="display: block; font-weight: 400; font-size: 14px; color: #46536b">{{p.time}}</span></span></button></sc-for>
+</section>
+<section aria-label="Steps" style="flex: 999 1 460px; min-width: 0; background: #ffffff; border: 1px solid #d5dce7; border-radius: 14px; box-sizing: border-box; padding: 28px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px"><h2 style="margin: 0; font-family: 'Bricolage Grotesque','Trebuchet MS',sans-serif; font-weight: 700; font-size: 30px; line-height: 1.15; letter-spacing: -0.01em; color: #14203a">{{title}}</h2><span style="font-weight: 700">{{count}}</span></div>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="5"><label style="display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 12px 0; border-top: 1px solid #d5dce7; cursor: pointer"><input type="checkbox" checked="{{s.on}}" onChange="{{s.pick}}" style="width: 26px; height: 26px; accent-color: #1f4fbf; flex: none"><span><strong style="font-size: 17px">{{s.a}}</strong><br><span style="color: #526079">{{s.b}}</span></span></label></sc-for></div>
+<sc-if value="{{isOut}}" hint-placeholder-val="{{false}}"><label style="display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 15px; color: #14203a">Where are they going?<select style="font: inherit; font-weight: 400; font-size: 16px; min-height: 48px; padding: 0 14px; border-radius: 10px; border: 1px solid #7d8ba3; background: #ffffff; color: #14203a; box-sizing: border-box; width: 100%"><option>A home of their own</option><option>Family or friends</option><option>Another shelter</option><option>Hospital</option><option>Prefers not to say</option></select></label></sc-if>
+<div style="margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px"><sc-if value="{{open}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{finish}}" style="font: inherit; font-weight: 700; font-size: 16px; min-height: 48px; padding: 0 20px; border-radius: 10px; border: 2px solid #1f4fbf; background: #1f4fbf; color: #ffffff; cursor: pointer; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none">{{action}}</button><button type="button" style="font: inherit; font-weight: 700; font-size: 16px; min-height: 48px; padding: 0 18px; border-radius: 10px; border: 2px solid #9aa7bc; background: #ffffff; color: #14203a; cursor: pointer; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none">Choose another bed</button></sc-if>
+<sc-if value="{{done}}" hint-placeholder-val="{{false}}"><div role="status" style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px"><span style="display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>{{doneText}}</span><a href="bed-board.html" style="font: inherit; font-weight: 700; font-size: 16px; min-height: 48px; padding: 0 18px; border-radius: 10px; border: 2px solid #9aa7bc; background: #ffffff; color: #14203a; cursor: pointer; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none">See the bed board</a></div></sc-if></div>
+</section></div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":900}}'>
+class Component extends DCLogic {
+state = { tab: 'in', i: 0, ticks: {}, done: {} };
+renderVals() {
+const S = this.state, out = S.tab === 'out';
+const P = out ? [['Jory', 'Moving to a new flat', '1-10', 'Leaves today'], ['Ada', 'Staying with family', '2-08', 'Leaves today']] : [['Emil', 'At the desk', '1-09', 'Hold ends in 9 min'], ['Wren', 'At the desk', '2-07', 'Hold ends in 13 min'], ['Emre', 'On the way by van', 'No bed yet', 'Expected 19:10']];
+const ST = out ? [['Belongings collected', 'Check the locker together'], ['Locker key returned', 'Hang it on the board'], ['Welcome Home kit given', 'Bedding, cooking basics and a named contact'], ['Follow-up visit agreed', 'Only if the guest wants one']] : [['Bed shown', 'Walk with the guest to the room'], ['Locker key given', 'The locker has the same number as the bed'], ['Coat, socks and blanket offered', 'Everyone is asked, nobody has to accept'], ['Food needs asked', 'The kitchen sees numbers, never names'], ['House rules explained', 'In a language the guest understands']];
+const p = P[S.i], key = S.tab + S.i, t = S.ticks[key] || (key === 'in0' ? [0, 1] : []), done = !!S.done[key], noBed = p[2] === 'No bed yet';
+return { tabs: [['in', 'Check in'], ['out', 'Check out']].map(([k, label]) => ({ label, on: S.tab === k, bg: S.tab === k ? '#ffffff' : 'transparent', pick: () => this.setState({ tab: k, i: 0 }) })),
+people: P.map((x, i) => ({ name: x[0], note: S.done[S.tab + i] ? 'Done' : x[1], bed: (x[2][0] === 'N' ? x[2] : 'Bed ' + x[2]), time: x[3], on: i === S.i, line: i === S.i ? '#1f4fbf' : '#d5dce7', bg: i === S.i ? '#e9f0ff' : '#ffffff', pick: () => this.setState({ i }) })),
+title: (out ? 'Check out ' : 'Check in ') + p[0], count: t.length + ' of ' + ST.length + ' done',
+steps: ST.map((s, i) => ({ a: s[0], b: s[1], on: t.includes(i), pick: () => this.setState({ ticks: { ...S.ticks, [key]: t.includes(i) ? t.filter(x => x !== i) : [...t, i] } }) })),
+isOut: out, open: !done, done, action: out ? 'Check out ' + p[0] : noBed ? 'Choose a bed first' : 'Check in ' + p[0],
+doneText: out ? p[0] + ' has left. Bed ' + p[2] + ' needs cleaning.' : p[0] + ' is checked in to bed ' + p[2] + '.',
+finish: () => { if (!noBed) this.setState({ done: { ...S.done, [key]: true } }); } };
+}
+}
+</script>
+</body>
+</html>

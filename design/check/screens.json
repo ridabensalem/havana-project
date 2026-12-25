@@ -1,0 +1,48 @@
+{
+  "viewports": { "console": [1360, 900], "phone": [390, 844] },
+  "screens": [
+    { "id": "sign-in", "route": "/staff/sign-in", "persona": null, "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "bed-board", "route": "/staff/beds", "persona": "dana", "at": ["console", "phone"], "states": {
+      "start": [],
+      "filter-free": [{ "button": "^Free 6$" }],
+      "held": [{ "button": "^1-09" }],
+      "occupied": [{ "button": "^1-01" }],
+      "cleaning": [{ "button": "^1-11" }],
+      "closed": [{ "button": "^5-02" }],
+      "family-room": [{ "button": "^4-01" }],
+      "after-hold": [{ "button": "^Hold bed for Sami$" }]
+    } },
+    { "id": "new-guest", "route": "/staff/guests/new?draft=demo", "persona": "dana", "at": ["console", "phone"], "states": {
+      "start": [],
+      "same-person": [{ "button": "^Same person$" }],
+      "other-person": [{ "button": "^Different person$" }],
+      "second-bed": [{ "button": "^Linden House 04" }]
+    } },
+    { "id": "arrivals", "route": "/staff/arrivals", "persona": "dana", "at": ["console", "phone"], "states": {
+      "start": [],
+      "checked-in": [{ "button": "^Check in Emil$" }],
+      "no-bed-yet": [{ "button": "^Emre" }],
+      "check-out": [{ "button": "^Check out$" }],
+      "checked-out": [{ "button": "^Check out$" }, { "button": "^Check out Jory$" }]
+    } },
+    { "id": "case-plan", "route": "/staff/cases/rosa", "persona": "amira", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "kitchen", "route": "/staff/kitchen", "persona": "tomas", "at": ["console", "phone"], "states": {
+      "start": [],
+      "one-more": [{ "button": "^One portion more$" }]
+    } },
+    { "id": "cold-night", "route": "/staff/tonight", "persona": "helena", "at": ["console", "phone"], "states": {
+      "start": [],
+      "close-early": [{ "button": "^Close the plan early$" }]
+    } },
+    { "id": "outreach-tonight", "route": "/outreach/", "persona": "samir", "at": ["phone"], "offline": true, "states": { "start": [] } },
+    { "id": "outreach-contact", "route": "/outreach/contacts/new?draft=demo", "persona": "samir", "at": ["phone"], "offline": true, "states": {
+      "start": [],
+      "saved": [{ "button": "^Save on this phone$" }]
+    } },
+    { "id": "outreach-contact-ar", "route": "/outreach/contacts/new?draft=demo&lang=ar", "persona": "samir", "at": ["phone"], "offline": true, "states": {
+      "start": [],
+      "saved": [{ "button": "^حفظ على هذا الهاتف$" }]
+    } },
+    { "id": "public-site", "route": "/", "persona": null, "at": ["console", "phone"], "states": { "start": [] } }
+  ]
+}
