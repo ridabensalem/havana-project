@@ -1,10 +1,21 @@
 from django.urls import include, path
 from drf_spectacular.views import SpectacularJSONAPIView
-from rest_framework.permissions import AllowAny
+
+from modules.access.urls import sign_in_urlpatterns
+from modules.core.policies import PolicyPermission, Public
+
+
+class ApiDescriptionView(SpectacularJSONAPIView):
+    authentication_classes = ()
+    permission_classes = (PolicyPermission,)
+    policy = Public("Describes the API. The code is public too.")
+
 
 urlpatterns = [
     path("api/v1/", include("modules.core.urls")),
-    path("api/v1/schema/", SpectacularJSONAPIView.as_view(permission_classes=[AllowAny])),
+    path("api/v1/", include("modules.access.urls")),
+    path("api/v1/schema/", ApiDescriptionView.as_view()),
+    path("_allauth/browser/v1/", include(sign_in_urlpatterns)),
 ]
 
 handler404 = "modules.core.errors.not_found"

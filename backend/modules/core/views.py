@@ -1,14 +1,15 @@
 from django.conf import settings
 from django.http import Http404
+from django.middleware.csrf import get_token
 from drf_spectacular.utils import extend_schema
-from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
-from modules.core import selectors
-from modules.core.serializers import HealthSerializer
+from modules.core import demo, selectors
+from modules.core.policies import Public
+from modules.core.serializers import HealthSerializer, SettingsSerializer
 
 
 def _state(works: bool) -> str:
@@ -17,7 +18,7 @@ def _state(works: bool) -> str:
 
 class HealthView(APIView):
     authentication_classes = ()
-    permission_classes = (AllowAny,)
+    policy = Public("Used to check whether the system runs.")
 
     @extend_schema(
         operation_id="health",
@@ -32,6 +33,21 @@ class HealthView(APIView):
         return Response(body, status=200 if healthy else 503)
 
 
+class SettingsView(APIView):
+    authentication_classes = ()
+    policy = Public("The sign-in page needs it before anyone has signed in.")
+
+    @extend_schema(
+        operation_id="settings",
+        summary="What an app must know before sign in. Also sets the CSRF cookie",
+        responses={200: SettingsSerializer},
+        tags=["core"],
+    )
+    def get(self, request: Request) -> Response:
+        get_token(request._request)
+        return Response({"demo": settings.DEMO_MODE})
+
+
 class DemoView(APIView):
     """Base for addresses that exist only in demo mode.
 
@@ -39,7 +55,7 @@ class DemoView(APIView):
     """
 
     authentication_classes = ()
-    permission_classes = (AllowAny,)
+    policy = Public("Exists only in demo mode, with invented data.")
     throttle_classes = (ScopedRateThrottle,)
     throttle_scope = "demo"
 
@@ -58,5 +74,5 @@ class DemoResetView(DemoView):
         tags=["demo"],
     )
     def post(self, request: Request) -> Response:
-        # There is no data yet. Step 4 restores design/demo-data.json here.
+        demo.reset()
         return Response(status=204)

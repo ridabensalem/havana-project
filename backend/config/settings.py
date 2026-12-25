@@ -28,12 +28,20 @@ DEMO_CLOCK = env("DEMO_CLOCK", "running")
 if DEMO_CLOCK not in {"frozen", "running"}:
     raise RuntimeError("DEMO_CLOCK must be frozen or running.")
 
+DEMO_DATA = env("DEMO_DATA", "/srv/demo-data.json")
+# Each function restores the tables of its own module.
+DEMO_SEEDERS = ["modules.access.demo.seed"]
+
 INSTALLED_APPS = [
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "rest_framework",
     "drf_spectacular",
+    "allauth",
+    "allauth.account",
+    "allauth.mfa",
+    "allauth.headless",
     "django_celery_beat",
     "modules.core",
     "modules.access",
@@ -53,6 +61,8 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "modules.access.middleware.EndOldSessions",
+    "allauth.account.middleware.AccountMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
@@ -99,6 +109,25 @@ AUTH_PASSWORD_VALIDATORS = [
     )
 ]
 
+AUTHENTICATION_BACKENDS = ["allauth.account.auth_backends.AuthenticationBackend"]
+
+# Sign-in with email, password and a code. modules/access/urls.py lists the open addresses.
+HEADLESS_ONLY = True
+HEADLESS_CLIENTS = ("browser",)
+ALLAUTH_TRUSTED_PROXY_COUNT = 1  # Caddy
+ACCOUNT_ADAPTER = "modules.access.adapters.AccountAdapter"
+ACCOUNT_USER_MODEL_USERNAME_FIELD = None
+ACCOUNT_LOGIN_METHODS = {"email"}
+ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*"]
+ACCOUNT_EMAIL_VERIFICATION = "none"  # An administrator creates accounts.
+MFA_ADAPTER = "modules.access.adapters.TwoStepAdapter"
+MFA_SUPPORTED_TYPES = ["totp", "recovery_codes"]
+MFA_ALLOW_UNVERIFIED_EMAIL = True
+MFA_RECOVERY_CODES_SHOW_ONCE = True
+MFA_TOTP_ISSUER = "Havana Home Residence"
+TWO_STEP_KEY = env("TWO_STEP_KEY")
+
+SESSION_COOKIE_AGE = 12 * 60 * 60
 SESSION_COOKIE_SECURE = True
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
@@ -111,7 +140,7 @@ USE_TZ = True
 
 REST_FRAMEWORK = {
     # Closed unless a view says otherwise.
-    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    "DEFAULT_PERMISSION_CLASSES": ["modules.core.policies.PolicyPermission"],
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],

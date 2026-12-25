@@ -1,5 +1,7 @@
 import pytest
 
+pytestmark = pytest.mark.django_db
+
 URL = "/api/v1/demo/reset"
 
 
