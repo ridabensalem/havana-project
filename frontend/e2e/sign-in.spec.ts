@@ -51,6 +51,8 @@ test('typing, unticking and pressing Enter never reloads the page or shows the p
   await page.keyboard.press('Tab');
   await page.keyboard.type('invented');
   await page.keyboard.press('Enter');
+  await expect(page.getByText('The email or password is not right.')).toBeVisible();
+  await expect(page.getByLabel('Password')).toHaveValue('');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Space');
   await expect(page.getByLabel('Work email')).toHaveValue('name@example.org');

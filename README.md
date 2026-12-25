@@ -8,7 +8,7 @@ A management system for homeless shelters:
 
 This is a portfolio project. **All people and data are invented.** Never add real guest records.
 
-It is being built step by step from [docs/PROMPTS.md](docs/PROMPTS.md). **Done so far: steps 1 and 2.** The system runs, and the staff sign-in screen matches the design. Its buttons are not connected yet. The outreach app and the public site are still blank.
+It is being built step by step from [docs/PROMPTS.md](docs/PROMPTS.md). **Done so far: steps 1 to 3.** Staff can sign in with a password and a code, or try the demo as one of four people. Each sees the menu of their role. The pages behind the menu are not built yet. The outreach app and the public site are still blank.
 
 ## Run it
 
@@ -28,6 +28,20 @@ docker compose up --build
 | http://localhost:8080/api/v1/schema/ | API description (OpenAPI) |
 
 `./infra/smoke-test.sh` checks all of these at once. `docker compose down` stops the system, and adding `--volumes` also deletes its data.
+
+### Sign in
+
+In demo mode, press one of the "Try the demo as" buttons. No password is needed. The demo data comes back each time the API starts, or with `docker compose exec api python manage.py seed_demo`.
+
+To sign in with a password and a code, first create an invented account. The command asks for a password of at least 8 characters:
+
+```
+docker compose exec api python manage.py create_staff name@example.org "Invented Name" intake_worker --site harbour-street
+```
+
+Then sign in at http://localhost:8080/staff/ and follow the steps with an authenticator app. `docker compose exec api python manage.py create_staff --help` lists the roles.
+
+If you copied `.env` before step 3, add `TWO_STEP_KEY` from `.env.example`.
 
 ## Work on it
 
@@ -58,7 +72,7 @@ docker compose exec api lint-imports
 cd frontend && npm test
 cd frontend && npm run lint
 cd frontend && npm run api       writes the API client again
-cd frontend && npm run e2e       browser tests: keyboard and accessibility
+cd frontend && npm run e2e       browser tests: keyboard, accessibility, real sign-in
 cd design/check && npm run check -- sign-in      compares a screen with the design
 ```
 

@@ -103,3 +103,9 @@ li::marker {
   letter-spacing: 0.04em;
   list-style: none;
 }
+
+@media print {
+  .screen-only {
+    display: none;
+  }
+}

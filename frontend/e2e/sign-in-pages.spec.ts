@@ -3,14 +3,14 @@ import { expect, test } from '@playwright/test';
 
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const PAGES = {
-  'wrong-password': '/staff/sign-in?state=wrong',
-  'signed-out': '/staff/sign-in?state=signed-out',
-  code: '/staff/sign-in/code',
-  'code-wrong': '/staff/sign-in/code?state=wrong',
-  'recovery-code': '/staff/sign-in/code?state=recovery',
-  'set-up': '/staff/sign-in/set-up',
-  'save-codes': '/staff/sign-in/recovery-codes',
-  'not-ready': '/staff/beds',
+  'wrong-password': '/staff/sign-in?draft=demo&state=wrong',
+  'signed-out': '/staff/sign-in?draft=demo&state=signed-out',
+  code: '/staff/sign-in/code?draft=demo',
+  'code-wrong': '/staff/sign-in/code?draft=demo&state=wrong',
+  'recovery-code': '/staff/sign-in/code?draft=demo&state=recovery',
+  'set-up': '/staff/sign-in/set-up?draft=demo',
+  'save-codes': '/staff/sign-in/recovery-codes?draft=demo',
+  'not-ready': 'Intake worker',
 };
 
 for (const [name, url] of Object.entries(PAGES)) {
@@ -21,7 +21,14 @@ for (const [name, url] of Object.entries(PAGES)) {
   ] as const) {
     test(`${name} is accessible on a ${size}`, async ({ page }, info) => {
       await page.setViewportSize({ width, height });
-      await page.goto(url);
+      if (url.startsWith('/')) {
+        await page.goto(url);
+      } else {
+        await page.goto('/staff/sign-in');
+        await page.getByRole('button', { name: url }).click();
+        await page.waitForURL('**/staff/beds');
+        await expect(page.getByRole('heading', { level: 1, name: 'Beds' })).toBeVisible();
+      }
       await page.waitForSelector('html[data-ready="true"]');
       await page.evaluate(() => document.fonts.ready);
       await page.screenshot({ path: info.outputPath(`${name}.${size}.png`), fullPage: true });

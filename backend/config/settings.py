@@ -156,7 +156,10 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "All data in this project is invented.",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
-    "ENUM_NAME_OVERRIDES": {"HealthState": "modules.core.serializers.STATES"},
+    "ENUM_NAME_OVERRIDES": {
+        "HealthState": "modules.core.serializers.STATES",
+        "Role": "modules.access.models.Role",
+    },
 }
 
 CELERY_BROKER_URL = env("CELERY_BROKER_URL", "redis://redis:6379/1")

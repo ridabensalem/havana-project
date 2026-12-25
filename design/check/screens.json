@@ -2,6 +2,13 @@
   "viewports": { "console": [1360, 900], "phone": [390, 844] },
   "screens": [
     { "id": "sign-in", "route": "/staff/sign-in", "persona": null, "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "sign-in-wrong", "route": "/staff/sign-in?draft=demo&state=wrong", "persona": null, "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "sign-in-timed-out", "route": "/staff/sign-in?draft=demo&state=signed-out", "persona": null, "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "sign-in-code", "route": "/staff/sign-in/code?draft=demo", "persona": null, "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "sign-in-code-wrong", "route": "/staff/sign-in/code?draft=demo&state=wrong", "persona": null, "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "sign-in-recovery", "route": "/staff/sign-in/code?draft=demo&state=recovery", "persona": null, "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "sign-in-set-up", "route": "/staff/sign-in/set-up?draft=demo", "persona": null, "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "sign-in-save-codes", "route": "/staff/sign-in/recovery-codes?draft=demo", "persona": null, "at": ["console", "phone"], "states": { "start": [] } },
     { "id": "bed-board", "route": "/staff/beds", "persona": "dana", "at": ["console", "phone"], "states": {
       "start": [],
       "filter-free": [{ "button": "^Free 6$" }],

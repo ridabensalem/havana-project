@@ -6,6 +6,76 @@
         "description": "All data in this project is invented."
     },
     "paths": {
+        "/api/v1/audit-events": {
+            "get": {
+                "operationId": "auditEvents",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Who did what, newest first",
+                "parameters": [
+                    {
+                        "name": "cursor",
+                        "required": false,
+                        "in": "query",
+                        "description": "The pagination cursor value.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "tags": [
+                    "access"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaginatedAuditEventList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/demo/login": {
+            "post": {
+                "operationId": "demoLogin",
+                "description": "Base for addresses that exist only in demo mode.\n\nNo login and no CSRF token, because the design check calls them directly.",
+                "summary": "Sign in as an invented staff member, without a code (demo mode only)",
+                "tags": [
+                    "demo"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DemoLogin"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FirstPage"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/demo/reset": {
             "post": {
                 "operationId": "demoReset",
@@ -13,9 +83,6 @@
                 "summary": "Restore the invented data (demo mode only)",
                 "tags": [
                     "demo"
-                ],
-                "security": [
-                    {}
                 ],
                 "responses": {
                     "204": {
@@ -30,9 +97,6 @@
                 "summary": "Say whether the database and Redis answer",
                 "tags": [
                     "core"
-                ],
-                "security": [
-                    {}
                 ],
                 "responses": {
                     "200": {
@@ -57,10 +121,150 @@
                     }
                 }
             }
+        },
+        "/api/v1/me": {
+            "get": {
+                "operationId": "me",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Who is signed in, and their roles",
+                "tags": [
+                    "access"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Me"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/session": {
+            "put": {
+                "operationId": "setSharedComputer",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Say whether others use this computer",
+                "tags": [
+                    "access"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Session"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/settings": {
+            "get": {
+                "operationId": "settings",
+                "summary": "What an app must know before sign in. Also sets the CSRF cookie",
+                "tags": [
+                    "core"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Settings"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
         }
     },
     "components": {
         "schemas": {
+            "AuditEvent": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "action": {
+                        "type": "string",
+                        "maxLength": 60
+                    },
+                    "staff": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "site": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "guest_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true
+                    },
+                    "reason": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "action",
+                    "at",
+                    "id"
+                ]
+            },
+            "DemoLogin": {
+                "type": "object",
+                "properties": {
+                    "persona": {
+                        "type": "string",
+                        "maxLength": 30
+                    }
+                },
+                "required": [
+                    "persona"
+                ]
+            },
+            "FirstPage": {
+                "type": "object",
+                "properties": {
+                    "lands_on": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "lands_on"
+                ]
+            },
             "Health": {
                 "type": "object",
                 "properties": {
@@ -87,6 +291,134 @@
                 ],
                 "type": "string",
                 "description": "* `ok` - ok\n* `error` - error"
+            },
+            "HeldRole": {
+                "type": "object",
+                "properties": {
+                    "role": {
+                        "$ref": "#/components/schemas/Role"
+                    },
+                    "organisation_wide": {
+                        "type": "boolean"
+                    },
+                    "sites": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SiteName"
+                        }
+                    }
+                },
+                "required": [
+                    "organisation_wide",
+                    "role",
+                    "sites"
+                ]
+            },
+            "Me": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "roles": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/HeldRole"
+                        }
+                    },
+                    "shared_computer": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "name",
+                    "roles",
+                    "shared_computer"
+                ]
+            },
+            "PaginatedAuditEventList": {
+                "type": "object",
+                "required": [
+                    "results"
+                ],
+                "properties": {
+                    "next": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?cursor=cD00ODY%3D\""
+                    },
+                    "previous": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?cursor=cj0xJnA9NDg3"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AuditEvent"
+                        }
+                    }
+                }
+            },
+            "Role": {
+                "enum": [
+                    "intake_worker",
+                    "case_worker",
+                    "outreach_worker",
+                    "kitchen_lead",
+                    "volunteer",
+                    "shelter_manager",
+                    "organisation_admin",
+                    "auditor"
+                ],
+                "type": "string",
+                "description": "* `intake_worker` - Intake Worker\n* `case_worker` - Case Worker\n* `outreach_worker` - Outreach Worker\n* `kitchen_lead` - Kitchen Lead\n* `volunteer` - Volunteer\n* `shelter_manager` - Shelter Manager\n* `organisation_admin` - Organisation Admin\n* `auditor` - Auditor"
+            },
+            "Session": {
+                "type": "object",
+                "properties": {
+                    "shared_computer": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "shared_computer"
+                ]
+            },
+            "Settings": {
+                "type": "object",
+                "properties": {
+                    "demo": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "demo"
+                ]
+            },
+            "SiteName": {
+                "type": "object",
+                "properties": {
+                    "slug": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "name",
+                    "slug"
+                ]
+            }
+        },
+        "securitySchemes": {
+            "cookieAuth": {
+                "type": "apiKey",
+                "in": "cookie",
+                "name": "sessionid"
             }
         }
     }

@@ -64,7 +64,7 @@ docker compose exec api ruff check .                  backend lint
 docker compose exec api ruff format --check .         backend formatting
 docker compose exec api mypy .                        backend types
 docker compose exec api lint-imports                  module boundaries
-docker compose exec api python manage.py seed_demo    load the invented data (from step 4)
+docker compose exec api python manage.py seed_demo    load the invented data again
 ./infra/smoke-test.sh                                 is the running system answering?
 cd frontend && npm test                               frontend tests
 cd frontend && npm run lint                           lint, formatting, types, and copies of the design tokens

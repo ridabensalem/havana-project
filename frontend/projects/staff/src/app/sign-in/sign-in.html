@@ -1,14 +1,11 @@
 <ng-container *transloco="let t">
   <hh-sign-in-frame [heading]="t('signIn.heading')" [next]="t('signIn.next')">
-    @switch (state) {
-      @case ('wrong') {
-        <hh-message kind="problem" icon="warning">{{ t('signIn.wrong') }}</hh-message>
-      }
-      @case ('signed-out') {
-        <hh-message kind="note" icon="clock">{{ t('signIn.signedOut') }}</hh-message>
-      }
+    @if (problem(); as problem) {
+      <hh-message kind="problem" icon="warning">{{ t('signIn.problem.' + problem) }}</hh-message>
+    } @else if (notice(); as notice) {
+      <hh-message kind="note" icon="clock">{{ t('signIn.notice.' + notice) }}</hh-message>
     }
-    <form [formGroup]="form">
+    <form [formGroup]="form" (ngSubmit)="submit()">
       <label hhField
         >{{ t('signIn.email')
         }}<input
@@ -29,16 +26,18 @@
       >
       <button hhButton="primary" type="submit">{{ t('signIn.continue') }}</button>
     </form>
-    <section>
-      <h2 hhSectionHeading>{{ t('signIn.demoHeading') }}</h2>
-      <div class="roles">
-        @for (demo of demoRoles; track demo.role) {
-          <button hhButton="secondary" type="button">
-            <svg [hhIcon]="demo.icon"></svg>{{ t('role.' + demo.role) }}
-          </button>
-        }
-      </div>
-      <p class="note">{{ t('signIn.demoNote') }}</p>
-    </section>
+    @if (demo) {
+      <section>
+        <h2 hhSectionHeading>{{ t('signIn.demoHeading') }}</h2>
+        <div class="roles">
+          @for (persona of personas; track persona.id) {
+            <button hhButton="secondary" type="button" (click)="tryAs(persona.id)">
+              <svg [hhIcon]="persona.icon"></svg>{{ t(persona.label) }}
+            </button>
+          }
+        </div>
+        <p class="note">{{ t('signIn.demoNote') }}</p>
+      </section>
+    }
   </hh-sign-in-frame>
 </ng-container>
