@@ -5,15 +5,15 @@ import {
   Button,
   Checkbox,
   Field,
-  House,
   Icon,
   IconName,
-  Logo,
+  Message,
   markReadyAfterRender,
-  PageHeading,
   SectionHeading,
   TextInput,
 } from 'ui';
+import { SignInFrame } from './frame';
+import { previewState } from './preview-state';
 
 @Component({
   selector: 'hh-sign-in',
@@ -21,12 +21,11 @@ import {
     Button,
     Checkbox,
     Field,
-    House,
     Icon,
-    Logo,
-    PageHeading,
+    Message,
     ReactiveFormsModule,
     SectionHeading,
+    SignInFrame,
     TextInput,
     TranslocoDirective,
   ],
@@ -35,7 +34,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SignIn {
-  protected readonly floors = ['xx.xx.', 'x.xx.x', 'xx.xxx', '.xx.x.', 'xx.xx.'];
+  protected readonly state = previewState();
 
   // The buttons do nothing until step 3 connects them to the API.
   protected readonly demoRoles: readonly { role: string; icon: IconName }[] = [

@@ -8,3 +8,4 @@ export * from './lib/logo';
 export * from './lib/page-ready';
 export * from './lib/shell';
 export * from './lib/toggles';
+export * from './lib/message';

@@ -1,51 +1,44 @@
 <ng-container *transloco="let t">
-  <div class="night">
-    <hh-logo>{{ t('brand') }}</hh-logo>
-    <p class="promise">{{ t('signIn.promise') }}</p>
-    <hh-house [label]="t('signIn.house')" [floors]="floors" />
-  </div>
-  <main>
-    <div class="column">
-      <div>
-        <h1 hhPageHeading>{{ t('signIn.heading') }}</h1>
-        <p class="next">{{ t('signIn.next') }}</p>
+  <hh-sign-in-frame [heading]="t('signIn.heading')" [next]="t('signIn.next')">
+    @switch (state) {
+      @case ('wrong') {
+        <hh-message kind="problem" icon="warning">{{ t('signIn.wrong') }}</hh-message>
+      }
+      @case ('signed-out') {
+        <hh-message kind="note" icon="clock">{{ t('signIn.signedOut') }}</hh-message>
+      }
+    }
+    <form [formGroup]="form">
+      <label hhField
+        >{{ t('signIn.email')
+        }}<input
+          hhInput
+          type="email"
+          autocomplete="username"
+          formControlName="email"
+          [placeholder]="t('signIn.emailExample')"
+      /></label>
+      <label hhField
+        >{{ t('signIn.password')
+        }}<input hhInput type="password" autocomplete="current-password" formControlName="password"
+      /></label>
+      <label class="shared"
+        ><input hhCheckbox type="checkbox" formControlName="sharedComputer" />{{
+          t('signIn.sharedComputer')
+        }}</label
+      >
+      <button hhButton="primary" type="submit">{{ t('signIn.continue') }}</button>
+    </form>
+    <section>
+      <h2 hhSectionHeading>{{ t('signIn.demoHeading') }}</h2>
+      <div class="roles">
+        @for (demo of demoRoles; track demo.role) {
+          <button hhButton="secondary" type="button">
+            <svg [hhIcon]="demo.icon"></svg>{{ t('role.' + demo.role) }}
+          </button>
+        }
       </div>
-      <form [formGroup]="form">
-        <label hhField
-          >{{ t('signIn.email')
-          }}<input
-            hhInput
-            type="email"
-            autocomplete="username"
-            formControlName="email"
-            [placeholder]="t('signIn.emailExample')"
-        /></label>
-        <label hhField
-          >{{ t('signIn.password')
-          }}<input
-            hhInput
-            type="password"
-            autocomplete="current-password"
-            formControlName="password"
-        /></label>
-        <label class="shared"
-          ><input hhCheckbox type="checkbox" formControlName="sharedComputer" />{{
-            t('signIn.sharedComputer')
-          }}</label
-        >
-        <button hhButton="primary" type="submit">{{ t('signIn.continue') }}</button>
-      </form>
-      <section>
-        <h2 hhSectionHeading>{{ t('signIn.demoHeading') }}</h2>
-        <div class="roles">
-          @for (demo of demoRoles; track demo.role) {
-            <button hhButton="secondary" type="button">
-              <svg [hhIcon]="demo.icon"></svg>{{ t('role.' + demo.role) }}
-            </button>
-          }
-        </div>
-        <p class="note">{{ t('signIn.demoNote') }}</p>
-      </section>
-    </div>
-  </main>
+      <p class="note">{{ t('signIn.demoNote') }}</p>
+    </section>
+  </hh-sign-in-frame>
 </ng-container>
