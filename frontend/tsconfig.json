@@ -15,7 +15,8 @@
       "api": ["./projects/api/src/public-api.ts"],
       "ui": ["./projects/ui/src/public-api.ts"]
     },
-    "strict": true
+    "strict": true,
+    "resolveJsonModule": true
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,

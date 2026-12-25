@@ -5,10 +5,11 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build staff && ng build outreach && ng build public",
-    "test": "ng test api --watch=false && ng test staff --watch=false && ng test outreach --watch=false && ng test public --watch=false",
-    "lint": "eslint . && prettier --check . && ng build ui && ng build api",
+    "test": "ng test api --watch=false && ng test ui --watch=false && ng test staff --watch=false && ng test outreach --watch=false && ng test public --watch=false",
+    "lint": "node scripts/check-design.mjs && eslint . --max-warnings 0 && tsc -p e2e && prettier --check . && ng build ui && ng build api",
     "format": "prettier --write .",
-    "api": "node scripts/generate-api.mjs"
+    "api": "node scripts/generate-api.mjs",
+    "e2e": "playwright test"
   },
   "private": true,
   "packageManager": "npm@11.21.3",
@@ -19,6 +20,7 @@
     "@angular/forms": "^22.3.0",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
+    "@jsverse/transloco": "^8.4.1",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
@@ -26,7 +28,10 @@
     "@angular/build": "^22.3.2",
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.0",
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
     "angular-eslint": "^22.9.0",
     "eslint": "^10.17.0",
     "jsdom": "^31.0.0",
@@ -37,6 +42,6 @@
     "vitest": "^5.0.0"
   },
   "engines": {
-    "node": "^24.15.0"
+    "node": "^24.15.0 || >=26.0.0"
   }
 }

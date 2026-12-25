@@ -63,13 +63,33 @@ jobs:
       - run: npm run build
 
   system:
-    name: Whole system starts
+    name: Whole system, browser tests and design check
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            design/check/package-lock.json
       - run: cp .env.example .env
       - run: docker compose up --build --detach --wait
       - run: ./infra/smoke-test.sh
+      - run: npm ci && npx playwright install --with-deps chromium && npm run e2e
+        working-directory: frontend
+      # Add each screen here in the step that builds it.
+      - run: npm ci && npx playwright install chromium && npm run check -- sign-in
+        working-directory: design/check
       - if: failure()
         run: docker compose logs --tail 100
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: failed-pictures
+          path: |
+            design/check/results
+            frontend/e2e/results
+          if-no-files-found: ignore

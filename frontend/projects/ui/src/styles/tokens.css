@@ -1,0 +1,77 @@
+/*
+ * Design tokens for Havana Home Residence, taken from the approved screens.
+ * Copy this file into the Angular ui library. Components use these names, never raw values.
+ */
+:root {
+  /* Night and warmth */
+  --night: #14203a;            /* text, side menu, bed board */
+  --night-deep: #0c1526;       /* closed bed */
+  --night-soft: #2f4066;       /* avatar, roof, bed being cleaned */
+  --night-wall: #22335a;       /* wall of the house drawing */
+  --night-line: #3a4a6b;       /* lines on dark */
+  --night-line-strong: #6d7fa5;/* filter outline on the bed board */
+  --night-window: #5b6d93;     /* outline of an unlit window */
+  --night-dashed: #8fa0c0;     /* dashed outline of a bed being cleaned, round buttons on dark */
+  --lit: #ffc74d;              /* someone is warm: occupied bed, progress, confirmed */
+  --lit-frame: #a86a00;        /* window bars, dashed outline of anything not yet certain */
+  --ground: #dbe3f1;           /* secondary text on dark, ground line */
+  --on-dark-muted: #b9c6dd;    /* small text on dark */
+
+  /* Surfaces */
+  --page: #f1f4f8;
+  --surface: #ffffff;
+  --surface-soft: #e8edf5;     /* gift panel, week cards */
+  --track: #e3e9f2;            /* empty part of a progress bar */
+  --switch: #dde4ee;           /* behind the check in / check out switch */
+
+  /* Lines */
+  --line: #d5dce7;             /* cards and rows */
+  --line-chart: #dfe5ee;
+  --line-public: #b9c4d6;      /* rows on the public site */
+  --line-choice: #b4bfd0;      /* choice card, not chosen */
+  --line-button: #9aa7bc;      /* secondary button and chip */
+  --line-input: #7d8ba3;
+
+  /* Text on light */
+  --text: var(--night);
+  --text-muted: #526079;
+  --text-soft: #46536b;        /* notes inside choice cards, table heads */
+
+  /* Action */
+  --action: #1f4fbf;
+  --action-hover: #163a8f;     /* text links only */
+  --action-soft: #e9f0ff;      /* chosen card or chip */
+  --focus: #e08a00;            /* 3px outline, 2px offset, on every control */
+  --selected-ring: #7fb0ff;    /* outer ring of the selected bed */
+
+  /* Held bed */
+  --held-a: #ffe9b8;
+  --held-b: #fff6df;
+  --held-stripes: repeating-linear-gradient(135deg, var(--held-a) 0 8px, var(--held-b) 8px 16px);
+
+  /* Status */
+  --warn-bg: #fff6df;          /* possible duplicate panel */
+  --warn-badge: #fff1cf;       /* "Use first" */
+  --warn-text: #5b4300;
+  --danger-bg: #ffe3df;        /* "Running low" */
+  --danger-text: #8c1d16;
+
+  /* Type */
+  --font-text: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', Verdana, sans-serif;
+  --font-title: 'Bricolage Grotesque', 'Trebuchet MS', sans-serif;
+  --font-arabic: 'IBM Plex Sans Arabic', Tahoma, sans-serif;
+
+  /* Corners */
+  --radius-bed: 6px;
+  --radius-status: 8px;
+  --radius-control: 10px;
+  --radius-choice: 12px;
+  --radius-card: 14px;
+  --radius-board: 18px;
+  --radius-chip: 22px;
+}
+
+:root:lang(ar) {
+  --font-text: var(--font-arabic);
+  --font-title: var(--font-arabic);
+}

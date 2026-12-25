@@ -3,3 +3,6 @@ dist
 package-lock.json
 projects/api/openapi.json
 projects/api/src/generated
+e2e/results
+projects/ui/src/styles/tokens.css
+projects/ui/src/styles/fonts

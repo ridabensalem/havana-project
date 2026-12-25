@@ -18,7 +18,10 @@ export default defineConfig(
       '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
       '@angular-eslint/component-selector': [
         'error',
-        { type: 'element', prefix: 'hh', style: 'kebab-case' },
+        [
+          { type: 'element', prefix: 'hh', style: 'kebab-case' },
+          { type: 'attribute', prefix: 'hh', style: 'camelCase' },
+        ],
       ],
       '@angular-eslint/directive-selector': [
         'error',

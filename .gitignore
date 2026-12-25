@@ -18,3 +18,4 @@ coverage/
 
 # Design check pictures of failures
 design/check/results/
+frontend/e2e/results/

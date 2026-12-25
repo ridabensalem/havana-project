@@ -1,0 +1,110 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 100vh;
+  background: var(--page);
+}
+
+nav {
+  flex: 1 1 220px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 22px 16px;
+  background: var(--night);
+  color: var(--surface);
+}
+
+hh-logo {
+  padding: 0 6px;
+  font-size: 18px;
+  line-height: 1.1;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: var(--radius-control);
+  color: var(--ground);
+  font-size: 16px;
+  text-decoration: none;
+}
+
+a[aria-current='page'] {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.account {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+  padding: 16px 6px 0;
+  border-top: 1px solid var(--night-line);
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.initial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--night-soft);
+  font-weight: 700;
+}
+
+.who {
+  line-height: 1.25;
+}
+
+.name {
+  font-weight: 700;
+}
+
+.role {
+  color: var(--on-dark-muted);
+  font-size: 14px;
+}
+
+button {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ground);
+  font: inherit;
+  font-size: 15px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+main {
+  flex: 999 1 560px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  padding: 26px 32px 32px;
+}

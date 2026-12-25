@@ -1,0 +1,23 @@
+{
+  "brand": "Havana Home Residence",
+  "signIn": {
+    "pageTitle": "Staff sign in",
+    "promise": "Every lit window is someone who is warm tonight.",
+    "house": "A house at night with some windows lit",
+    "heading": "Staff sign in",
+    "next": "You will be asked for a code from your phone next.",
+    "email": "Work email",
+    "emailExample": "name@example.org",
+    "password": "Password",
+    "sharedComputer": "This is a shared computer. Sign me out after 10 minutes.",
+    "continue": "Continue",
+    "demoHeading": "Try the demo as",
+    "demoNote": "All guests in the demo are invented."
+  },
+  "role": {
+    "intakeWorker": "Intake worker",
+    "caseWorker": "Case worker",
+    "kitchenLead": "Kitchen lead",
+    "shelterManager": "Shelter manager"
+  }
+}

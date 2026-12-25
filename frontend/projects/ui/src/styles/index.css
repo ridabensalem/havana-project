@@ -1,0 +1,36 @@
+/*
+ * Everything global. There is no reset, because the design relies on browser defaults.
+ * tokens.css and fonts/ are copies of design/. "npm run lint" fails if they differ.
+ */
+@import './fonts/fonts.css';
+@import './tokens.css';
+
+body {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+a {
+  color: var(--action);
+}
+
+a:hover {
+  color: var(--action-hover);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* The root element adds no box of its own. */
+hh-root {
+  display: contents;
+}

@@ -8,7 +8,7 @@ A management system for homeless shelters:
 
 This is a portfolio project. **All people and data are invented.** Never add real guest records.
 
-It is being built step by step from [docs/PROMPTS.md](docs/PROMPTS.md). **Done so far: step 1**, an empty system that runs. The three apps open as blank pages.
+It is being built step by step from [docs/PROMPTS.md](docs/PROMPTS.md). **Done so far: steps 1 and 2.** The system runs, and the staff sign-in screen matches the design. Its buttons are not connected yet. The outreach app and the public site are still blank.
 
 ## Run it
 
@@ -22,7 +22,7 @@ docker compose up --build
 | Address | What |
 | --- | --- |
 | http://localhost:8080 | Public site |
-| http://localhost:8080/staff/ | Staff console |
+| http://localhost:8080/staff/ | Staff console, opens the sign-in screen |
 | http://localhost:8080/outreach/ | Outreach app |
 | http://localhost:8080/api/v1/health | Says whether the database and Redis answer |
 | http://localhost:8080/api/v1/schema/ | API description (OpenAPI) |
@@ -31,7 +31,7 @@ docker compose up --build
 
 ## Work on it
 
-The frontend also needs Node.js 24 (24.15 or newer).
+The frontend also needs Node.js 24.15 or newer, or 26.
 
 ```
 cd frontend
@@ -57,10 +57,14 @@ docker compose exec api mypy .
 docker compose exec api lint-imports
 cd frontend && npm test
 cd frontend && npm run lint
-cd frontend && npm run api       writes the API client again, needs the running system
+cd frontend && npm run api       writes the API client again
+cd frontend && npm run e2e       browser tests: keyboard and accessibility
+cd design/check && npm run check -- sign-in      compares a screen with the design
 ```
 
-GitHub Actions runs all of these. The design check joins them in step 2, when the first screen exists.
+The last three need the running system. The last two also need a browser: run `npx playwright install chromium` once in each folder, or set `CHROME_PATH` to an installed Chrome.
+
+GitHub Actions runs all of these.
 
 ## Read more
 
