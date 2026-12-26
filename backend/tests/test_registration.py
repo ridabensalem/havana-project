@@ -464,6 +464,23 @@ class TestFamily:
         [household] = rows(Household)
         assert len(rows(Guest, household=household)) == household.adults == 3
 
+    @pytest.mark.parametrize("known_is_child", [False, True])
+    def test_a_linked_record_counts_once_in_its_family(self, world, dana, known_is_child):
+        """The kitchen cooks for this number."""
+        mina, samy = world.guest("Mina"), world.guest("Samy")
+        register(dana, nickname="Tarek", family=[{"guest": mina.pk}, {"guest": samy.pk}])
+        with rls.system():
+            Guest.objects.filter(pk=samy.pk).update(is_child=known_is_child)
+        done = register(dana, same_as=samy.pk, family=[{"guest": mina.pk}]).json()
+
+        def size():
+            [household] = rows(Household)
+            return household.adults, household.children
+
+        assert size() == (3, 0)
+        assert send(dana, "DELETE", f"merges/{done['merge']}").status_code == 204
+        assert size() == ((3, 1) if known_is_child else (4, 0))
+
     def test_nobody_is_their_own_family(self, world, dana):
         known = world.guest("Samy")
         answer = register(dana, family=[{"guest": known.pk}], same_as=known.pk)

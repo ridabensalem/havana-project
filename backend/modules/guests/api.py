@@ -5,12 +5,14 @@ The only file of this module that other modules may import.
 
 from modules.guests.consent import OPTIONS, Purpose, Recipient, end_date
 from modules.guests.duplicates import Person
-from modules.guests.models import Need
+from modules.guests.models import FoodNeed, Need
 from modules.guests.selectors import (
     Facts,
     HouseholdName,
     Known,
+    count_food_needs,
     facts,
+    food_answers,
     household_exists,
     households,
     known_guest,
@@ -22,8 +24,10 @@ from modules.guests.selectors import (
     who_shares,
 )
 from modules.guests.services import (
+    answer_food_needs,
     complete_guest,
     create_guest,
+    end_stay,
     link_family,
     lock_guests,
     merge,
@@ -33,16 +37,21 @@ from modules.guests.services import (
 __all__ = [
     "OPTIONS",
     "Facts",
+    "FoodNeed",
     "HouseholdName",
     "Known",
     "Need",
     "Person",
     "Purpose",
     "Recipient",
+    "answer_food_needs",
     "complete_guest",
+    "count_food_needs",
     "create_guest",
     "end_date",
+    "end_stay",
     "facts",
+    "food_answers",
     "household_exists",
     "households",
     "known_guest",

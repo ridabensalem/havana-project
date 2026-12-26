@@ -12,6 +12,8 @@ from modules.beds.selectors import BED_ROLES
 from modules.beds.serializers import (
     ArrivalsQuerySerializer,
     ArrivalsSerializer,
+    FoodAnswersSerializer,
+    SaveFoodSerializer,
     StepSerializer,
     StepsSerializer,
     SuggestionsSerializer,
@@ -55,6 +57,20 @@ class StepsView(BedView):
         site = my_site(request, body.pop("site"))
         steps = arrivals.save_step(actor_of(request), site, who_id, **body)
         return Response({"steps": steps})
+
+
+class FoodNeedsView(BedView):
+    @extend_schema(
+        operation_id="saveFoodNeeds",
+        summary="What a guest needs to eat, and if the kitchen may count it. Safe to repeat",
+        request=SaveFoodSerializer,
+        responses={200: FoodAnswersSerializer},
+        tags=["arrivals"],
+    )
+    def put(self, request: Request, who_id: UUID) -> Response:
+        body = read(SaveFoodSerializer, request.data)
+        site = my_site(request, body.pop("site"))
+        return Response(arrivals.save_food(actor_of(request), site, who_id, **body))
 
 
 class OtherBedsView(BedView):

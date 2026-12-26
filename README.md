@@ -8,7 +8,7 @@ A management system for homeless shelters:
 
 This is a portfolio project. **All people and data are invented.** Never add real guest records.
 
-It is being built step by step from [docs/PROMPTS.md](docs/PROMPTS.md). **Done so far: steps 1 to 8.** A guest can be registered, get a bed, check in and check out, and make a plan with a case worker.
+It is being built step by step from [docs/PROMPTS.md](docs/PROMPTS.md). **Done so far: steps 1 to 9.** A guest can be registered, get a bed, check in and check out, and make a plan with a case worker. The kitchen knows how much to cook.
 
 ## What works now
 
@@ -20,6 +20,8 @@ It is being built step by step from [docs/PROMPTS.md](docs/PROMPTS.md). **Done s
 | **New guest** with a nickname only, or with consent, family, a check for earlier records and suggested beds. [Open the example](http://localhost:8080/staff/guests/new?draft=demo). | **Arrivals and departures** with steps that are saved as they are ticked, so another worker can continue. |
 | ![Case plan with goals, steps, private notes and who opened the record](docs/screenshots/case-plan.png) | ![Bed board with a notice that someone opened a case, and why](docs/screenshots/manager-told.png) |
 | **Case plans** with goals, reminders, referrals, private notes and encrypted identity papers. Only the case team can open one. | **Emergency access.** Anyone else needs a written reason and gets one hour. The manager and the team are told. |
+| ![Kitchen with portions, food needs as numbers, stock and the week](docs/screenshots/kitchen.png) | ![Counting stock, with a reason for each difference](docs/screenshots/count-stock.png) |
+| **Kitchen.** Portions follow from the beds. Food needs are numbers only, and with few guests not even those. | **Stock.** A count adds a line with a reason. Old lines can never be changed. |
 
 The other pages behind the menu are not built yet. The outreach app and the public site are still blank.
 
@@ -88,7 +90,7 @@ cd frontend && npm test
 cd frontend && npm run lint
 cd frontend && npm run api       writes the API client again
 cd frontend && npm run e2e       browser tests: keyboard, accessibility, real sign-in, live beds, new guest, arrivals,
-                                 cases, and one guest from registration to check out
+                                 cases, kitchen, and one guest from registration to check out
 cd design/check && npm run check -- sign-in      compares a screen with the design
 ```
 

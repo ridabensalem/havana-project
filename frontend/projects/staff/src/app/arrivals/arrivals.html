@@ -109,6 +109,15 @@
                   }}</span></span
                 >
               </label>
+              @if (item.step === 'food_needs_asked' && item.done && store.food(); as food) {
+                <hh-food-questions
+                  [name]="nameOf(person)"
+                  [food]="food.answers"
+                  [unanswered]="food.unanswered"
+                  [done]="store.isDone(person)"
+                  (answer)="store.answerFood($event)"
+                />
+              }
             }
           </div>
           @if (person.departure) {

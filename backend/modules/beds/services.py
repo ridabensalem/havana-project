@@ -7,6 +7,7 @@ beds by id, then the guest, then the allocation.
 from collections.abc import Collection
 from datetime import datetime, timedelta
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from django.core.cache import cache
 from django.db import IntegrityError, transaction
@@ -279,6 +280,9 @@ def check_out(actor: Actor, stay_id: UUID, *, destination: str) -> Allocation:
         _end(allocation, clock.now())
         _to_cleaning(bed)
         _finish_steps(allocation)
+        if allocation.guest_id:
+            zone = ZoneInfo(bed.room.site.timezone)
+            guests.end_stay(allocation.guest_id, clock.now().astimezone(zone).date())
         _record("checked_out", actor, allocation, bed)
     return allocation
 

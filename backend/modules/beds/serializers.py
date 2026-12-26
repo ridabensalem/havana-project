@@ -4,7 +4,7 @@ from rest_framework import serializers
 
 from modules.beds.models import STEPS, Allocation, Destination, Direction, Kind, RoomKind, Source
 from modules.core import clock
-from modules.guests.api import Need, Purpose, Recipient
+from modules.guests.api import FoodNeed, Need, Purpose, Recipient
 
 STATUSES = ("free", "held", "occupied", "cleaning", "closed")
 WHO = ("guest", "household")
@@ -134,6 +134,17 @@ class PlaceSerializer(Plain):
     label = serializers.CharField()  # type: ignore[assignment]
 
 
+class FoodAnswersSerializer(Plain):
+    """For the desk, where the guest was asked. The kitchen has its own serializer."""
+
+    needs = serializers.ListField(child=serializers.ChoiceField(choices=FoodNeed.choices))
+    agreed = serializers.BooleanField()
+
+
+class SaveFoodSerializer(FoodAnswersSerializer):
+    site = serializers.SlugField()
+
+
 class ArrivalSerializer(Plain):
     who = WhoSerializer()
     hold = serializers.UUIDField(allow_null=True)
@@ -144,6 +155,7 @@ class ArrivalSerializer(Plain):
     by_van = serializers.BooleanField()
     expected_at = serializers.DateTimeField(allow_null=True)
     steps = serializers.ListField(child=serializers.CharField())
+    food = FoodAnswersSerializer(allow_null=True)
 
 
 class DepartureSerializer(Plain):

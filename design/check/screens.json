@@ -85,6 +85,21 @@
       "start": [],
       "one-more": [{ "button": "^One portion more$" }]
     } },
+    { "id": "stock-count", "route": "/staff/kitchen/count", "persona": "tomas", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "stock-count-filled", "route": "/staff/kitchen/count?draft=demo&state=filled", "persona": "tomas", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "stock-count-saved", "route": "/staff/kitchen?draft=demo&state=count-saved", "persona": "tomas", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "delivery", "route": "/staff/kitchen/delivery", "persona": "tomas", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "delivery-new-item", "route": "/staff/kitchen/delivery?draft=demo&state=new-item", "persona": "tomas", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "delivery-not-saved", "route": "/staff/kitchen/delivery?draft=demo&state=not-saved", "persona": "tomas", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "deliveries", "route": "/staff/deliveries", "persona": "tomas", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "deliveries-none", "route": "/staff/deliveries?draft=demo&state=none", "persona": "tomas", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "kitchen-day", "route": "/staff/kitchen/day/2026-12-30?draft=demo&state=sponsor", "persona": "tomas", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "kitchen-few-guests", "route": "/staff/kitchen?draft=demo&state=few-guests", "persona": "tomas", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "kitchen-no-needs", "route": "/staff/kitchen?draft=demo&state=no-needs", "persona": "tomas", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "kitchen-no-stock", "route": "/staff/kitchen?draft=demo&state=no-stock", "persona": "tomas", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "kitchen-no-connection", "route": "/staff/kitchen?draft=demo&state=no-connection", "persona": "tomas", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "kitchen-load-failed", "route": "/staff/kitchen?draft=demo&state=load-failed", "persona": "tomas", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "arrivals-food-needs", "route": "/staff/arrivals?draft=demo&state=food-needs", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
     { "id": "cold-night", "route": "/staff/tonight", "persona": "helena", "at": ["console", "phone"], "states": {
       "start": [],
       "close-early": [{ "button": "^Close the plan early$" }]

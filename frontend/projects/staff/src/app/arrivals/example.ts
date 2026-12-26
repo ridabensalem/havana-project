@@ -49,6 +49,14 @@ export async function show(
         },
       });
       break;
+    case 'food-needs':
+      store.pose({
+        lists: changed({
+          steps: [...emil.steps, 'food_needs_asked'],
+          food: { needs: ['no_pork', 'no_nuts'], agreed: false },
+        }),
+      });
+      break;
     case 'no-connection':
       store.pose({ lists, offline: true, tick: 'warm_clothes_offered' });
       break;

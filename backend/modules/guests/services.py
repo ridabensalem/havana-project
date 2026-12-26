@@ -11,7 +11,8 @@ from modules.core import clock, rls
 from modules.core.errors import ApiError
 from modules.guests.consent import BY_PURPOSE, Purpose, end_date
 from modules.guests.duplicates import spelled
-from modules.guests.models import Consent, Guest, GuestAlias, Household, Merge
+from modules.guests.models import Consent, FoodNeed, Guest, GuestAlias, Household, Merge
+from modules.guests.selectors import agrees_to_food_count
 
 ANSWERS = ("nickname", "legal_name", "birth_year", "birth_year_about", "speaks", "needs")
 Id = UUID | str
@@ -56,6 +57,32 @@ def save_consents(guest_id: Id, answers: Iterable[Mapping[str, Any]], today: dat
     )
 
 
+def answer_food_needs(guest_id: Id, needs: Iterable[str], *, agreed: bool, today: date) -> None:
+    """The needs, and whether the kitchen may count them. Repeating it changes nothing."""
+    wanted = set(needs)
+    Guest.objects.filter(pk=guest_id).update(
+        food_needs=[need.value for need in FoodNeed if need in wanted]
+    )
+    if agreed != agrees_to_food_count(guest_id):
+        save_consents(guest_id, [{"purpose": Purpose.FOOD_NEEDS, "agreed": agreed}], today)
+
+
+def end_stay(guest_id: Id, today: date) -> None:
+    """What a guest agreed to "while staying" ends now. Next time we ask again."""
+    with rls.system():
+        Consent.objects.filter(guest_id=guest_id, agreed=True, ends_on=None).update(ends_on=today)
+
+
+def _count_members(household_ids: Iterable[UUID | None]) -> None:
+    """Members can change by linking two records. The kitchen cooks for this number."""
+    for household_id in {item for item in household_ids if item}:
+        members = Guest.objects.filter(household_id=household_id, merged_into=None)
+        children = members.filter(is_child=True).count()
+        Household.objects.filter(pk=household_id).update(
+            adults=members.count() - children, children=children
+        )
+
+
 def link_family(organisation_id: Id, guest_ids: list[UUID]) -> None:
     """Put these guests in one household. A household that one of them has grows.
 
@@ -76,11 +103,7 @@ def link_family(organisation_id: Id, guest_ids: list[UUID]) -> None:
         )
         Household.objects.select_for_update().get(pk=household_id)
         Guest.objects.filter(pk__in=guest_ids).update(household_id=household_id)
-        members = Guest.objects.filter(household_id=household_id, merged_into=None)
-        children = members.filter(is_child=True).count()
-        Household.objects.filter(pk=household_id).update(
-            adults=members.count() - children, children=children
-        )
+        _count_members([household_id])
 
 
 def _links() -> Iterable[Any]:
@@ -108,6 +131,10 @@ def merge(*, kept_id: Id, merged_id: Id, site_id: Id, staff_id: Id | None) -> UU
             "legal_name": merged.legal_name or kept.legal_name,
             "speaks": merged.speaks or kept.speaks,
             "needs": merged.needs,
+            # Both lists together. Losing an allergy is worse than one need too many.
+            "food_needs": [
+                need.value for need in FoodNeed if need in {*kept.food_needs, *merged.food_needs}
+            ],
             "is_child": merged.is_child,
             "household_id": merged.household_id or kept.household_id,
         }
@@ -140,6 +167,7 @@ def merge(*, kept_id: Id, merged_id: Id, site_id: Id, staff_id: Id | None) -> UU
             alias = GuestAlias.objects.create(guest=kept, nickname=kept.nickname).pk
         Guest.objects.filter(pk=kept.pk).update(**changes)
         Guest.objects.filter(pk=merged.pk).update(merged_into=kept)
+        _count_members([kept.household_id, merged.household_id])
         done = Merge.objects.create(
             kept=kept,
             merged=merged,
@@ -166,6 +194,7 @@ def undo_merge(merge_id: Id, *, site_ids: Iterable[str]) -> Merge | None:
         if found is None or found.undone_at:
             return found
         kept = Guest.objects.select_for_update().get(pk=found.kept_id)
+        household_id = kept.household_id
         newer = Merge.objects.filter(kept=kept, undone_at=None, made_at__gt=found.made_at)
         if kept.merged_into_id or newer.exists():
             raise ApiError("merged_again", "Undo the newer link first.", status=409)
@@ -180,7 +209,9 @@ def undo_merge(merge_id: Id, *, site_ids: Iterable[str]) -> Merge | None:
                 setattr(kept, name, before)
         kept.save()
         GuestAlias.objects.filter(pk=found.moved["alias"]).delete()
-        Guest.objects.filter(pk=found.merged_id).update(merged_into=None)
+        merged = Guest.objects.filter(pk=found.merged_id)
+        merged.update(merged_into=None)
+        _count_members([household_id, kept.household_id, merged.get().household_id])
         found.undone_at = clock.now()
         found.save(update_fields=["undone_at"])
         return found

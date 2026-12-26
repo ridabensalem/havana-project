@@ -6,7 +6,7 @@ from uuid import UUID
 
 from modules.guests.consent import Purpose, is_active
 from modules.guests.duplicates import STRENGTH, Person, reasons
-from modules.guests.models import Consent, Guest, GuestAlias, Household
+from modules.guests.models import Consent, FoodNeed, Guest, GuestAlias, Household
 
 
 @dataclass(frozen=True)
@@ -99,6 +99,34 @@ def similar_guests(
         if why:
             found.append(_known(guest, why))
     return sorted(found, key=lambda item: (STRENGTH.index(item.reasons[0]), -len(item.reasons)))
+
+
+def food_answers(ids: Iterable[UUID]) -> dict[UUID, tuple[list[str], bool]]:
+    """The food needs of each guest, and whether the kitchen may count them during this stay."""
+    ids = set(ids)
+    agreed: dict[UUID, bool] = {}
+    answers = Consent.objects.filter(guest_id__in=ids, purpose=Purpose.FOOD_NEEDS)
+    for answer in answers.order_by("answered_at"):
+        # A yes gets its end when the guest leaves.
+        agreed[answer.guest_id] = answer.agreed and answer.ends_on is None
+    return {
+        guest_id: (needs, agreed.get(guest_id, False))
+        for guest_id, needs in Guest.objects.filter(pk__in=ids).values_list("pk", "food_needs")
+    }
+
+
+def agrees_to_food_count(guest_id: UUID | str) -> bool:
+    known = food_answers([UUID(str(guest_id))])
+    return any(agreed for _, agreed in known.values())
+
+
+def count_food_needs(ids: Iterable[UUID]) -> dict[str, int]:
+    """How many of these guests have each need. Call it as the system, and give out no ids."""
+    counts = dict.fromkeys(FoodNeed.values, 0)
+    for needs, agreed in food_answers(ids).values():
+        for need in needs if agreed else ():
+            counts[need] += 1
+    return counts
 
 
 def who_shares(ids: Iterable[UUID], purpose: Purpose, today: date) -> set[UUID]:

@@ -4,9 +4,18 @@ const NO_ANSWER_AFTER = 10_000;
 
 /** The API's own name for a problem, like "bed_taken". */
 export function codeOf(error: unknown): string {
-  const body =
-    error instanceof HttpErrorResponse ? (error.error as { code?: string } | null) : null;
-  return body?.code ?? '';
+  const body: unknown = error instanceof HttpErrorResponse ? error.error : null;
+  // A call that expects an empty answer gets the problem as text.
+  const found = typeof body === 'string' ? parsed(body) : body;
+  return (found as { code?: string } | null)?.code ?? '';
+}
+
+function parsed(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
 }
 
 /** The request may or may not have arrived. */

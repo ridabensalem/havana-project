@@ -14,6 +14,7 @@ export default defineConfig({
     { name: 'arrivals', testMatch: 'arrivals.spec.ts', dependencies: ['new-guest'] },
     { name: 'journey', testMatch: 'journey.spec.ts', dependencies: ['arrivals'] },
     { name: 'cases', testMatch: 'cases.spec.ts', dependencies: ['journey'] },
+    { name: 'kitchen', testMatch: 'kitchen.spec.ts', dependencies: ['cases'] },
   ],
   use: {
     baseURL: process.env['APP_URL'] ?? 'http://localhost:8080',

@@ -77,6 +77,14 @@ def _coming(site: SiteName, now: datetime) -> list[tuple[Row, Allocation | None]
     ]
 
 
+def _food(answers: dict[UUID, tuple[list[str], bool]], guest_id: UUID | None) -> Any:
+    """Empty for a family with one booking, because its members have their own needs."""
+    if guest_id is None or guest_id not in answers:
+        return None
+    needs, agreed = answers[guest_id]
+    return {"needs": needs, "agreed": agreed}
+
+
 def shown(site: SiteName, stay_id: UUID | None) -> dict[str, Any]:
     now = clock.now()
     coming = _coming(site, now)
@@ -97,6 +105,7 @@ def shown(site: SiteName, stay_id: UUID | None) -> dict[str, Any]:
     }
     steps_in = _steps(site, Direction.IN, [row.who_id for row, _ in coming])
     steps_out = _steps(site, Direction.OUT, [row.who_id for row in stays])
+    food = guests.food_answers(row.guest_id for row, _ in coming if row.guest_id)
     ended_beds = [hold.bed_id for _, hold in coming if hold and hold.period.upper <= now]
     taken = set(
         Allocation.objects.filter(active(now), bed_id__in=ended_beds).values_list(
@@ -117,6 +126,7 @@ def shown(site: SiteName, stay_id: UUID | None) -> dict[str, Any]:
             "by_van": bool(entry and entry.coming_by_van),
             "expected_at": entry and entry.expected_at,
             "steps": steps_in[row.who_id],
+            "food": _food(food, row.guest_id),
         }
 
     return {
@@ -182,3 +192,26 @@ def save_step(
             reason=step,
         )
     return _steps(site, direction, [who_id])[who_id]
+
+
+def save_food(
+    actor: Actor, site: SiteName, who_id: UUID, *, needs: list[str], agreed: bool
+) -> dict[str, Any]:
+    guest_id, _ = find_who(site, who_id)
+    if guest_id is None:
+        raise Http404
+    guests.lock_guest(guest_id)
+    before = guests.food_answers([guest_id])
+    today = clock.now().astimezone(ZoneInfo(site.timezone)).date()
+    guests.answer_food_needs(guest_id, needs, agreed=agreed, today=today)
+    after = guests.food_answers([guest_id])
+    if before != after:
+        record(
+            "food_needs_saved",
+            organisation_id=site.organisation_id,
+            site_id=site.id,
+            staff_id=actor.staff_id,
+            guest_id=guest_id,
+        )
+    answer: dict[str, Any] = _food(after, guest_id)
+    return answer

@@ -17,6 +17,16 @@ class Need(models.TextChoices):
     INTERPRETER = "interpreter"
 
 
+class FoodNeed(models.TextChoices):
+    """In the order of the screen."""
+
+    NO_PORK = "no_pork"
+    VEGETARIAN = "vegetarian"
+    DIABETES = "diabetes"
+    NO_NUTS = "no_nuts"
+    SOFT_FOOD = "soft_food"
+
+
 class Household(models.Model):
     """People who stay together. Its members may not be registered yet."""
 
@@ -42,6 +52,10 @@ class Guest(models.Model):
     speaks = models.CharField(max_length=160, blank=True)
     needs = ArrayField(
         models.CharField(max_length=20, choices=Need.choices), default=list, blank=True
+    )
+    # Counted for the kitchen only while the guest agrees and stays.
+    food_needs = ArrayField(
+        models.CharField(max_length=20, choices=FoodNeed.choices), default=list, blank=True
     )
     is_child = models.BooleanField(default=False)
     household = models.ForeignKey(

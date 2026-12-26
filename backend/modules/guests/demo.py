@@ -1,5 +1,6 @@
 """The invented guests and households in design/demo-data.json."""
 
+from collections import defaultdict
 from datetime import UTC, date, datetime, time
 from typing import Any
 
@@ -7,7 +8,38 @@ from django.utils.text import slugify
 
 from modules.core.demo import demo_id
 from modules.guests.consent import Purpose, Recipient, end_date
-from modules.guests.models import Consent, Guest, Household
+from modules.guests.models import Consent, FoodNeed, Guest, Household
+
+
+def _seed_food_needs(data: dict[str, Any], names: list[str]) -> None:
+    """The design gives only the numbers. So each need goes to the next guests in the house."""
+    asked_later = {entry["guest"] for entry in data["arrivals"]["check_in"]}
+    waiting = {entry.get("guest") for entry in data["harbour_street"]["waiting"]}
+    here = [name for name in names if name not in asked_later | waiting]
+    called = {
+        "No pork": FoodNeed.NO_PORK,
+        "Vegetarian": FoodNeed.VEGETARIAN,
+        "Suitable for diabetes": FoodNeed.DIABETES,
+        "No nuts": FoodNeed.NO_NUTS,
+        "Soft food": FoodNeed.SOFT_FOOD,
+    }
+    needs: dict[str, list[str]] = defaultdict(list)
+    place = 0
+    for text, number in data["kitchen"]["food_needs"].items():
+        for _ in range(number):
+            needs[here[place % len(here)]].append(called[text])
+            place += 1
+    for name, mine in needs.items():
+        guest_id = demo_id("guest", name)
+        Guest.objects.filter(pk=guest_id).update(food_needs=mine)
+        Consent.objects.create(
+            id=demo_id("food consent", name),
+            guest_id=guest_id,
+            purpose=Purpose.FOOD_NEEDS,
+            recipient=Recipient.KITCHEN,
+            agreed=True,
+            answered_at=datetime(2026, 12, 24, 18, tzinfo=UTC),
+        )
 
 
 def seed(data: dict[str, Any]) -> None:
@@ -43,6 +75,7 @@ def seed(data: dict[str, Any]) -> None:
     )
     rosa = data["case_rosa"]
     Guest.objects.filter(id=demo_id("guest", rosa["guest"])).update(speaks=rosa["speaks"])
+    _seed_food_needs(data, names)
     known = draft["possible_duplicate"]
     earlier = Guest.objects.create(
         id=demo_id("guest", known["nickname"]),

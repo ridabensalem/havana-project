@@ -215,3 +215,39 @@ def stays_at(site_id: UUID | str) -> dict[UUID, Stay]:
         since = before.since if before and same else row.period.lower
         stays[row.who_id] = Stay(bed=row.bed.label, since=since, until=row.period.upper)
     return stays
+
+
+@dataclass(frozen=True)
+class Tonight:
+    """How many people eat here. The ids are only for counting, never for the kitchen."""
+
+    guests_in: int
+    expected: int
+    guest_ids: frozenset[UUID]
+
+
+def tonight(site_id: UUID | str) -> Tonight:
+    """People with a bed now, and those whose held bed waits for them. Call it as the system.
+
+    A family has one booking for several beds. A small child may sleep with a parent, so the
+    number of people counts, unless there are more beds than people we know of.
+    """
+    rows = Allocation.objects.filter(active(clock.now()), bed__room__site_id=site_id)
+    guests_in = expected = 0
+    single: set[UUID] = set()
+    families: dict[UUID, Counter[str]] = {}
+    for guest_id, household_id, kind in rows.values_list("guest_id", "household_id", "kind"):
+        if household_id:
+            families.setdefault(household_id, Counter())[kind] += 1
+            continue
+        single.add(guest_id)
+        if kind == Kind.STAY:
+            guests_in += 1
+        else:
+            expected += 1
+    for household_id, size in guests.households(families).items():
+        held, stays = families[household_id][Kind.HOLD], families[household_id][Kind.STAY]
+        people = max(size.adults + size.children, held + stays)
+        guests_in += stays if held else people
+        expected += people - stays if held else 0
+    return Tonight(guests_in, expected, frozenset(single))

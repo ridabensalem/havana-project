@@ -11,10 +11,12 @@ import {
   checkOut,
   Departure,
   Destination,
+  FoodAnswers,
   holdBed,
   moveHold,
   moveStay,
   Place,
+  saveFoodNeeds,
   saveStep,
   suggestOtherBeds,
   Suggestion,
@@ -82,6 +84,12 @@ interface Tick {
   unanswered: boolean;
 }
 
+interface FoodChange {
+  person: Person;
+  food: FoodAnswers;
+  unanswered: boolean;
+}
+
 const PROBLEMS: readonly string[] = ['already_checked_in', 'hold_released'];
 const idOf = (person: Person) => `${person.direction} ${person.who.id}`;
 const tickId = (person: Person, step: string) => `${idOf(person)} ${step}`;
@@ -104,6 +112,7 @@ export class ArrivalsStore {
 
   private readonly selectedIds = signal<Partial<Record<Direction, string>>>({});
   private readonly ticks = signal<readonly Tick[]>([]);
+  private readonly foodChanges = signal<readonly FoodChange[]>([]);
   private readonly asked = signal<Asked | null>(null);
   private readonly finished = signal<readonly { person: Person; place: number }[]>([]);
   private readonly destinations = signal<Readonly<Record<string, Destination>>>({});
@@ -140,6 +149,14 @@ export class ArrivalsStore {
         unanswered: !!tick?.unanswered,
       };
     });
+  });
+  /** Only for a single guest. The members of a family have their own needs. */
+  readonly food = computed(() => {
+    const person = this.selected();
+    const saved = person?.arrival?.food;
+    if (!person || !saved) return null;
+    const change = this.foodChanges().find((item) => idOf(item.person) === idOf(person));
+    return { answers: change?.food ?? saved, unanswered: !!change?.unanswered };
   });
   readonly destination = computed(() => {
     const person = this.selected();
@@ -241,6 +258,17 @@ export class ArrivalsStore {
     await this.saveSteps();
   }
 
+  /** Saved at once, like a step. */
+  async answerFood(food: FoodAnswers): Promise<void> {
+    const person = this.selected();
+    if (!person?.arrival?.food || this.isDone(person)) return;
+    this.foodChanges.update((before) => [
+      ...before.filter((item) => idOf(item.person) !== idOf(person)),
+      { person, food, unanswered: false },
+    ]);
+    await this.saveSteps();
+  }
+
   async openOtherBed(): Promise<void> {
     const person = this.selected();
     if (!person || this.blocked()) return;
@@ -317,7 +345,7 @@ export class ArrivalsStore {
     this.asked.set({ action, person, bed, send, unanswered: false });
     // Checking in ends the list of steps, so the last ticks must be saved before it.
     await this.saveSteps();
-    if (this.ticks().length) {
+    if (this.ticks().length || this.foodChanges().length) {
       this.asked.set(null);
       this.problem.set({ code: 'no_answer', name: person.who.name });
       return;
@@ -356,7 +384,9 @@ export class ArrivalsStore {
         0,
         all.findIndex((item) => idOf(item) === idOf(person)),
       );
-      this.finished.update((before) => [...before, { person, place }]);
+      // The newest copy, with the steps and food needs that were saved a moment ago.
+      const now = all[place] && idOf(all[place]) === idOf(person) ? all[place] : person;
+      this.finished.update((before) => [...before, { person: now, place }]);
       this.selectedIds.update((before) => ({ ...before, [person.direction]: idOf(person) }));
       return;
     }
@@ -411,6 +441,7 @@ export class ArrivalsStore {
   }
 
   private async saveAll(): Promise<void> {
+    if (this.foodChanges().length && !(await this.saveFood())) return;
     for (let tick = this.ticks()[0]; tick; tick = this.ticks()[0]) {
       const { person, step, done } = tick;
       const body = { site: this.site, direction: person.direction, step, done };
@@ -430,6 +461,38 @@ export class ArrivalsStore {
       // It may have been changed again meanwhile. Then the new one is saved next.
       this.ticks.update((all) => all.filter((item) => item !== tick));
     }
+    // A food need may have been chosen while the steps were on their way.
+    if (this.foodChanges().length) await this.saveAll();
+  }
+
+  private async saveFood(): Promise<boolean> {
+    for (let change = this.foodChanges()[0]; change; change = this.foodChanges()[0]) {
+      const { person, food } = change;
+      const params = { who_id: person.who.id, body: { site: this.site, ...food } };
+      try {
+        const saved = await inTime(this.api.invoke(saveFoodNeeds, params));
+        if (this.following.closed) return false;
+        this.lists.update(
+          (before) =>
+            before && {
+              ...before,
+              check_in: before.check_in.map((item) =>
+                item.who.id === person.who.id ? { ...item, food: saved } : item,
+              ),
+            },
+        );
+      } catch (error) {
+        if (this.following.closed) return false;
+        if (isNoAnswer(error)) {
+          this.foodChanges.update((all) => all.map((item) => ({ ...item, unanswered: true })));
+          this.following.lose();
+          return false;
+        }
+        this.problem.set({ code: 'changed', name: person.who.name });
+      }
+      this.foodChanges.update((all) => all.filter((item) => item !== change));
+    }
+    return true;
   }
 
   private setSteps({ direction, who }: Person, steps: string[]): void {
@@ -460,7 +523,7 @@ export class ArrivalsStore {
     this.accept(lists);
     this.following.reachable.set(true);
     this.phase.set('ready');
-    if (this.ticks().length) void this.saveSteps();
+    if (this.ticks().length || this.foodChanges().length) void this.saveSteps();
     if (this.asked()?.unanswered && !this.busy()) void this.ask();
   }
 

@@ -1,0 +1,204 @@
+<ng-container *transloco="let t">
+  @if (page.data(); as data) {
+    @if (unanswered()) {
+      <hh-message kind="connection" icon="offline">{{ t('kitchen.deliveryOffline') }}</hh-message>
+    }
+    <hh-case-heading
+      [back]="{ to: '/kitchen', label: t('kitchen.heading') }"
+      [heading]="t('kitchen.record')"
+      [text]="t('kitchen.where', { site: data.site.name, day: formats().day(data.now) })"
+    />
+    <div class="columns">
+      <div class="wide">
+        <section hhCard>
+          <h2 hhSectionHeading>{{ t('kitchen.whatArrived') }}</h2>
+          <label hhField
+            >{{ t('kitchen.item')
+            }}<select
+              id="delivery-item"
+              [attr.aria-invalid]="!!wrong()['item'] || null"
+              (change)="chooseItem($event)"
+            >
+              @if (!form().item) {
+                <option value="" selected>{{ t('kitchen.chooseItem') }}</option>
+              }
+              @for (item of data.items; track item.id) {
+                <option [value]="item.id" [selected]="form().item === item.id">
+                  {{ item.name }}
+                </option>
+              }
+              <option [value]="NEW" [selected]="form().item === NEW">
+                {{ t('kitchen.somethingNew') }}
+              </option>
+            </select>
+            @if (wrong()['item']; as text) {
+              <span class="wrong">{{ t(text) }}</span>
+            }
+          </label>
+          @if (form().item === NEW) {
+            <div class="fields">
+              <label hhField class="name"
+                >{{ t('kitchen.name')
+                }}<input
+                  hhInput
+                  id="delivery-name"
+                  type="text"
+                  autocomplete="off"
+                  maxlength="60"
+                  [readonly]="busy()"
+                  [attr.aria-invalid]="!!wrong()['name'] || null"
+                  [value]="form().name"
+                  (typed)="change({ name: $event })"
+                />
+                @if (wrong()['name']; as text) {
+                  <span class="wrong">{{ t(text) }}</span>
+                }
+              </label>
+              <label hhField
+                >{{ t('kitchen.countedIn')
+                }}<select (change)="chooseUnit($event)">
+                  @for (unit of units; track unit) {
+                    <option [value]="unit" [selected]="form().unit === unit">
+                      {{ t('kitchen.unit.many.' + unit) }}
+                    </option>
+                  }
+                </select></label
+              >
+              <label hhField
+                >{{ t('kitchen.dailyUse')
+                }}<input
+                  hhInput
+                  id="delivery-daily"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  maxlength="10"
+                  [readonly]="busy()"
+                  [attr.aria-invalid]="!!wrong()['daily'] || null"
+                  [value]="form().daily"
+                  (typed)="change({ daily: $event })"
+                />
+                @if (wrong()['daily']; as text) {
+                  <span class="wrong">{{ t(text) }}</span>
+                }
+              </label>
+            </div>
+          }
+          <div class="fields">
+            <label hhField
+              >{{
+                unitOf(data.items)
+                  ? t('kitchen.howMuchIn', { unit: t('kitchen.unit.many.' + unitOf(data.items)) })
+                  : t('kitchen.howMuch')
+              }}<input
+                hhInput
+                id="delivery-amount"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                maxlength="10"
+                [readonly]="busy()"
+                [attr.aria-invalid]="!!wrong()['amount'] || null"
+                [value]="form().amount"
+                (typed)="change({ amount: $event })"
+              />
+              @if (wrong()['amount']; as text) {
+                <span class="wrong">{{ t(text) }}</span>
+              }
+            </label>
+            <label hhField
+              >{{ t('kitchen.batchNumber')
+              }}<input
+                hhInput
+                type="text"
+                autocomplete="off"
+                maxlength="30"
+                [readonly]="busy()"
+                [value]="form().code"
+                (typed)="change({ code: $event })"
+            /></label>
+            <label hhField
+              >{{ t('kitchen.useBy')
+              }}<input
+                hhInput
+                id="delivery-useBy"
+                type="date"
+                [readonly]="busy()"
+                [disabled]="form().noDate"
+                [attr.aria-invalid]="!!wrong()['useBy'] || null"
+                [value]="form().useBy"
+                (typed)="change({ useBy: $event })"
+              />
+              @if (wrong()['useBy']; as text) {
+                <span class="wrong">{{ t(text) }}</span>
+              }
+            </label>
+          </div>
+          <label class="tick">
+            <input
+              hhCheckbox
+              type="checkbox"
+              [checked]="form().noDate"
+              (change)="change({ noDate: !form().noDate, useBy: '' })"
+            />
+            <span class="text"
+              ><strong>{{ t('kitchen.hasNoDate') }}</strong></span
+            >
+          </label>
+          <label hhField
+            >{{ t('kitchen.whoBrought')
+            }}<input
+              hhInput
+              type="text"
+              autocomplete="off"
+              maxlength="80"
+              [placeholder]="t('kitchen.sponsorExample')"
+              [readonly]="busy()"
+              [value]="form().from"
+              (typed)="change({ from: $event })"
+          /></label>
+          <p class="small">{{ t('kitchen.noPrivatePerson') }}</p>
+          @if (unanswered()) {
+            <hh-uncertain [heading]="t('cases.notSavedYet')">{{
+              t('cases.notSavedHint')
+            }}</hh-uncertain>
+          }
+          @if (sending.problem(); as code) {
+            <hh-message kind="problem" icon="warning">{{ t(problemKey(code)) }}</hh-message>
+          }
+          <div class="actions">
+            <button
+              type="button"
+              hhButton="primary"
+              [attr.aria-disabled]="busy() || null"
+              (click)="save(data)"
+            >
+              {{ t('kitchen.saveDelivery') }}
+            </button>
+            <button
+              type="button"
+              hhButton="secondary"
+              [attr.aria-disabled]="busy() || null"
+              (click)="cancel()"
+            >
+              {{ t('cases.cancel') }}
+            </button>
+          </div>
+        </section>
+      </div>
+      <aside>
+        <section hhCard>
+          <h2 hhSectionHeading>{{ t('kitchen.beforeSave') }}</h2>
+          <p class="small">{{ t('kitchen.beforeSavePacket') }}</p>
+          <p class="small">{{ t('kitchen.beforeSaveNumber') }}</p>
+        </section>
+      </aside>
+    </div>
+  } @else {
+    <hh-kitchen-not-loaded
+      [heading]="t('kitchen.record')"
+      [failed]="page.failed()"
+      (again)="page.open()"
+    />
+  }
+</ng-container>

@@ -6,6 +6,54 @@
         "description": "All data in this project is invented."
     },
     "paths": {
+        "/api/v1/arrivals/{who_id}/food-needs": {
+            "put": {
+                "operationId": "saveFoodNeeds",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "What a guest needs to eat, and if the kitchen may count it. Safe to repeat",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "who_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "arrivals"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveFood"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FoodAnswers"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/arrivals/{who_id}/steps": {
             "patch": {
                 "operationId": "saveStep",
@@ -956,6 +1004,37 @@
                 }
             }
         },
+        "/api/v1/deliveries/{delivery_id}/take-back": {
+            "post": {
+                "operationId": "takeBackDelivery",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "This delivery was wrong. It stays on the list, crossed out",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "delivery_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "kitchen"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
         "/api/v1/demo/login": {
             "post": {
                 "operationId": "demoLogin",
@@ -1675,6 +1754,253 @@
                 }
             }
         },
+        "/api/v1/sites/{slug}/deliveries": {
+            "get": {
+                "operationId": "deliveries",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "What arrived in the last week, or everything",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "all",
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "kitchen"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Deliveries"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "recordDelivery",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Add a delivery to the stock. Without a batch number it gets one of ours",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "kitchen"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RecordDelivery"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Delivered"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/sites/{slug}/kitchen": {
+            "get": {
+                "operationId": "kitchen",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Portions, food needs as numbers, stock and the week",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "kitchen"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Kitchen"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/sites/{slug}/meal-plans/{day}": {
+            "patch": {
+                "operationId": "planDay",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Change who cooks, what there is, when, or the spare portions. Send only changes",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "day",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "kitchen"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedPlanDay"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DayPlanned"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/sites/{slug}/stock-counts": {
+            "post": {
+                "operationId": "countStock",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Save what is on the shelf. Each difference adds a line with a reason",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "kitchen"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CountStock"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Counted"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/stays": {
             "post": {
                 "operationId": "checkIn",
@@ -1979,6 +2305,14 @@
                         "items": {
                             "type": "string"
                         }
+                    },
+                    "food": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/FoodAnswers"
+                            }
+                        ],
+                        "nullable": true
                     }
                 },
                 "required": [
@@ -1986,6 +2320,7 @@
                     "by_van",
                     "ends_at",
                     "expected_at",
+                    "food",
                     "hold",
                     "hold_ended",
                     "steps",
@@ -2555,6 +2890,87 @@
                 "type": "string",
                 "description": "* `our_shelters` - Our Shelters\n* `kitchen` - Kitchen\n* `partner_clinic` - Partner Clinic"
             },
+            "Cook": {
+                "enum": [
+                    "our_kitchen",
+                    "sponsor",
+                    "nobody"
+                ],
+                "type": "string",
+                "description": "* `our_kitchen` - Our Kitchen\n* `sponsor` - Sponsor\n* `nobody` - Nobody"
+            },
+            "CountReason": {
+                "enum": [
+                    "used",
+                    "thrown_away",
+                    "counted_wrong",
+                    "delivery_not_recorded"
+                ],
+                "type": "string",
+                "description": "* `used` - Used\n* `thrown_away` - Thrown Away\n* `counted_wrong` - Counted Wrong\n* `delivery_not_recorded` - Delivery Not Recorded"
+            },
+            "CountStock": {
+                "type": "object",
+                "properties": {
+                    "counts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CountedBatch"
+                        },
+                        "maxItems": 500
+                    }
+                },
+                "required": [
+                    "counts"
+                ]
+            },
+            "Counted": {
+                "type": "object",
+                "properties": {
+                    "counted": {
+                        "type": "integer"
+                    },
+                    "changed": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "changed",
+                    "counted"
+                ]
+            },
+            "CountedBatch": {
+                "type": "object",
+                "properties": {
+                    "batch": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "expected": {
+                        "type": "number",
+                        "format": "double",
+                        "maximum": 10000000,
+                        "minimum": -10000000,
+                        "exclusiveMaximum": true,
+                        "exclusiveMinimum": true
+                    },
+                    "counted": {
+                        "type": "number",
+                        "format": "double",
+                        "maximum": 10000000,
+                        "minimum": 0.0,
+                        "exclusiveMaximum": true
+                    },
+                    "reason": {
+                        "$ref": "#/components/schemas/CountReason"
+                    }
+                },
+                "required": [
+                    "batch",
+                    "counted",
+                    "expected"
+                ]
+            },
             "Counts": {
                 "type": "object",
                 "properties": {
@@ -2600,6 +3016,145 @@
                 },
                 "required": [
                     "plan"
+                ]
+            },
+            "DayPlanned": {
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "cook": {
+                        "$ref": "#/components/schemas/Cook"
+                    },
+                    "sponsor": {
+                        "type": "string"
+                    },
+                    "menu": {
+                        "type": "string"
+                    },
+                    "dinner_at": {
+                        "type": "string",
+                        "format": "time"
+                    },
+                    "spare": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "cook",
+                    "date",
+                    "dinner_at",
+                    "menu",
+                    "spare",
+                    "sponsor"
+                ]
+            },
+            "Delivered": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "batch": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "code": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "batch",
+                    "code",
+                    "id"
+                ]
+            },
+            "Deliveries": {
+                "type": "object",
+                "properties": {
+                    "site": {
+                        "$ref": "#/components/schemas/KitchenSite"
+                    },
+                    "now": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "deliveries": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Delivery"
+                        }
+                    },
+                    "older": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "deliveries",
+                    "now",
+                    "older",
+                    "site"
+                ]
+            },
+            "Delivery": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "item": {
+                        "type": "string"
+                    },
+                    "unit": {
+                        "$ref": "#/components/schemas/Unit"
+                    },
+                    "amount": {
+                        "type": "number",
+                        "format": "double",
+                        "maximum": 10000000,
+                        "minimum": -10000000,
+                        "exclusiveMaximum": true,
+                        "exclusiveMinimum": true
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "use_by": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "by": {
+                        "type": "string"
+                    },
+                    "at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "taken_back_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "from": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "amount",
+                    "at",
+                    "by",
+                    "code",
+                    "from",
+                    "id",
+                    "item",
+                    "taken_back_at",
+                    "unit",
+                    "use_by"
                 ]
             },
             "DemoLogin": {
@@ -2674,6 +3229,38 @@
                 ],
                 "type": "string",
                 "description": "* `own_home` - Own Home\n* `family_or_friends` - Family Or Friends\n* `another_shelter` - Another Shelter\n* `hospital` - Hospital\n* `not_said` - Not Said"
+            },
+            "Dinner": {
+                "type": "object",
+                "properties": {
+                    "at": {
+                        "type": "string",
+                        "format": "time"
+                    },
+                    "guests_in": {
+                        "type": "integer"
+                    },
+                    "expected": {
+                        "type": "integer"
+                    },
+                    "spare": {
+                        "type": "integer"
+                    },
+                    "portions": {
+                        "type": "integer"
+                    },
+                    "cold_night": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "at",
+                    "cold_night",
+                    "expected",
+                    "guests_in",
+                    "portions",
+                    "spare"
+                ]
             },
             "Direction": {
                 "enum": [
@@ -2806,6 +3393,56 @@
                 },
                 "required": [
                     "lands_on"
+                ]
+            },
+            "FoodAnswers": {
+                "type": "object",
+                "description": "For the desk, where the guest was asked. The kitchen has its own serializer.",
+                "properties": {
+                    "needs": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FoodNeed"
+                        }
+                    },
+                    "agreed": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "agreed",
+                    "needs"
+                ]
+            },
+            "FoodNeed": {
+                "enum": [
+                    "no_pork",
+                    "vegetarian",
+                    "diabetes",
+                    "no_nuts",
+                    "soft_food"
+                ],
+                "type": "string",
+                "description": "* `no_pork` - No Pork\n* `vegetarian` - Vegetarian\n* `diabetes` - Diabetes\n* `no_nuts` - No Nuts\n* `soft_food` - Soft Food"
+            },
+            "FoodNeedsForKitchen": {
+                "type": "object",
+                "description": "Numbers only, and with few guests not even those.",
+                "properties": {
+                    "few_guests": {
+                        "type": "boolean"
+                    },
+                    "counts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/NeedCount"
+                        },
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "counts",
+                    "few_guests"
                 ]
             },
             "GoalSaved": {
@@ -2988,6 +3625,75 @@
                     "staff"
                 ]
             },
+            "Kitchen": {
+                "type": "object",
+                "properties": {
+                    "site": {
+                        "$ref": "#/components/schemas/KitchenSite"
+                    },
+                    "now": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "today": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "dinner": {
+                        "$ref": "#/components/schemas/Dinner"
+                    },
+                    "food_needs": {
+                        "$ref": "#/components/schemas/FoodNeedsForKitchen"
+                    },
+                    "stock": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/StockRow"
+                        }
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/StockItem"
+                        }
+                    },
+                    "week": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MealDay"
+                        }
+                    }
+                },
+                "required": [
+                    "dinner",
+                    "food_needs",
+                    "items",
+                    "now",
+                    "site",
+                    "stock",
+                    "today",
+                    "week"
+                ]
+            },
+            "KitchenSite": {
+                "type": "object",
+                "properties": {
+                    "slug": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "timezone": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "name",
+                    "slug",
+                    "timezone"
+                ]
+            },
             "LastStay": {
                 "type": "object",
                 "properties": {
@@ -3127,6 +3833,35 @@
                     "shared_computer"
                 ]
             },
+            "MealDay": {
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "cook": {
+                        "$ref": "#/components/schemas/Cook"
+                    },
+                    "sponsor": {
+                        "type": "string"
+                    },
+                    "menu": {
+                        "type": "string"
+                    },
+                    "dinner_at": {
+                        "type": "string",
+                        "format": "time"
+                    }
+                },
+                "required": [
+                    "cook",
+                    "date",
+                    "dinner_at",
+                    "menu",
+                    "sponsor"
+                ]
+            },
             "Move": {
                 "type": "object",
                 "description": "Someone who does not take the first suggestion says why.",
@@ -3232,6 +3967,45 @@
                 ],
                 "type": "string",
                 "description": "* `lower_bunk` - Lower Bunk\n* `step_free` - Step Free\n* `quiet_spot` - Quiet Spot\n* `medicine_fridge` - Medicine Fridge\n* `pet` - Pet\n* `interpreter` - Interpreter"
+            },
+            "NeedCount": {
+                "type": "object",
+                "properties": {
+                    "need": {
+                        "$ref": "#/components/schemas/FoodNeed"
+                    },
+                    "guests": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "guests",
+                    "need"
+                ]
+            },
+            "NewItem": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 60
+                    },
+                    "unit": {
+                        "$ref": "#/components/schemas/Unit"
+                    },
+                    "daily_use": {
+                        "type": "number",
+                        "format": "double",
+                        "maximum": 10000000,
+                        "minimum": 0.01,
+                        "exclusiveMaximum": true
+                    }
+                },
+                "required": [
+                    "daily_use",
+                    "name",
+                    "unit"
+                ]
             },
             "NoteVersions": {
                 "type": "object",
@@ -3483,6 +4257,31 @@
                     }
                 }
             },
+            "PatchedPlanDay": {
+                "type": "object",
+                "properties": {
+                    "cook": {
+                        "$ref": "#/components/schemas/Cook"
+                    },
+                    "sponsor": {
+                        "type": "string",
+                        "maxLength": 80
+                    },
+                    "menu": {
+                        "type": "string",
+                        "maxLength": 200
+                    },
+                    "dinner_at": {
+                        "type": "string",
+                        "format": "time"
+                    },
+                    "spare": {
+                        "type": "integer",
+                        "maximum": 500,
+                        "minimum": 0
+                    }
+                }
+            },
             "PatchedStep": {
                 "type": "object",
                 "properties": {
@@ -3540,6 +4339,50 @@
                 "required": [
                     "code",
                     "value"
+                ]
+            },
+            "RecordDelivery": {
+                "type": "object",
+                "description": "Either an item from the list, or a new one.",
+                "properties": {
+                    "item": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "new_item": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/NewItem"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "amount": {
+                        "type": "number",
+                        "format": "double",
+                        "maximum": 10000000,
+                        "minimum": 0.01,
+                        "exclusiveMaximum": true
+                    },
+                    "code": {
+                        "type": "string",
+                        "maxLength": 30
+                    },
+                    "use_by": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "came_from": {
+                        "type": "string",
+                        "maxLength": 80
+                    }
+                },
+                "required": [
+                    "amount",
+                    "came_from",
+                    "code",
+                    "use_by"
                 ]
             },
             "Referral": {
@@ -3860,6 +4703,30 @@
                 "type": "string",
                 "description": "* `men` - Men\n* `women` - Women\n* `family` - Family\n* `step_free` - Step Free"
             },
+            "SaveFood": {
+                "type": "object",
+                "description": "For the desk, where the guest was asked. The kitchen has its own serializer.",
+                "properties": {
+                    "needs": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FoodNeed"
+                        }
+                    },
+                    "agreed": {
+                        "type": "boolean"
+                    },
+                    "site": {
+                        "type": "string",
+                        "pattern": "^[-a-zA-Z0-9_]+$"
+                    }
+                },
+                "required": [
+                    "agreed",
+                    "needs",
+                    "site"
+                ]
+            },
             "Saved": {
                 "type": "object",
                 "properties": {
@@ -4020,6 +4887,84 @@
                     "steps"
                 ]
             },
+            "StockItem": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "unit": {
+                        "$ref": "#/components/schemas/Unit"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "unit"
+                ]
+            },
+            "StockRow": {
+                "type": "object",
+                "properties": {
+                    "batch": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "item": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "use_by": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "amount": {
+                        "type": "number",
+                        "format": "double",
+                        "maximum": 10000000,
+                        "minimum": -10000000,
+                        "exclusiveMaximum": true,
+                        "exclusiveMinimum": true
+                    },
+                    "unit": {
+                        "$ref": "#/components/schemas/Unit"
+                    },
+                    "days": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/StockStatus"
+                    }
+                },
+                "required": [
+                    "amount",
+                    "batch",
+                    "code",
+                    "days",
+                    "item",
+                    "status",
+                    "unit",
+                    "use_by"
+                ]
+            },
+            "StockStatus": {
+                "enum": [
+                    "past_date",
+                    "running_low",
+                    "use_first",
+                    "enough"
+                ],
+                "type": "string",
+                "description": "* `past_date` - Past Date\n* `running_low` - Running Low\n* `use_first` - Use First\n* `enough` - Enough"
+            },
             "SuggestedBed": {
                 "type": "object",
                 "properties": {
@@ -4153,6 +5098,17 @@
                     "name",
                     "site"
                 ]
+            },
+            "Unit": {
+                "enum": [
+                    "kg",
+                    "litres",
+                    "loaves",
+                    "tins",
+                    "pieces"
+                ],
+                "type": "string",
+                "description": "* `kg` - Kg\n* `litres` - Litres\n* `loaves` - Loaves\n* `tins` - Tins\n* `pieces` - Pieces"
             },
             "Waiting": {
                 "type": "object",

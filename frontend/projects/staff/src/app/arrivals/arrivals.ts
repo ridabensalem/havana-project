@@ -34,6 +34,7 @@ import { Session } from '../session';
 import { draftOf } from '../settings';
 import { nameOf, noteText, whenText } from './arrival-words';
 import { ArrivalsStore, Person } from './arrivals-store';
+import { FoodQuestions } from './food-questions';
 import { OtherBed } from './other-bed';
 
 /** Checking in and out, step by step. */
@@ -43,6 +44,7 @@ import { OtherBed } from './other-bed';
     Button,
     Card,
     Checkbox,
+    FoodQuestions,
     Icon,
     Message,
     OtherBed,

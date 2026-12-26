@@ -22,6 +22,24 @@ export class Formats {
     return new Intl.DateTimeFormat(this.locale(), options).format(new Date(day));
   }
 
+  /** Wednesday 30 December, from a date without a time */
+  fullDate(day: string): string {
+    const options = { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' } as const;
+    const text = new Intl.DateTimeFormat(this.locale(), options).format(new Date(day));
+    return text.replace(',', '');
+  }
+
+  /** Fri 25, from a date without a time */
+  weekday(day: string): string {
+    const options = { weekday: 'short', day: 'numeric', timeZone: 'UTC' } as const;
+    return new Intl.DateTimeFormat(this.locale(), options).format(new Date(day)).replace(',', '');
+  }
+
+  /** 17.5 */
+  number(value: number): string {
+    return new Intl.NumberFormat(this.locale(), { maximumFractionDigits: 2 }).format(value);
+  }
+
   /** 25 December, in the shelter's time zone */
   dayOfMonth(moment: string): string {
     return this.format(moment, { day: 'numeric', month: 'long' });

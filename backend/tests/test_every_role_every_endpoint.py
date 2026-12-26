@@ -12,6 +12,7 @@ from django.core.management import call_command
 from django.urls import URLResolver, get_resolver
 
 from modules.access.models import Role
+from modules.core import clock
 from modules.core.policies import Policy
 from testing import send, signed_in
 
@@ -20,6 +21,7 @@ ALL_STAFF = set(Role)
 BED_STAFF = {Role.INTAKE_WORKER, Role.SHELTER_MANAGER}
 INTAKE = {Role.INTAKE_WORKER}
 CASES = {Role.CASE_WORKER}
+KITCHEN = {Role.KITCHEN_LEAD, Role.SHELTER_MANAGER}
 
 TABLE = {
     ("GET", "health"): EVERYONE,
@@ -34,6 +36,7 @@ TABLE = {
     ("GET", "sites/<slug:slug>/arrivals"): BED_STAFF,
     ("GET", "sites/<slug:slug>/bed-suggestions/<uuid:who_id>"): BED_STAFF,
     ("PATCH", "arrivals/<uuid:who_id>/steps"): BED_STAFF,
+    ("PUT", "arrivals/<uuid:who_id>/food-needs"): BED_STAFF,
     ("GET", "live"): BED_STAFF,
     ("GET", "cold-plans/current"): BED_STAFF | {Role.OUTREACH_WORKER},
     ("GET", "consent-options"): INTAKE,
@@ -72,6 +75,12 @@ TABLE = {
     ("POST", "emergency-access"): CASES,
     ("GET", "case-notices"): CASES | {Role.SHELTER_MANAGER},
     ("POST", "case-notices/<uuid:access_id>/seen"): CASES | {Role.SHELTER_MANAGER},
+    ("GET", "sites/<slug:slug>/kitchen"): KITCHEN,
+    ("PATCH", "sites/<slug:slug>/meal-plans/<date:day>"): KITCHEN,
+    ("GET", "sites/<slug:slug>/deliveries"): KITCHEN,
+    ("POST", "sites/<slug:slug>/deliveries"): KITCHEN,
+    ("POST", "deliveries/<uuid:delivery_id>/take-back"): KITCHEN,
+    ("POST", "sites/<slug:slug>/stock-counts"): KITCHEN,
 }
 CASE_PARTS = ("cases", "tasks", "notes", "referrals", "papers", "emergency", "case-notices/")
 
@@ -135,8 +144,33 @@ def upload(client, case):
     )
 
 
+def kitchen_example(world, method, route, *, ask=False):
+    """With `ask`, only what to send. Otherwise there is a delivery first."""
+    today = clock.now().date()
+    new = {"name": f"Item {uuid4()}", "unit": "kg", "daily_use": 2}
+    delivery = {"new_item": new, "amount": 5, "code": "", "use_by": today, "came_from": "Bakery"}
+    address = route.replace("<slug:slug>", "here").replace("<date:day>", str(today))
+    if ask:
+        return method, address, delivery
+    helper = signed_in(world.staff(Role.KITCHEN_LEAD))
+    made = send(helper, "POST", "sites/here/deliveries", delivery).json()
+    address = address.replace("<uuid:delivery_id>", made["id"])
+    if "stock-counts" in route:
+        count = {"batch": made["batch"], "expected": 5, "counted": 5}
+        return address, {"counts": [count]}
+    if "meal-plans" in route:
+        return address, {"spare": 2}
+    another = {**new, "name": f"Item {uuid4()}"}
+    return address, {**delivery, "new_item": another}
+
+
 def example(world, method, route, user=None):
     """A real address and body, so that a role that is allowed gets a real answer."""
+    if TABLE[method, route] == KITCHEN:
+        return kitchen_example(world, method, route)
+    if route.endswith("food-needs"):
+        body = {"site": "here", "needs": ["no_nuts"], "agreed": True}
+        return f"arrivals/{world.guest().pk}/food-needs", body
     if route.startswith(CASE_PARTS):
         return case_example(world, route, user)
     if route == "demo/login":
@@ -235,7 +269,11 @@ def test_role_against_endpoint(world, client, settings, method, route, who):
 class TestWhoIsStoppedEverywhere:
     def ask(self, client, method, route):
         address = re.sub(r"<uuid:\w+>", str(uuid4()), route)
-        address = address.replace("<slug:slug>", "here").replace("<str:case_ref>", str(uuid4()))
+        address = (
+            address.replace("<date:day>", "2026-12-25")
+            .replace("<slug:slug>", "here")
+            .replace("<str:case_ref>", str(uuid4()))
+        )
         return send(client, method, address)
 
     def test_someone_who_only_gave_a_password(self, world, method, route):

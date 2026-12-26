@@ -84,6 +84,38 @@ const READY: Partial<Record<string, Routes>> = {
       loadComponent: () => import('./cases/referral').then((m) => m.ReferralPage),
     },
   ],
+  kitchen: [
+    {
+      path: '',
+      resolve: { demo: isDraftInDemo },
+      loadComponent: () => import('./kitchen/kitchen').then((m) => m.KitchenPage),
+    },
+    {
+      path: 'count',
+      title: title('kitchen.count'),
+      resolve: { demo: isDraftInDemo },
+      loadComponent: () => import('./kitchen/count-stock').then((m) => m.CountStock),
+    },
+    {
+      path: 'delivery',
+      title: title('kitchen.record'),
+      resolve: { demo: isDraftInDemo },
+      loadComponent: () => import('./kitchen/record-delivery').then((m) => m.RecordDelivery),
+    },
+    {
+      path: 'day/:date',
+      title: title('kitchen.week'),
+      resolve: { demo: isDraftInDemo },
+      loadComponent: () => import('./kitchen/plan-day').then((m) => m.PlanDay),
+    },
+  ],
+  deliveries: [
+    {
+      path: '',
+      resolve: { demo: isDraftInDemo },
+      loadComponent: () => import('./kitchen/deliveries').then((m) => m.DeliveriesPage),
+    },
+  ],
   reminders: [
     {
       path: '',

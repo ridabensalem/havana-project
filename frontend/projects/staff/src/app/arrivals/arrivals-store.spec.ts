@@ -17,6 +17,7 @@ const arrival = (name: string, label: string | null, more: Partial<Arrival> = {}
   by_van: false,
   expected_at: null,
   steps: [],
+  food: { needs: [], agreed: false },
   ...more,
 });
 const departure = (name: string, label: string, more: Partial<Departure> = {}): Departure => ({
@@ -297,5 +298,38 @@ describe('Arrivals store', () => {
     await settle();
     expect([store.connection(), store.phase(), names()]).toEqual(['lost', 'ready', ['Emil']]);
     expect(store.blocked()).toBe(true);
+  });
+
+  it('saves food needs before checking in, and keeps them on the page', async () => {
+    await start(lists([arrival('Emil', '1')]));
+    const food = { needs: ['no_nuts' as const], agreed: true };
+    void store.answerFood(food);
+    void store.checkIn();
+    http.expectNone((request) => request.url.endsWith('/stays'));
+    const saved = await answer('/food-needs', food);
+    expect(saved.request.body).toEqual({ site: 'here', ...food });
+    await answer('/stays', { id: 'a' });
+    await look(lists([]));
+    expect(store.food()?.answers).toEqual(food);
+  });
+
+  it('says that food needs are not saved, and sends the newest answer later', async () => {
+    await start(lists([arrival('Emil', '1')]));
+    void store.answerFood({ needs: ['no_pork'], agreed: false });
+    drop(await next('/food-needs'));
+    await settle();
+    expect(store.food()).toEqual({
+      answers: { needs: ['no_pork'], agreed: false },
+      unanswered: true,
+    });
+    changed();
+    await look(lists([arrival('Emil', '1')]));
+    await answer('/food-needs', { needs: ['no_pork'], agreed: false });
+    expect(store.food()?.unanswered).toBe(false);
+  });
+
+  it('asks a family with one booking nothing about food', async () => {
+    await start(lists([arrival('Haddad', '1', { food: null })]));
+    expect(store.food()).toBeNull();
   });
 });

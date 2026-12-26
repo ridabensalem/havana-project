@@ -493,6 +493,10 @@
       "no_answer": "Nothing has changed for {{name}}. Try again when the connection is back.",
       "changed": "This did not work for {{name}}. You now see the newest list.",
       "not_here": "The guest you chose is not on this list any more. Someone else may have finished. Check the name before you go on."
+    },
+    "food": {
+      "what": "What does {{name}} need?",
+      "agrees": "{{name}} agrees that the kitchen counts this, without a name"
     }
   },
   "cases": {
@@ -729,5 +733,167 @@
     "none": "No reminders now",
     "noneHint": "Give a step in a plan a date, and it appears here.",
     "seeCases": "See my cases"
+  },
+  "foodNeed": {
+    "no_pork": "No pork",
+    "vegetarian": "Vegetarian",
+    "diabetes": "Suitable for diabetes",
+    "no_nuts": "No nuts",
+    "soft_food": "Soft food"
+  },
+  "kitchen": {
+    "heading": "Kitchen and stock",
+    "where": "{{site}}, {{day}}",
+    "failed": "We could not load the kitchen",
+    "noConnection": "No connection. You see the kitchen as it was at {{time}}. We keep trying.",
+    "count": "Count stock",
+    "record": "Record a delivery",
+    "dinnerAt": "Dinner tonight at {{time}}",
+    "portions": "portions to cook",
+    "madeOf": "{{guests_in}} guests in, {{expected}} expected, {{spare}} spare.",
+    "madeOfCold": "{{guests_in}} guests in, {{expected}} expected, {{spare}} spare for the cold night.",
+    "less": "One portion less",
+    "more": "One portion more",
+    "adjust": "Adjust spare portions",
+    "needs": "Food needs among tonight’s guests",
+    "noNeeds": "Nobody told us about a food need.",
+    "numbersOnly": "Numbers only. The kitchen never sees whose needs they are. One guest can count in several rows.",
+    "few": {
+      "heading": "Few guests tonight",
+      "cook": "Cook one meal that everyone can eat:",
+      "noMeat": "no meat and no nuts",
+      "diabetes": "suitable for diabetes",
+      "soft": "some of it soft",
+      "why": "With fewer than 10 guests, a number could show whose need it is. This list is always the same."
+    },
+    "stock": "Stock to watch",
+    "column": {
+      "item": "Item",
+      "batch": "Batch",
+      "useBy": "Use by",
+      "inStock": "In stock",
+      "lasts": "Lasts",
+      "status": "Status"
+    },
+    "noDate": "None",
+    "status": {
+      "past_date": "Past its date",
+      "running_low": "Running low",
+      "use_first": "Use first",
+      "enough": "Enough"
+    },
+    "lasts": {
+      "none": "None to use",
+      "tonight": "Tonight",
+      "day": "1 day",
+      "days": "{{n}} days"
+    },
+    "unit": {
+      "one": {
+        "kg": "kg",
+        "litres": "litre",
+        "loaves": "loaf",
+        "tins": "tin"
+      },
+      "many": {
+        "kg": "kg",
+        "litres": "litres",
+        "loaves": "loaves",
+        "tins": "tins",
+        "pieces": "pieces"
+      }
+    },
+    "noStock": "No stock yet",
+    "noStockHint": "Record the first delivery, and it appears here.",
+    "week": "Who cooks this week",
+    "noSponsor": "No sponsor yet",
+    "askOnSite": "Ask on the public site",
+    "noMenu": "No menu yet",
+    "cook": {
+      "our_kitchen": "Our kitchen",
+      "sponsor": "A sponsor",
+      "nobody": "Nobody yet"
+    },
+    "dayHint": "Who cooks, and what is there to eat?",
+    "whoCooks": "Who cooks?",
+    "sponsorName": "Name of the sponsor",
+    "sponsorExample": "For example: Corner bakery",
+    "noPrivatePerson": "Write the name of a shop or a group, not of a private person.",
+    "menu": "What is there to eat?",
+    "dinnerIsAt": "Dinner is at",
+    "saveDay": "Save the day",
+    "daySaved": "{{day}} is saved.",
+    "shelf": "What is on the shelf?",
+    "shelfHint": "Leave empty what you did not count. It stays as it is.",
+    "batchIs": "Batch {{code}}",
+    "useByIs": "Use by {{day}}",
+    "weExpect": "We expect {{amount}}",
+    "countOf": "{{item}}, batch {{code}}, counted",
+    "same": "Same as before",
+    "lessThan": "{{amount}} less. What happened?",
+    "moreThan": "{{amount}} more. What happened?",
+    "reason": {
+      "used": "Used",
+      "thrown_away": "Thrown away",
+      "counted_wrong": "Counted wrong before",
+      "delivery_not_recorded": "Delivery not recorded"
+    },
+    "chooseReason": "Choose what happened.",
+    "writeNumber": "Write a number, for example 12 or 2.5.",
+    "countNothing": "Write at least one number.",
+    "saveCount": "Save the count",
+    "countSaved": "The count is saved. {{n}} batches counted, {{changed}} changed.",
+    "countSaved1": "The count is saved. 1 batch counted, {{changed}} changed.",
+    "countOffline": "No connection. Your count is still on this page.",
+    "nothingLost": "Nothing gets lost",
+    "nothingLostHint": "A count does not replace the old number. It adds a line with your name, the time and the reason.",
+    "whatArrived": "What arrived?",
+    "item": "Item",
+    "chooseItem": "Choose an item",
+    "somethingNew": "Something new",
+    "name": "What is it called?",
+    "countedIn": "Counted in",
+    "dailyUse": "We use each day, about",
+    "howMuch": "How much",
+    "howMuchIn": "How much, in {{unit}}",
+    "batchNumber": "Batch number (optional)",
+    "useBy": "Use by",
+    "hasNoDate": "It has no use-by date",
+    "whoBrought": "Who brought it? (optional)",
+    "missing": {
+      "item": "Choose what arrived.",
+      "name": "Write what it is called.",
+      "useBy": "Write the date, or tick that it has none.",
+      "passed": "This date has passed. Check the packet.",
+      "sponsor": "Write who cooks."
+    },
+    "saveDelivery": "Save the delivery",
+    "deliverySaved": "The delivery is saved.",
+    "deliverySavedCode": "The delivery is saved. Write {{code}} on the box.",
+    "deliveryOffline": "No connection. Your delivery is still on this page.",
+    "beforeSave": "Before you save",
+    "beforeSavePacket": "Look at the packet: the batch number and the use-by date are often near the lid.",
+    "beforeSaveNumber": "No batch number? Leave it empty and write ours on the box after you save.",
+    "deliveries": "Deliveries",
+    "deliveriesFailed": "We could not load the deliveries",
+    "deliveriesNoConnection": "No connection. You see the deliveries as they were at {{time}}. We keep trying.",
+    "today": "Today",
+    "from": "From {{from}}",
+    "recordedBy": "Recorded by {{name}} at {{time}}",
+    "takenBack": "Taken back at {{time}}",
+    "takenBackOn": "Taken back on {{day}} at {{time}}",
+    "wasWrong": "This was wrong",
+    "wasWrongWhat": "This was wrong: {{what}}",
+    "showOlder": "Show older",
+    "noDeliveries": "No deliveries yet",
+    "noDeliveriesHint": "When something arrives, record it here. Then the stock is right.",
+    "problem": {
+      "already_used": "Some of it is used already, so we cannot take it back. Count the stock instead.",
+      "batch_has_other_date": "This batch number has another use-by date. Check the packet.",
+      "changed_meanwhile": "Someone else changed the stock. Look at the new numbers and save again.",
+      "item_exists": "This item is on the list already. Choose it there.",
+      "reason_needed": "Choose what happened.",
+      "other": "This did not work. Try again."
+    }
   }
 }

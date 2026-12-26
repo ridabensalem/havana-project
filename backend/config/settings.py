@@ -31,6 +31,7 @@ if DEMO_CLOCK not in {"frozen", "running"}:
 DEMO_DATA = env("DEMO_DATA", "/srv/demo-data.json")
 # Each function restores the tables of its own module.
 DEMO_SEEDERS = [
+    "modules.kitchen.demo.clear",
     "modules.cases.demo.clear",
     "modules.beds.demo.clear",
     "modules.access.demo.seed",
@@ -39,6 +40,7 @@ DEMO_SEEDERS = [
     "modules.cases.demo.seed",
     "modules.access.demo.seed_opened",
     "modules.outreach.demo.seed",
+    "modules.kitchen.demo.seed",
 ]
 
 INSTALLED_APPS = [
@@ -189,6 +191,11 @@ SPECTACULAR_SETTINGS = {
         "OpenedHow": "modules.cases.serializers.HOW",
         "ReminderKind": "modules.cases.serializers.REMINDER_KINDS",
         "Need": "modules.guests.models.Need",
+        "FoodNeed": "modules.guests.models.FoodNeed",
+        "Cook": "modules.kitchen.models.Cook",
+        "Unit": "modules.kitchen.models.Unit",
+        "StockStatus": "modules.kitchen.stock.StockStatus",
+        "CountReason": "modules.kitchen.serializers.REASONS",
         "ConsentPurpose": "modules.guests.consent.Purpose",
         "ConsentRecipient": "modules.guests.consent.Recipient",
         "Here": "modules.beds.serializers.HERE",

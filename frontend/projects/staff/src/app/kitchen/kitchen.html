@@ -1,0 +1,160 @@
+<ng-container *transloco="let t">
+  @if (page.data(); as data) {
+    @if (page.connection() === 'lost') {
+      <hh-message kind="connection" icon="offline">{{
+        t('kitchen.noConnection', { time: formats().time(data.now) })
+      }}</hh-message>
+    }
+    <hh-case-heading
+      [heading]="t('kitchen.heading')"
+      [text]="t('kitchen.where', { site: data.site.name, day: formats().day(data.now) })"
+    >
+      <div class="buttons">
+        <a hhButton="secondary" routerLink="/kitchen/count">{{ t('kitchen.count') }}</a>
+        <a hhButton="primary" routerLink="/kitchen/delivery">{{ t('kitchen.record') }}</a>
+      </div>
+    </hh-case-heading>
+    @if (news(); as saved) {
+      <div class="news" role="status">{{ t(saved.key, saved.values) }}</div>
+    }
+
+    <div class="top">
+      <section class="dinner">
+        <h2 hhSectionHeading>{{ t('kitchen.dinnerAt', { time: data.dinner.at }) }}</h2>
+        <div class="portions" role="status">
+          <span class="number">{{ portions(data.dinner) }}</span><span class="what">{{
+            t('kitchen.portions')
+          }}</span>
+        </div>
+        <div class="made-of">
+          {{ t(data.dinner.cold_night ? 'kitchen.madeOfCold' : 'kitchen.madeOf', data.dinner) }}
+          @if (sending.unanswered()) {
+            <br />{{ t('arrivals.notSavedYet') }}
+          } @else if (sending.problem()) {
+            <br />{{ t(problemKey(sending.problem())) }}
+          }
+        </div>
+        <div class="adjust">
+          <button
+            type="button"
+            [attr.aria-label]="t('kitchen.less')"
+            [attr.aria-disabled]="spare() === 0 || null"
+            (click)="adjust(-1)"
+          >
+            −
+          </button>
+          <button type="button" [attr.aria-label]="t('kitchen.more')" (click)="adjust(1)">+</button>
+          <span>{{ t('kitchen.adjust') }}</span>
+        </div>
+      </section>
+
+      <section hhCard class="needs">
+        <h2 hhSectionHeading>{{ t('kitchen.needs') }}</h2>
+        @if (data.food_needs.few_guests) {
+          <div>
+            <strong>{{ t('kitchen.few.heading') }}</strong>
+            <p>{{ t('kitchen.few.cook') }}</p>
+            <ul>
+              <li>{{ t('kitchen.few.noMeat') }}</li>
+              <li>{{ t('kitchen.few.diabetes') }}</li>
+              <li>{{ t('kitchen.few.soft') }}</li>
+            </ul>
+          </div>
+        } @else {
+          @for (row of data.food_needs.counts; track row.need) {
+            <div class="need">
+              <span>{{ t('foodNeed.' + row.need) }}</span>
+              <span class="bar"
+                ><span [style.width.%]="width(data.food_needs.counts ?? [], row.guests)"></span
+                ><strong>{{ row.guests }}</strong></span
+              >
+            </div>
+          } @empty {
+            <div class="muted">{{ t('kitchen.noNeeds') }}</div>
+          }
+        }
+        <p class="why">
+          <svg hhIcon="lock" [size]="18"></svg
+          ><span>{{
+            t(data.food_needs.few_guests ? 'kitchen.few.why' : 'kitchen.numbersOnly')
+          }}</span>
+        </p>
+      </section>
+    </div>
+
+    <section hhCard class="stock">
+      <h2 hhSectionHeading>{{ t('kitchen.stock') }}</h2>
+      @if (data.stock.length) {
+        <div class="scroll" role="region" tabindex="0" [attr.aria-label]="t('kitchen.stock')">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{{ t('kitchen.column.item') }}</th>
+                <th scope="col">{{ t('kitchen.column.batch') }}</th>
+                <th scope="col">{{ t('kitchen.column.useBy') }}</th>
+                <th scope="col">{{ t('kitchen.column.inStock') }}</th>
+                <th scope="col">{{ t('kitchen.column.lasts') }}</th>
+                <th scope="col">{{ t('kitchen.column.status') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of data.stock; track row.batch) {
+                <tr>
+                  <th scope="row">{{ row.item }}</th>
+                  <td>{{ row.code }}</td>
+                  <td>
+                    {{ row.use_by ? formats().shorterDate(row.use_by) : t('kitchen.noDate') }}
+                  </td>
+                  <td>{{ amountText(t, formats(), row.amount, row.unit) }}</td>
+                  <td>{{ lastsText(t, row.days) }}</td>
+                  <td>
+                    @if (badges[row.status]; as icon) {
+                      <span class="badge" [class.soon]="row.status === 'use_first'"
+                        ><svg [hhIcon]="icon" [size]="16"></svg
+                        >{{ t('kitchen.status.' + row.status) }}</span
+                      >
+                    } @else {
+                      <span class="enough">{{ t('kitchen.status.' + row.status) }}</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="empty" role="status">
+          <h2 hhSectionHeading>{{ t('kitchen.noStock') }}</h2>
+          <div>{{ t('kitchen.noStockHint') }}</div>
+        </div>
+      }
+    </section>
+
+    <section class="week">
+      <h2 hhSectionHeading>{{ t('kitchen.week') }}</h2>
+      <ul>
+        @for (day of data.week; track day.date) {
+          @let text = cookText(t, day);
+          <li>
+            <a
+              [routerLink]="['/kitchen/day', day.date]"
+              [class.today]="day.date === data.today"
+              [class.nobody]="day.cook === 'nobody'"
+            >
+              <span class="date">{{ formats().weekday(day.date) }}</span>
+              <strong>{{ text.cook }}</strong>
+              <span class="menu">{{ text.menu }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  } @else {
+    <hh-kitchen-not-loaded
+      [back]="false"
+      [heading]="t('kitchen.heading')"
+      [failed]="page.failed()"
+      (again)="page.open()"
+    />
+  }
+</ng-container>
