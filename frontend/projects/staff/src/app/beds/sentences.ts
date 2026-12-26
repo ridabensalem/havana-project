@@ -33,5 +33,6 @@ export function whyLine(t: Translate, formats: Formats, entry: Waiting): string 
   else if (entry.adults) why = people(t, entry.adults, entry.children ?? 0);
   else why = t('beds.why.waiting');
   if (entry.coming_by_van) why = t('beds.why.byVan', { why });
-  return entry.fits.length ? why : t('beds.why.roomNotAsked', { why });
+  if (!entry.fits.length) why = t('beds.why.roomNotAsked', { why });
+  return entry.needs_no_stairs ? t('beds.why.noStairs', { why }) : why;
 }

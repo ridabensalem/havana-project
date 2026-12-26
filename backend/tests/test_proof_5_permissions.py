@@ -1,4 +1,8 @@
-"""One table says who may use what. An endpoint that is missing here fails the build.
+"""Hard problem 5: staff see only what they should. This half asks the API.
+
+test_proof_5_permissions_database.py asks the database directly, without the API.
+
+One table says who may use what. An endpoint that is missing here fails the build.
 
 A later step adds its endpoints to TABLE. An endpoint without a policy fails too.
 """
@@ -390,7 +394,7 @@ def test_every_endpoint_declares_a_policy():
 
 @pytest.mark.parametrize("who", [*Role, "visitor"])
 @pytest.mark.parametrize(("method", "route"), TABLE)
-def test_role_against_endpoint(world, client, settings, method, route, who):
+def test_proof_5_permissions(world, client, settings, method, route, who):
     settings.DEMO_MODE = True
     if route.startswith(("demo/", "public/")):
         call_command("seed_demo")

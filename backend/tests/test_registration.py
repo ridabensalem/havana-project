@@ -50,7 +50,13 @@ def everything():
     """Every row that a merge could touch."""
     with rls.system():
         return {
-            model.__name__: sorted(model.objects.values_list(), key=str)
+            model.__name__: sorted(
+                model.objects.values_list(
+                    # The search makes these again by itself. They say nothing new about a guest.
+                    *(f.attname for f in model._meta.fields if not f.name.startswith("name_keys"))
+                ),
+                key=str,
+            )
             for model in (Guest, Household, Consent, Allocation, WaitlistEntry)
         }
 

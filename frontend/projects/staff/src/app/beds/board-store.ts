@@ -75,10 +75,11 @@ export class BoardStore {
       places[0]
     );
   });
-  /** Who is waiting and suits the room of the selected bed. */
+  /** Who may get the selected bed. The server decides the order. */
   readonly people = computed(() => {
-    const kind = this.selected()?.room.kind;
-    return this.board()?.waiting.filter((entry) => kind && suits(entry, kind)) ?? [];
+    const waiting = new Map(this.board()?.waiting.map((entry) => [entry.who.id, entry]));
+    const offer = this.selected()?.room.offer ?? [];
+    return offer.flatMap((id) => waiting.get(id) ?? []);
   });
   readonly chosen = computed(
     () => this.people().find((entry) => entry.who.id === this.chosenId()) ?? this.people()[0],

@@ -81,6 +81,8 @@ class BoardRoomSerializer(Plain):
     name = serializers.CharField()
     kind = serializers.ChoiceField(choices=RoomKind.choices)
     beds = BoardBedSerializer(many=True)
+    # Who may get a free bed here, the first offer first. Staff may choose anyone.
+    offer = serializers.ListField(child=serializers.UUIDField())
 
 
 class WaitingSerializer(Plain):
@@ -93,6 +95,8 @@ class WaitingSerializer(Plain):
     )
     since = serializers.DateTimeField(allow_null=True)
     coming_by_van = serializers.BooleanField()
+    # First for a step-free bed, and last for every other bed.
+    needs_no_stairs = serializers.BooleanField()
 
 
 class OtherShelterSerializer(Plain):

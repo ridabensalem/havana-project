@@ -221,7 +221,8 @@
       "waiting_list": "في قائمة الانتظار منذ {{time}}",
       "waiting": "ينتظر سريرًا",
       "byVan": "{{why}}، قادم بالسيارة",
-      "roomNotAsked": "{{why}}. لم يُسأل بعد عن الغرفة"
+      "roomNotAsked": "{{why}}. لم يُسأل بعد عن الغرفة",
+      "noStairs": "{{why}}. يحتاج إلى مكان بلا درج"
     },
     "people": {
       "adults": "{n, plural, zero {لا بالغين} one {بالغ واحد} two {بالغان} few {{{n}} بالغين} many {{{n}} بالغًا} other {{{n}} بالغ}}",
@@ -352,7 +353,8 @@
       "interpreter_not_recorded": "اسأل هل يوجد مترجم",
       "minutes_away": "على بُعد {value, plural, zero {{{value}} دقيقة} one {دقيقة واحدة} two {دقيقتين} few {{{value}} دقائق} many {{{value}} دقيقة} other {{{value}} دقيقة}} بالسيارة",
       "another_shelter": "في مأوى آخر",
-      "not_family_room": "ليس في غرفة عائلته"
+      "not_family_room": "ليس في غرفة عائلته",
+      "room_left_out": "{{value}} لا تناسب الليلة"
     },
     "lost": {
       "bed_taken": "أخذ شخص آخر {{bed}}",
@@ -1237,6 +1239,8 @@
       "guest_viewed": "عُرض سجل ضيف",
       "guests_merged": "رُبط سجلان",
       "hold_released": "أُلغي حجز سرير",
+      "keep_apart_ended": "ضيف لم يعد يُبعَد عن آخر",
+      "keep_apart_set": "ضيف يُبعَد عن ضيف آخر",
       "keeping_changed": "تغيّرت مدة حفظ السجلات",
       "merge_undone": "أُلغي ربط بين سجلين",
       "note_added": "أُضيفت ملاحظة",

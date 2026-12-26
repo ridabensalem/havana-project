@@ -221,7 +221,8 @@
       "waiting_list": "Liste d’attente depuis {{time}}",
       "waiting": "Attend un lit",
       "byVan": "{{why}}, arrive en véhicule",
-      "roomNotAsked": "{{why}}. Chambre pas encore demandée"
+      "roomNotAsked": "{{why}}. Chambre pas encore demandée",
+      "noStairs": "{{why}}. Il lui faut un lit sans marche"
     },
     "people": {
       "adults": "{n, plural, =1 {Un adulte} =2 {Deux adultes} one {{{n}} adulte} other {{{n}} adultes}}",
@@ -352,7 +353,8 @@
       "interpreter_not_recorded": "demandez s’il y a un interprète",
       "minutes_away": "à {value, plural, one {{{value}} minute} other {{{value}} minutes}} en véhicule",
       "another_shelter": "dans un autre centre",
-      "not_family_room": "pas dans la chambre de sa famille"
+      "not_family_room": "pas dans la chambre de sa famille",
+      "room_left_out": "{{value}} ne convient pas ce soir"
     },
     "lost": {
       "bed_taken": "Quelqu’un d’autre a pris {{bed}}",
@@ -1237,6 +1239,8 @@
       "guest_viewed": "Fiche d’une personne consultée",
       "guests_merged": "Deux fiches reliées",
       "hold_released": "Réservation de lit annulée",
+      "keep_apart_ended": "Personne à ne plus séparer d’une autre",
+      "keep_apart_set": "Personne à séparer d’une autre",
       "keeping_changed": "Durée de garde des fiches modifiée",
       "merge_undone": "Lien entre fiches annulé",
       "note_added": "Note ajoutée",

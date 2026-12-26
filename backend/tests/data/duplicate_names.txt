@@ -1,0 +1,250 @@
+# Invented people. Not one of them is real, and no list of real names was used.
+# One line is one person: the ways different workers wrote them down, with the birth year they
+# noted ("-" for none, "~" for about). People on different lines are always different people,
+# also when their names are the same. The first word says why the line is here:
+#   plain    the same name, or a small difference      typo   a slip of the hand
+#   spelling another Latin spelling of one name        script another alphabet
+#   short    a short form or a nickname                order  name parts missing or turned
+#   single   written down once, so every match with them is wrong
+plain    Marta 1979 | marta 1979 | Márta ~1980
+plain    Joel 1990 | JOEL - | Joël 1990
+plain    Rosa Lind 1966 | Rosa-Lind 1966
+plain    Zoë 1995 | Zoe 1995
+plain    René 1958 | Rene ~1960
+plain    Old Peter - | old peter -
+plain    Søren 1971 | Soren 1971 | Sören ~1970
+plain    Łukasz 1987 | Lukasz 1987
+plain    Red Hat - | Red hat 1980
+plain    Tuan 1992 | Tuấn 1992
+plain    Ignác 1949 | Ignac 1950
+plain    Çelik 1983 | Celik 1983
+spelling Khaled 1988 | Khalid 1988 | Haled ~1990
+spelling Mohammed 1975 | Muhammad 1975 | Mohamed - | Mehmed 1976
+spelling Yusuf 1991 | Youssef 1991 | Yousef 1990 | Jusuf -
+spelling Aisha 1998 | Aicha 1998 | Ayesha 1997
+spelling Hussein 1969 | Husain 1969 | Hossein 1970
+spelling Fatima 1986 | Fatma 1986 | Fatimah -
+spelling Layla 2001 | Leila 2001 | Laila 2000
+spelling Noor 1994 | Nour 1994 | Nur 1994
+spelling Omar 1981 | Umar 1981 | Omer ~1980
+spelling Ahmed 1985 | Ahmad 1985 | Achmed -
+spelling Karim 1977 | Kareem 1977
+spelling Said 1963 | Saeed 1963 | Sayid 1964
+spelling Aleksandr 1972 | Alexander 1972 | Alexandr 1973
+spelling Dmitri 1980 | Dmitry 1980 | Dimitri 1980
+spelling Yevgeni 1968 | Evgeny 1968 | Jewgeni ~1968
+spelling Sergei 1974 | Sergey 1974 | Serhii 1974
+spelling Natalia 1984 | Natalya 1984 | Nataliya 1984
+spelling Ekaterina 1989 | Yekaterina 1989 | Jekaterina 1988
+spelling Stephen 1955 | Steven 1955 | Stefan 1956
+spelling Katherine 1970 | Catherine 1970 | Katharina 1970
+spelling Geoffrey 1961 | Jeffrey 1961
+spelling Isaac 1959 | Izaak 1959
+spelling Jamal 1993 | Gamal 1993 | Djamal 1993
+spelling Hicham 1982 | Hisham 1982
+spelling Abdul Rahman 1978 | Abderrahman 1978 | Abdulrahman 1978
+spelling Tariq 1990 | Tarek 1990 | Tarik 1991
+spelling Zeinab 1967 | Zaynab 1967 | Zineb -
+spelling Goran 1964 | Göran 1964
+spelling Oksana 1991 | Oxana 1991
+spelling Vasyl 1957 | Vasil 1957 | Wassil ~1957
+script   سامي 1985 | Sami 1985 | Samy ~1984
+script   خالد 1988 | Khaled 1988
+script   محمد 1995 | Mohamed 1995 | Muhammad 1996
+script   يوسف 1979 | Youssef 1979
+script   فاطمة 1972 | Fatima 1972
+script   مريم 1990 | Mariam 1990 | Maryam 1991
+script   حسن 1965 | Hassan 1965 | Hasan -
+script   أحمد 2000 | Ahmed 2000
+script   عمر 1987 | Omar 1987
+script   ليلى 1993 | Leila 1993 | Layla 1993
+script   إبراهيم 1960 | Ibrahim 1960 | Ebrahim -
+script   نور 1999 | Nour 1999
+script   عبد الله 1974 | Abdullah 1974 | Abdallah 1974
+script   زينب 1983 | Zeinab 1983
+script   طارق 1978 | Tarek 1978
+script   رضا 1981 | Reza 1981 | Rida 1981
+script   جمال 1958 | Jamal 1958
+script   سعيد 1970 | Said 1970
+script   مصطفى 1992 | Mustafa 1992 | Mostafa 1992
+script   هدى 1986 | Huda 1986 | Hoda 1986
+script   كريم 1994 | Karim 1994
+script   عائشة 1968 | Aisha 1968
+script   Иван 1962 | Ivan 1962
+script   Сергей 1977 | Sergey 1977 | Sergei -
+script   Наталья 1988 | Natalia 1988
+script   Дмитрий 1983 | Dmitri 1983 | Dmitry -
+script   Александр 1955 | Alexander 1955
+script   Юлия 1996 | Yulia 1996 | Julia 1996
+script   Євген 1971 | Yevhen 1971 | Evgen 1971
+script   Ольга 1969 | Olga 1969
+script   Михаил 1973 | Mikhail 1973 | Michail 1973
+script   Ксения 1997 | Ksenia 1997 | Xenia 1997
+script   Жанна 1959 | Zhanna 1959 | Janna 1959
+script   Щербак 1980 | Shcherbak 1980 | Scherbak 1980
+script   Катерина 1990 | Kateryna 1990 | Katerina 1990
+script   Володимир 1966 | Volodymyr 1966
+script   Андрей 1986 | Andrei 1986 | Andrey 1986
+script   Γιώργος 1964 | Giorgos 1964 | Yorgos 1964
+script   Ελένη 1978 | Eleni 1978
+script   Νίκος 1982 | Nikos 1982
+typo     Emilie 1990 | Emlie 1990
+typo     Benjamin 1982 | Benjmain 1982
+typo     Veronika 1976 | Veronkia 1976
+typo     Thomas 1968 | Thoams 1968
+typo     Patrick 1985 | Patrik 1985 | Partick 1985
+typo     Gabriel 1999 | Gabirel 1999
+typo     Christina 1964 | Chirstina 1964
+typo     Dominik 1973 | Dominic 1973 | Domnik 1973
+typo     Rafael 1991 | Raphael 1991 | Rafeal 1991
+typo     Milena 1987 | Milnea 1987
+typo     Oscar 1959 | Oskar 1959 | Osacr 1959
+typo     Ruben 1980 | Rubne 1980
+typo     Helga 1950 | Hegla 1950
+short    Aleksandra 1992 | Sasha 1992
+short    Robert 1965 | Bob 1965
+short    Mohammed Amin 1997 | Momo 1997
+short    Elisabeth 1954 | Liesl 1954
+short    Benedikt 1988 | Ben 1988
+short    Ekaterina 1981 | Katya 1981
+short    William 1973 | Bill 1973
+short    Mikhail 1979 | Misha 1979
+short    Fernando 1984 | Nando 1984
+order    Ada Winter 1975 | Winter Ada 1975 | Ada 1975
+order    Omar Idris 1989 | Idris Omar 1989
+order    Big Tom 1960 | Tom 1960
+order    Viktor Hale 1977 | Viktor 1977 | V. Hale 1977
+order    Salma Nasser 1993 | Nasser Salma 1993 | Salma 1993
+order    Peter Paul 1969 | Paul Peter 1969
+order    Yara al-Amin 1996 | Yara Alamin 1996 | Yara 1996
+order    Old Hans 1948 | Hans 1948
+single   Sami 1960
+single   Samir 1985
+single   Samira 1986
+single   Selim 1984
+single   Salim 1983
+single   Mina 1990
+single   Nina 1990
+single   Tina 1991
+single   Dina 1989
+single   Lina 1990
+single   Lena 1991
+single   Lana 1992
+single   Emre 1988
+single   Emil 1988
+single   Emir 1987
+single   Amir 1987
+single   Amira 1988
+single   Amin 1996
+single   Amina 1985
+single   Hamid 1978
+single   Ahmet 1950
+single   Hamza 1986
+single   Hana 1994
+single   Hanna 1993
+single   Anna 1970
+single   Hannah 1971
+single   Jan 1981
+single   Jana 1981
+single   Ivana 1962
+single   Ivo 1961
+single   Marko 1980
+single   Marek 1981
+single   Marius 1979
+single   Maria -
+single   Maria 1956
+single   Mario 1978
+single   Marian 1990
+single   Marina 1989
+single   Marta 1951
+single   Martin 1979
+single   Martina 1980
+single   Karima 1977
+single   Karina 1978
+single   Katarina 1935
+single   Omar 1949
+single   Yusuf 1952
+single   Mohammed 1955
+single   Mohammed 2003
+single   Mahmoud 1975
+single   Hamed 1976
+single   Fatih 1986
+single   Faisal 1987
+single   Farid 1981
+single   Rashid 1981
+single   Rachid 1945
+single   Walid 1982
+single   Khalil 1988
+single   Jalal 1993
+single   Kamal 1977
+single   Nadia 1984
+single   Nadir 1985
+single   Natan 1984
+single   Nasser 1965
+single   Nasir 1992
+single   Reza 1948
+single   Rosa 1967
+single   Rose 1965
+single   Roza 1999
+single   Toma 1968
+single   Tomas 1985
+single   Tom 1995
+single   Tim 1960
+single   Paul 1935
+single   Paula 1969
+single   Pavel 1970
+single   Petra 1957
+single   Peter 1990
+single   Piotr 1991
+single   Stefania 1956
+single   Stella 1955
+single   Sergio 1974
+single   Andrea 1986
+single   Andreas 1985
+single   Alexandra 1973
+single   Alexis 1972
+single   Adam 1975
+single   Aden 1976
+single   Adil 1977
+single   Ali 1977
+single   Alia 1978
+single   Aliya 1990
+single   Elena 1979
+single   Eline 1977
+single   Elias 1978
+single   Ilias 1999
+single   Dana 1980
+single   Danil 1981
+single   Daniel 1980
+single   Daniela 1982
+single   Yunus 1991
+single   Yana 1997
+single   Juliana 1996
+single   Julian 1995
+single   Bill 1995
+single   Billy 1945
+single   Ben 1965
+single   Hans 1975
+single   Hassan 1990
+single   Hussein 1998
+single   Husna 1969
+single   سامر 1985
+single   سمير 1984
+single   حسين 1966
+single   أمير 1987
+single   كمال 1994
+single   منى 1986
+single   سلمى 1960
+single   نادر 1999
+single   محمود 1995
+single   ناصر 1970
+single   Ирина 1988
+single   Марина 1989
+single   Сергей 1945
+single   Андриана 1986
+single   Игорь 1968
+single   Оксана 1949
+single   Олег 1969
+single   Мария 1973
+single   Νίκη 1983
+single   Ελένα 1950

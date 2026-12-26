@@ -17,6 +17,7 @@ const entry = (facts: Partial<Waiting>): Waiting => ({
   source: null,
   since: null,
   coming_by_van: false,
+  needs_no_stairs: false,
   adults: null,
   children: null,
   ...facts,
@@ -33,6 +34,10 @@ describe('Sentences on the bed board', () => {
     [{ adults: 3, children: 4 }, '3 adults and 4 children'],
     [{}, 'Waiting for a bed'],
     [{ fits: [], source: 'at_door', since }, 'Waiting at the door since 18:25. Room not asked yet'],
+    [
+      { needs_no_stairs: true, source: 'waiting_list', since },
+      'Waiting list since 18:25. Needs no stairs',
+    ],
   ])('%o is "%s"', (facts, sentence) => {
     expect(whyLine(t, formats, entry(facts))).toBe(sentence);
   });

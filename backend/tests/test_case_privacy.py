@@ -14,7 +14,7 @@ from modules.access.models import AuditEvent
 from modules.cases.models import Case, EmergencyAccess, Goal, Note, NoteVersion, Paper, Task
 from modules.core import clock, rls
 from testing import send, signed_in
-from tests.test_every_role_every_endpoint import TABLE
+from tests.test_proof_5_permissions import TABLE
 
 SECRET = "An invented secret in a private note"
 REASON = "The clinic is on the phone."

@@ -9,7 +9,7 @@ from modules.core import rls
 from modules.guests.models import Consent, Guest, Household
 from modules.kitchen.models import Batch, Item, MealPlan, StockMovement
 from testing import send, signed_in
-from tests.test_every_role_every_endpoint import TABLE, kitchen_example
+from tests.test_proof_5_permissions import TABLE, kitchen_example
 
 KITCHEN = [key for key, who in TABLE.items() if Role.KITCHEN_LEAD in who and len(who) == 2]
 NEEDS = ["no_pork", "vegetarian", "diabetes", "no_nuts", "soft_food"]

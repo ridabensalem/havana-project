@@ -1,7 +1,7 @@
 """Registering a guest: who it may be, which beds suit, and saving it all in one step."""
 
 from collections import defaultdict
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
@@ -171,6 +171,7 @@ def _places(
     speaks_text: str,
     family: set[UUID],
     before: str | None,
+    who: Iterable[UUID],
 ) -> tuple[list[suggestions.Place], str | None]:
     """Every bed that is free or being cleaned, and the room where the family sleeps."""
     now = clock.now()
@@ -185,6 +186,8 @@ def _places(
         beds = Bed.objects.filter(room__site_id__in=sites).exclude(
             Q(state=BedState.CLOSED) | Q(pk__in=occupied)
         )
+        apart = set().union(*guests.kept_apart(who).values())
+        apart_rooms = {row.bed.room_id for row in occupied.values() if row.who_id in apart}
         roommates: dict[UUID, list[UUID]] = defaultdict(list)
         family_room = None
         for row in occupied.values():
@@ -217,6 +220,7 @@ def _places(
                     ),
                     same_language=shared[bed.room_id],
                     stayed_before=elsewhere and str(bed.room.site_id) == before,
+                    apart=bed.room_id in apart_rooms,
                 )
             )
     return places, family_room
@@ -232,7 +236,10 @@ def suggest(site: SiteName, form: Form) -> list[tuple[suggestions.Suggestion, Si
     sites = {UUID(item.id): item for item in [site, *others]}
     with rls.system():
         have_bed = who_has_a_bed(linked, now)
-    places, family_room = _places(site, sites, form.get("speaks", ""), have_bed, before)
+    # If this may be someone we know, it is safer to act as if it is them.
+    who = [*linked, *(match.known.guest_id for match in matches)]
+    who += [form["guest"]] if form.get("guest") else []
+    places, family_room = _places(site, sites, form.get("speaks", ""), have_bed, before, who)
     wishes = suggestions.Wishes(
         fits=frozenset(_fits(form)),
         needs=tuple(form.get("needs", [])),
@@ -259,7 +266,7 @@ def suggest_for(site: SiteName, who_id: UUID) -> list[suggestions.Suggestion]:
     with rls.system():
         facts = guests.facts(guest_id) if guest_id else guests.Facts()
         family = who_has_a_bed(facts.family, clock.now())
-    places, family_room = _places(site, {UUID(site.id): site}, facts.speaks, family, None)
+    places, family_room = _places(site, {UUID(site.id): site}, facts.speaks, family, None, [who_id])
     wishes = suggestions.Wishes(frozenset(fits), facts.needs, family_room=family_room)
     others = [place for place in places if last is None or place.bed != str(last.bed_id)]
     return suggestions.suggest(others, wishes)

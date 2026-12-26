@@ -2,6 +2,7 @@ import uuid
 from typing import ClassVar
 
 from django.contrib.postgres.fields import ArrayField
+from django.contrib.postgres.indexes import GinIndex
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models
 
@@ -68,6 +69,13 @@ class Guest(models.Model):
     merged_into = models.ForeignKey(
         "self", on_delete=models.CASCADE, null=True, blank=True, related_name="+"
     )
+    # For the duplicate check only. A trigger empties it when a name changes, and a guest
+    # without it is always compared. So a missing key never hides anybody.
+    name_keys = ArrayField(models.TextField(), null=True, editable=False)
+    name_keys_version = models.PositiveSmallIntegerField(default=0, editable=False)
+
+    class Meta:
+        indexes: ClassVar = [GinIndex(fields=["name_keys"], name="guests_by_name_keys")]
 
     def __str__(self) -> str:
         return str(self.id)
@@ -95,6 +103,24 @@ class Consent(models.Model):
     answered_at = models.DateTimeField()
     # The last day. Empty for a yes that lasts while the guest stays, and for every no.
     ends_on = models.DateField(null=True, blank=True)
+
+    def __str__(self) -> str:
+        return str(self.id)
+
+
+class KeptApart(models.Model):
+    """Two guests who never sleep in one room. Nothing here says why, and no screen shows it."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    # With names, because a merge only moves links that have one.
+    one = models.ForeignKey(Guest, on_delete=models.CASCADE, related_name="apart_from")
+    other = models.ForeignKey(Guest, on_delete=models.CASCADE, related_name="apart_from_too")
+    made_at = models.DateTimeField(default=clock.now)
+
+    class Meta:
+        constraints: ClassVar = [
+            models.CheckConstraint(condition=~models.Q(one=models.F("other")), name="two_guests")
+        ]
 
     def __str__(self) -> str:
         return str(self.id)

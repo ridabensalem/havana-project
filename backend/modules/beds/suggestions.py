@@ -1,11 +1,11 @@
 """Which beds suit someone, with reasons for and against. A plain function, and staff decide.
 
-This is the simple version. Step 14 improves it and keeps the same inputs and outputs.
+Fixed rules first, then points. docs/results.md compares what groups of guests get.
 """
 
 from collections import defaultdict
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 AT_MOST = 3
 REASONS_FOR = 3
@@ -36,6 +36,8 @@ class Place:
     minutes_away: int | None = None
     same_language: str = ""
     stayed_before: bool = False
+    # Someone sleeps in this room from whom they are kept apart. Nobody learns who or why.
+    apart: bool = False
 
 
 @dataclass(frozen=True)
@@ -59,6 +61,10 @@ class Suggestion:
 
 def _suits(place: Place, wishes: Wishes) -> bool:
     """The fixed rules. A bed that breaks one is never suggested."""
+    return not place.apart and _is_right_kind(place, wishes)
+
+
+def _is_right_kind(place: Place, wishes: Wishes) -> bool:
     if wishes.people > 1:
         return place.kind == "family" and not place.cleaning
     if "step_free" in wishes.needs:
@@ -126,6 +132,17 @@ def _one(place: Place, wishes: Wishes) -> Suggestion:
     return Suggestion((place,), tuple(good[:REASONS_FOR]), tuple(bad), score)
 
 
+def _left_out(places: Iterable[Place], wishes: Wishes) -> tuple[Reason, ...]:
+    """So that staff do not choose the room by hand. Never for another shelter: that would
+    tell that someone is there."""
+    rooms = {
+        place.room_name
+        for place in places
+        if place.apart and place.minutes_away is None and _is_right_kind(place, wishes)
+    }
+    return tuple(Reason("room_left_out", room) for room in sorted(rooms))
+
+
 def _together(places: list[Place], wishes: Wishes) -> Iterable[Suggestion]:
     rooms: dict[str, list[Place]] = defaultdict(list)
     for place in places:
@@ -143,6 +160,7 @@ def _together(places: list[Place], wishes: Wishes) -> Iterable[Suggestion]:
 
 def suggest(places: Iterable[Place], wishes: Wishes) -> list[Suggestion]:
     """The best first, at most three, and at most one at each other shelter."""
+    places = list(places)
     suitable = [place for place in places if _suits(place, wishes)]
     if wishes.people > 1:
         found = list(_together(suitable, wishes))
@@ -158,4 +176,7 @@ def suggest(places: Iterable[Place], wishes: Wishes) -> list[Suggestion]:
                 continue
             seen.add(first.site)
         result.append(item)
+    left_out = _left_out(places, wishes)
+    if result and left_out:
+        result[0] = replace(result[0], bad=(*result[0].bad, *left_out))
     return result[:AT_MOST]

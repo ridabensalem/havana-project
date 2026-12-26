@@ -4356,12 +4356,20 @@
                         "items": {
                             "$ref": "#/components/schemas/BoardBed"
                         }
+                    },
+                    "offer": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
                     }
                 },
                 "required": [
                     "beds",
                     "kind",
-                    "name"
+                    "name",
+                    "offer"
                 ]
             },
             "BoardSite": {
@@ -8901,6 +8909,9 @@
                     },
                     "coming_by_van": {
                         "type": "boolean"
+                    },
+                    "needs_no_stairs": {
+                        "type": "boolean"
                     }
                 },
                 "required": [
@@ -8908,6 +8919,7 @@
                     "children",
                     "coming_by_van",
                     "fits",
+                    "needs_no_stairs",
                     "since",
                     "source",
                     "who"

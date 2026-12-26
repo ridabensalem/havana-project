@@ -34,6 +34,8 @@ export const KNOWN_ACTIONS: readonly string[] = [
   'guest_viewed',
   'guests_merged',
   'hold_released',
+  'keep_apart_ended',
+  'keep_apart_set',
   'keeping_changed',
   'merge_undone',
   'note_added',

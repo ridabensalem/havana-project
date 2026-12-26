@@ -20,7 +20,7 @@ from modules.volunteers.emails import EMAILS
 from modules.volunteers.models import Link, Shift, Signup, Volunteer
 from modules.volunteers.services import forget_volunteers
 from testing import send, signed_in
-from tests.test_every_role_every_endpoint import TABLE
+from tests.test_proof_5_permissions import TABLE
 
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 PUBLIC = [key for key, who in TABLE.items() if key[1].startswith("public/")]

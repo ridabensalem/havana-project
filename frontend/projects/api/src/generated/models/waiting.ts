@@ -10,6 +10,7 @@ export interface Waiting {
   children: number | null;
   coming_by_van: boolean;
   fits: Array<RoomKind>;
+  needs_no_stairs: boolean;
   since: string | null;
   source: ((WaitingSource | NullEnum)) | null;
   who: Who;

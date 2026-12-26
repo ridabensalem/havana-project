@@ -6,12 +6,13 @@ from typing import Any
 from uuid import UUID
 
 from django.db import IntegrityError, transaction
+from django.db.models import Q, QuerySet
 
 from modules.core import clock, rls
 from modules.core.errors import ApiError
 from modules.guests.consent import BY_PURPOSE, Purpose, end_date
 from modules.guests.duplicates import spelled
-from modules.guests.models import Consent, FoodNeed, Guest, GuestAlias, Household, Merge
+from modules.guests.models import Consent, FoodNeed, Guest, GuestAlias, Household, KeptApart, Merge
 from modules.guests.selectors import agrees_to_food_count
 
 ANSWERS = ("nickname", "legal_name", "birth_year", "birth_year_about", "speaks", "needs")
@@ -111,6 +112,22 @@ def link_family(organisation_id: Id, guest_ids: list[UUID]) -> None:
         count_members([household_id])
 
 
+def keep_apart(one: Id, other: Id) -> None:
+    """These two never get a bed in one room by a suggestion. Repeating it changes nothing."""
+    with rls.system():
+        if not _pair(one, other).exists():
+            KeptApart.objects.create(one_id=one, other_id=other)
+
+
+def end_keep_apart(one: Id, other: Id) -> None:
+    with rls.system():
+        _pair(one, other).delete()
+
+
+def _pair(one: Id, other: Id) -> QuerySet[KeptApart]:
+    return KeptApart.objects.filter(Q(one=one, other=other) | Q(one=other, other=one))
+
+
 def _links() -> Iterable[Any]:
     """Every field in any module that points at a guest, also those of later steps."""
     for relation in Guest._meta.related_objects:
@@ -128,7 +145,12 @@ def merge(*, kept_id: Id, merged_id: Id, site_id: Id, staff_id: Id | None) -> UU
         both = Guest.objects.select_for_update().filter(pk__in=[kept_id, merged_id])
         guests = {str(guest.pk): guest for guest in both.order_by("pk")}
         kept, merged = guests[str(kept_id)], guests[str(merged_id)]
-        if kept.merged_into_id or merged.merged_into_id or kept == merged:
+        if (
+            kept.merged_into_id
+            or merged.merged_into_id
+            or kept == merged
+            or _pair(kept_id, merged_id).exists()
+        ):
             raise ApiError("changed_meanwhile", "This changed. Look again.", status=409)
 
         changes = {

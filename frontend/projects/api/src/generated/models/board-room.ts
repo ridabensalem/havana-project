@@ -7,4 +7,5 @@ export interface BoardRoom {
   beds: Array<BoardBed>;
   kind: RoomKind;
   name: string;
+  offer: Array<string>;
 }

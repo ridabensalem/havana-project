@@ -1,4 +1,4 @@
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
@@ -9,6 +9,7 @@ from django.db.models import Case, Count, Exists, F, IntegerField, OuterRef, Q, 
 
 from modules.access.api import Actor, Role, SiteName, other_sites
 from modules.beds.models import Allocation, Bed, BedState, Kind, Room, Source, WaitlistEntry
+from modules.beds.offers import Waiter, offer
 from modules.core import clock, rls
 from modules.guests import api as guests
 
@@ -133,6 +134,31 @@ def _other_shelters(site: SiteName) -> list[dict[str, Any]]:
     ]
 
 
+def _waiters(
+    waiting: list[WaitlistEntry], allocations: Iterable[Allocation], rooms: dict[UUID, UUID]
+) -> list[Waiter]:
+    """What decides the order of the offers. Runs as the system: a family has members at
+    other shelters, and nobody may read who is kept apart."""
+    ids = [entry.who_id for entry in waiting]
+    with rls.system():
+        no_stairs = guests.who_needs_no_stairs(ids)
+        apart = guests.kept_apart(ids)
+    sleeps_in: dict[UUID, set[str]] = defaultdict(set)
+    for row in allocations:
+        sleeps_in[row.who_id].add(str(rooms[row.bed_id]))
+    return [
+        Waiter(
+            who=entry.who_id,
+            fits=frozenset(entry.fits),
+            step_free=entry.who_id in no_stairs,
+            source=entry.source,
+            since=entry.since,
+            apart_from=frozenset().union(*(sleeps_in.get(one, ()) for one in apart[entry.who_id])),
+        )
+        for entry in waiting
+    ]
+
+
 def board(site: SiteName) -> dict[str, Any]:
     now = clock.now()
     rooms = list(Room.objects.filter(site_id=site.id).order_by("name"))
@@ -142,6 +168,8 @@ def board(site: SiteName) -> dict[str, Any]:
     }
     waiting = _waiting(site, now)
     names = Names([*allocations.values(), *waiting])
+    waiters = _waiters(waiting, allocations.values(), {bed.pk: bed.room_id for bed in beds})
+    no_stairs = {item.who for item in waiters if item.step_free}
     counts: Counter[str] = Counter()
 
     def show(bed: Bed) -> dict[str, Any]:
@@ -172,6 +200,7 @@ def board(site: SiteName) -> dict[str, Any]:
             "source": entry.source or None,
             "since": entry.since,
             "coming_by_van": entry.coming_by_van,
+            "needs_no_stairs": entry.who_id in no_stairs,
         }
 
     shown = [
@@ -179,6 +208,7 @@ def board(site: SiteName) -> dict[str, Any]:
             "name": room.name,
             "kind": room.kind,
             "beds": [show(bed) for bed in beds if bed.room_id == room.pk],
+            "offer": [item.who for item in offer(str(room.pk), room.kind, waiters)],
         }
         for room in rooms
     ]

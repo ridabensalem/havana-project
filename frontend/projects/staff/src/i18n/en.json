@@ -220,7 +220,8 @@
       "waiting_list": "Waiting list since {{time}}",
       "waiting": "Waiting for a bed",
       "byVan": "{{why}}, coming by van",
-      "roomNotAsked": "{{why}}. Room not asked yet"
+      "roomNotAsked": "{{why}}. Room not asked yet",
+      "noStairs": "{{why}}. Needs no stairs"
     },
     "people": {
       "adults": "{n, plural, =1 {One adult} =2 {Two adults} other {{{n}} adults}}",
@@ -351,7 +352,8 @@
       "interpreter_not_recorded": "ask if there is an interpreter",
       "minutes_away": "{value, plural, one {1 minute} other {{{value}} minutes}} away by van",
       "another_shelter": "at another shelter",
-      "not_family_room": "not in the room of their family"
+      "not_family_room": "not in the room of their family",
+      "room_left_out": "{{value}} does not suit tonight"
     },
     "lost": {
       "bed_taken": "Someone else took {{bed}}",
@@ -1236,6 +1238,8 @@
       "guest_viewed": "Guest looked at",
       "guests_merged": "Two records linked",
       "hold_released": "Held bed given back",
+      "keep_apart_ended": "Guest no longer kept apart",
+      "keep_apart_set": "Guest kept apart from another",
       "keeping_changed": "Time for keeping records changed",
       "merge_undone": "Link between records undone",
       "note_added": "Note added",

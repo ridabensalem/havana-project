@@ -24,18 +24,21 @@ const waits = (name: string, fits: Waiting['fits'] = ['men']): Waiting => ({
   source: 'at_door',
   since: null,
   coming_by_van: false,
+  needs_no_stairs: false,
   adults: null,
   children: null,
 });
 
 function board(men: BoardBed[], waiting = [waits('Sami'), waits('Joel')]): Board {
+  const offer = (kind: 'men' | 'women') =>
+    waiting.filter(({ fits }) => !fits.length || fits.includes(kind)).map((entry) => entry.who.id);
   return {
     site: { slug: 'here', name: 'Here', timezone: 'UTC' },
     now: '2026-12-25T18:40:00Z',
     counts: { all: 0, free: 0, held: 0, occupied: 0, cleaning: 0, closed: 0 },
     rooms: [
-      { name: 'Room 1', kind: 'men', beds: men },
-      { name: 'Room 2', kind: 'women', beds: [bed('2-01')] },
+      { name: 'Room 1', kind: 'men', beds: men, offer: offer('men') },
+      { name: 'Room 2', kind: 'women', beds: [bed('2-01')], offer: offer('women') },
     ],
     waiting,
     other_shelters: [],
@@ -96,6 +99,16 @@ describe('Bed board store', () => {
     expect(names()).toEqual(['Sami', 'Joel']);
     store.select('2-01');
     expect(names()).toEqual(['Sami']);
+  });
+
+  it('offers a bed in the order of the server, not of the waiting list', async () => {
+    const answer = board([bed('1-02')]);
+    const [room] = answer.rooms;
+    if (room) room.offer = ['Joel', 'Sami'];
+    changed();
+    await answerBoard(answer);
+    expect(store.people().map((entry) => entry.who.name)).toEqual(['Joel', 'Sami']);
+    expect(store.chosen()?.who.name).toBe('Joel');
   });
 
   it('selects the first free bed and the first person it suits', () => {

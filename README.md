@@ -8,7 +8,7 @@ A management system for homeless shelters:
 
 This is a portfolio project. **All people and data are invented.** Never add real guest records.
 
-It is being built step by step from [docs/PROMPTS.md](docs/PROMPTS.md). **Done so far: steps 1 to 13.** A guest can be registered, get a bed, check in and check out, and make a plan with a case worker. The kitchen knows how much to cook. Visitors see what is needed, promise something or take a shift. Outreach teams write down whom they meet and ask for a bed, also without a connection. Managers and auditors see reports, and an admin looks after staff and shelters. All three apps speak English, Arabic and French. The Arabic and French texts are drafts that [a native speaker still has to check](docs/TRANSLATIONS-TO-CHECK.md).
+It is being built step by step from [docs/PROMPTS.md](docs/PROMPTS.md). **Done so far: steps 1 to 14.** [docs/results.md](docs/results.md) shows how well it works, and where it does not. A guest can be registered, get a bed, check in and check out, and make a plan with a case worker. The kitchen knows how much to cook. Visitors see what is needed, promise something or take a shift. Outreach teams write down whom they meet and ask for a bed, also without a connection. Managers and auditors see reports, and an admin looks after staff and shelters. All three apps speak English, Arabic and French. The Arabic and French texts are drafts that [a native speaker still has to check](docs/TRANSLATIONS-TO-CHECK.md).
 
 ## What works now
 
@@ -71,6 +71,12 @@ An outreach worker also needs a team. After `create_staff name@example.org "Inve
 docker compose exec api python manage.py put_in_team name@example.org "Team Station"
 ```
 
+To keep two guests in different rooms, give the beds where they sleep now. `--end` stops it:
+
+```
+docker compose exec api python manage.py keep_apart harbour-street 1-01 1-02
+```
+
 ### The outreach app on your own phone
 
 Phone and computer must be in the same Wi-Fi, at home and not in a public place: the demo is open to that network without a password.
@@ -115,6 +121,9 @@ docker compose up --build                    changed dependencies
 ```
 docker compose exec api pytest                                  all backend tests
 docker compose exec api pytest -k test_proof_1_last_bed         200 requests for the last bed
+docker compose exec api pytest -s -k proof_3                    duplicate guests: how many are found, and how many warnings are wrong
+docker compose exec api pytest -s -k proof_4                    fair suggestions: what each group of guests gets
+docker compose exec api pytest -k proof_5                       every role against every type of record
 docker compose exec -e TEST_PART=_2 api pytest tests            a second run at the same time, with its own database
 docker compose exec api ruff check .
 docker compose exec api ruff format --check .

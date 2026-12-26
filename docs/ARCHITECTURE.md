@@ -185,7 +185,7 @@ The stream sends a heartbeat every 20 seconds and closes after 5 minutes. The br
 Both are plain functions with no database access, so they are easy to test and explain.
 
 - **Suggestions:** fixed rules first (bed ready, room type, accessibility, household together, safety separation), then a score. The function returns the bed, reasons for and reasons against. Choosing another bed asks for a few words and records them.
-- **Duplicates:** normalise and transliterate names, then compare sound, spelling (`pg_trgm`), aliases and birth year. The result includes its reasons. A merge moves links to the kept record and stores what it moved, so undo restores it.
+- **Duplicates:** normalise and transliterate names, then compare sound, spelling, aliases and birth year. An index of search keys keeps it quick (`docs/decisions/0015-duplicates-offers-and-keeping-apart.md`). The result includes its reasons. A merge moves links to the kept record and stores what it moved, so undo restores it.
 
 The screens for both are in step 6, before the full versions planned for phase 3. Step 6 builds simple versions with the same inputs and outputs. Step 14 improves them without changing the screen.
 
