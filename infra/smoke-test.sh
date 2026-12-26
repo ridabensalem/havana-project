@@ -14,6 +14,7 @@ expect "the first page has its words without JavaScript" 1 "$(curl -s "$url/" | 
 expect "staff app opens" "Staff console, Havana Home Residence" "$(title /staff/)"
 expect "staff page address opens the staff app" "Staff console, Havana Home Residence" "$(title /staff/sign-in)"
 expect "outreach app opens" "Outreach, Havana Home Residence" "$(title /outreach/)"
+expect "outreach app can be stored on a phone" 200 "$(status "$url/outreach/ngsw.json")"
 expect "missing file is a 404" 404 "$(status "$url/staff/missing.js")"
 expect "health" '{"status":"ok","database":"ok","redis":"ok"}' "$(curl -s "$url/api/v1/health")"
 expect "API description" 200 "$(status "$url/api/v1/schema/")"

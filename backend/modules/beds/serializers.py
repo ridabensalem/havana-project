@@ -153,6 +153,8 @@ class ArrivalSerializer(Plain):
     ends_at = serializers.DateTimeField(allow_null=True)
     hold_ended = serializers.BooleanField()
     by_van = serializers.BooleanField()
+    # How long another bed would be held for them.
+    hold_minutes = serializers.IntegerField()
     expected_at = serializers.DateTimeField(allow_null=True)
     steps = serializers.ListField(child=serializers.CharField())
     food = FoodAnswersSerializer(allow_null=True)

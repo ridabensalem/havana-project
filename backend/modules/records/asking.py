@@ -15,6 +15,7 @@ from modules.cases import api as cases
 from modules.core import clock, rls
 from modules.core.errors import ApiError
 from modules.guests import api as guests
+from modules.outreach import api as outreach
 from modules.records.keeping import delete as delete_records
 
 FOUND_AT_MOST = 10
@@ -59,6 +60,7 @@ def copy(actor: Actor, site: SiteName, who_id: UUID) -> dict[str, Any]:
             "name": name,
             "people": guests.answers(ids),
             "stays": beds.stays_of(ids, open_sites),
+            "met": outreach.met(ids),
             "plans": cases.plans_of(ids, open_sites),
         }
     _note("guest_data_copied", actor, site, who_id)

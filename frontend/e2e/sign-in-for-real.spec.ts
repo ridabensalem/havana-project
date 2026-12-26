@@ -1,36 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { execFileSync } from 'node:child_process';
-import { createHmac, randomUUID } from 'node:crypto';
-
-const PASSWORD = 'an-invented-long-password';
-
-/** Makes a new invented account in the running system, as an administrator would. */
-function createStaff(): string {
-  const email = `browser-test-${randomUUID().slice(0, 8)}@example.org`;
-  const command = 'compose exec -T api python manage.py create_staff'.split(' ');
-  execFileSync(
-    'docker',
-    [...command, email, 'Browser Test', 'intake_worker', '--site', 'harbour-street'],
-    { input: `${PASSWORD}\n`, cwd: '..', stdio: ['pipe', 'ignore', 'pipe'] },
-  );
-  return email;
-}
-
-/** What an authenticator app does with the key. */
-function codeFor(key: string, step: number): string {
-  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-  const bits = [...key.replace(/\s/g, '')]
-    .map((letter) => letters.indexOf(letter).toString(2).padStart(5, '0'))
-    .join('');
-  const secret = Buffer.from((bits.match(/.{8}/g) ?? []).map((byte) => parseInt(byte, 2)));
-  const counter = Buffer.alloc(8);
-  counter.writeBigUInt64BE(BigInt(step));
-  const digest = createHmac('sha1', secret).update(counter).digest();
-  const start = (digest.at(-1) ?? 0) & 15;
-  return String((digest.readUInt32BE(start) & 0x7fffffff) % 1_000_000).padStart(6, '0');
-}
-
-const now = () => Math.floor(Date.now() / 30_000);
+import { codeFor, createStaff, now, PASSWORD } from './real-account';
 
 async function typePassword(page: Page, email: string): Promise<void> {
   await expect(page.getByRole('heading', { name: 'Staff sign in' })).toBeVisible();
@@ -45,7 +14,7 @@ test('a new staff member sets up a phone, then signs in with password and code, 
   page,
 }) => {
   test.setTimeout(90_000); // A code works once, so the test waits for the next one.
-  const email = createStaff();
+  const email = createStaff('intake_worker', '--site', 'harbour-street');
   await page.goto('/staff/');
   await typePassword(page, email);
 

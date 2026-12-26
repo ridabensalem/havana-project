@@ -66,6 +66,7 @@ docker compose exec api mypy .                        backend types
 docker compose exec api lint-imports                  module boundaries
 docker compose exec api python manage.py seed_demo    load the invented data again
 ./infra/smoke-test.sh                                 is the running system answering?
+./infra/phone.sh                                      outreach app on your own phone, `stop` ends it
 cd frontend && npm test                               frontend tests
 cd frontend && npm run lint                           lint, formatting, types, and copies of the design tokens
 cd frontend && npm run build                          build and type check the three apps

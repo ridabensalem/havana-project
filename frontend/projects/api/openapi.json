@@ -1600,6 +1600,91 @@
                 }
             }
         },
+        "/api/v1/outreach/requests": {
+            "get": {
+                "operationId": "bedRequests",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Outreach teams that wait for a bed from my shelter",
+                "tags": [
+                    "outreach"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BedRequests"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/outreach/requests/{ask_id}/no-bed": {
+            "post": {
+                "operationId": "noBedTonight",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Tell the team that my shelter has no bed tonight",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "ask_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "outreach"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/outreach/tonight": {
+            "get": {
+                "operationId": "outreachTonight",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Whom this team met in the last day, and what the shelters answered",
+                "tags": [
+                    "outreach"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OutreachTonight"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/papers/{paper_id}": {
             "get": {
                 "operationId": "openPaper",
@@ -3542,6 +3627,43 @@
                 }
             }
         },
+        "/api/v1/sync/actions": {
+            "post": {
+                "operationId": "syncActions",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Send what a phone wrote down. Sending it again is harmless",
+                "tags": [
+                    "outreach"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SyncDescription"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Synced"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/tasks/{task_id}": {
             "patch": {
                 "operationId": "tickStep",
@@ -3612,6 +3734,14 @@
                     "at",
                     "by"
                 ]
+            },
+            "ActionKind": {
+                "enum": [
+                    "contact",
+                    "ask_again"
+                ],
+                "type": "string",
+                "description": "* `contact` - Contact\n* `ask_again` - Ask Again"
             },
             "AddBed": {
                 "type": "object",
@@ -3802,6 +3932,9 @@
                     "by_van": {
                         "type": "boolean"
                     },
+                    "hold_minutes": {
+                        "type": "integer"
+                    },
                     "expected_at": {
                         "type": "string",
                         "format": "date-time",
@@ -3830,6 +3963,7 @@
                     "food",
                     "hold",
                     "hold_ended",
+                    "hold_minutes",
                     "steps",
                     "who"
                 ]
@@ -4015,6 +4149,98 @@
                     "id",
                     "since",
                     "who"
+                ]
+            },
+            "BedAnswer": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "$ref": "#/components/schemas/BedRequestStatus"
+                    },
+                    "site": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "label": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "until": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "asked_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "asked_at",
+                    "label",
+                    "site",
+                    "status",
+                    "until"
+                ]
+            },
+            "BedRequest": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "team": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "place": {
+                        "type": "string"
+                    },
+                    "met_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "timezone": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "met_at",
+                    "name",
+                    "place",
+                    "team",
+                    "timezone"
+                ]
+            },
+            "BedRequestStatus": {
+                "enum": [
+                    "not_wanted",
+                    "sent",
+                    "confirmed",
+                    "declined",
+                    "lapsed",
+                    "closed"
+                ],
+                "type": "string",
+                "description": "* `not_wanted` - not_wanted\n* `sent` - sent\n* `confirmed` - confirmed\n* `declined` - declined\n* `lapsed` - lapsed\n* `closed` - closed"
+            },
+            "BedRequests": {
+                "type": "object",
+                "properties": {
+                    "requests": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BedRequest"
+                        }
+                    }
+                },
+                "required": [
+                    "requests"
                 ]
             },
             "BedStatus": {
@@ -4565,6 +4791,34 @@
                     "text"
                 ]
             },
+            "CopiedMeeting": {
+                "type": "object",
+                "description": "What an outreach team wrote down about them.",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "place": {
+                        "type": "string"
+                    },
+                    "gave": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Gift"
+                        }
+                    },
+                    "met_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "gave",
+                    "met_at",
+                    "name",
+                    "place"
+                ]
+            },
             "CopiedPerson": {
                 "type": "object",
                 "properties": {
@@ -4827,6 +5081,51 @@
                 },
                 "required": [
                     "plan"
+                ]
+            },
+            "CurrentVersion": {
+                "type": "object",
+                "properties": {
+                    "version": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "place": {
+                        "type": "string"
+                    },
+                    "gave": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Gift"
+                        }
+                    },
+                    "wants_bed": {
+                        "type": "boolean"
+                    },
+                    "changed_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "changed_by": {
+                        "type": "string"
+                    },
+                    "changed_by_team": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "changed_at",
+                    "changed_by",
+                    "changed_by_team",
+                    "gave",
+                    "name",
+                    "place",
+                    "version",
+                    "wants_bed"
                 ]
             },
             "DayPlanned": {
@@ -5359,6 +5658,17 @@
                     "more"
                 ]
             },
+            "Gift": {
+                "enum": [
+                    "hot_drink",
+                    "blanket",
+                    "coat",
+                    "socks",
+                    "hygiene_kit"
+                ],
+                "type": "string",
+                "description": "* `hot_drink` - Hot Drink\n* `blanket` - Blanket\n* `coat` - Coat\n* `socks` - Socks\n* `hygiene_kit` - Hygiene Kit"
+            },
             "GiveBack": {
                 "type": "object",
                 "description": "In the body and not in the address, so that it is never in a log.",
@@ -5483,6 +5793,12 @@
                             "$ref": "#/components/schemas/CopiedStay"
                         }
                     },
+                    "met": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CopiedMeeting"
+                        }
+                    },
                     "plans": {
                         "type": "array",
                         "items": {
@@ -5492,6 +5808,7 @@
                 },
                 "required": [
                     "made_at",
+                    "met",
                     "name",
                     "people",
                     "plans",
@@ -6421,6 +6738,53 @@
                 ],
                 "type": "string",
                 "description": "* `taken` - Taken\n* `clash` - Clash\n* `full` - Full\n* `over` - Over"
+            },
+            "OutreachTonight": {
+                "type": "object",
+                "description": "For one team. It has the people they met, never the guest list.",
+                "properties": {
+                    "staff": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "demo_worker": {
+                        "type": "boolean"
+                    },
+                    "now": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "timezone": {
+                        "type": "string"
+                    },
+                    "team": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "plan": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ColdPlan"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "contacts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TonightContact"
+                        }
+                    }
+                },
+                "required": [
+                    "contacts",
+                    "demo_worker",
+                    "now",
+                    "plan",
+                    "staff",
+                    "team",
+                    "timezone"
+                ]
             },
             "PaginatedAuditEventList": {
                 "type": "object",
@@ -7411,6 +7775,23 @@
                     "minutes"
                 ]
             },
+            "Ride": {
+                "type": "object",
+                "properties": {
+                    "team": {
+                        "type": "string"
+                    },
+                    "at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "at",
+                    "team"
+                ]
+            },
             "Role": {
                 "enum": [
                     "intake_worker",
@@ -7501,6 +7882,70 @@
                 },
                 "required": [
                     "id"
+                ]
+            },
+            "SentAction": {
+                "type": "object",
+                "description": "What a phone may send, for the description of the API. Each action is checked alone.",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/ActionKind"
+                    },
+                    "number": {
+                        "type": "integer",
+                        "maximum": 2147483647,
+                        "minimum": 0
+                    },
+                    "at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "contact": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "base": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true
+                    },
+                    "before": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "place": {
+                        "type": "string"
+                    },
+                    "gave": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Gift"
+                        }
+                    },
+                    "wants_bed": {
+                        "type": "boolean"
+                    },
+                    "met_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "at",
+                    "contact",
+                    "id",
+                    "kind",
+                    "number"
                 ]
             },
             "Session": {
@@ -8167,6 +8612,101 @@
                     "suggestions"
                 ]
             },
+            "SyncDescription": {
+                "type": "object",
+                "properties": {
+                    "staff": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "actions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SentAction"
+                        }
+                    }
+                },
+                "required": [
+                    "actions",
+                    "staff"
+                ]
+            },
+            "SyncProblem": {
+                "enum": [
+                    "name_missing",
+                    "place_missing",
+                    "too_long",
+                    "not_understood",
+                    "not_yours"
+                ],
+                "type": "string",
+                "description": "* `name_missing` - name_missing\n* `place_missing` - place_missing\n* `too_long` - too_long\n* `not_understood` - not_understood\n* `not_yours` - not_yours"
+            },
+            "SyncResult": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "result": {
+                        "$ref": "#/components/schemas/SyncResultKind"
+                    },
+                    "problem": {
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/SyncProblem"
+                            },
+                            {
+                                "$ref": "#/components/schemas/NullEnum"
+                            }
+                        ]
+                    },
+                    "current": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/CurrentVersion"
+                            }
+                        ],
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "current",
+                    "id",
+                    "problem",
+                    "result"
+                ]
+            },
+            "SyncResultKind": {
+                "enum": [
+                    "applied",
+                    "already_applied",
+                    "conflict",
+                    "rejected"
+                ],
+                "type": "string",
+                "description": "* `applied` - applied\n* `already_applied` - already_applied\n* `conflict` - conflict\n* `rejected` - rejected"
+            },
+            "Synced": {
+                "type": "object",
+                "properties": {
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SyncResult"
+                        }
+                    },
+                    "tonight": {
+                        "$ref": "#/components/schemas/OutreachTonight"
+                    }
+                },
+                "required": [
+                    "results",
+                    "tonight"
+                ]
+            },
             "TeamMember": {
                 "type": "object",
                 "properties": {
@@ -8225,6 +8765,65 @@
                     "guest",
                     "name",
                     "site"
+                ]
+            },
+            "TonightContact": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "version": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "place": {
+                        "type": "string"
+                    },
+                    "gave": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Gift"
+                        }
+                    },
+                    "wants_bed": {
+                        "type": "boolean"
+                    },
+                    "met_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "changed_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "bed": {
+                        "$ref": "#/components/schemas/BedAnswer"
+                    },
+                    "ride": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Ride"
+                            }
+                        ],
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "bed",
+                    "changed_at",
+                    "gave",
+                    "id",
+                    "met_at",
+                    "name",
+                    "place",
+                    "ride",
+                    "version",
+                    "wants_bed"
                 ]
             },
             "Unit": {

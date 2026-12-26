@@ -42,6 +42,11 @@ def complete_guest(guest_id: Id, answers: Mapping[str, Any]) -> None:
     Guest.objects.filter(pk=guest_id).update(**known)
 
 
+def rename_guest(guest_id: Id, before: str, after: str) -> None:
+    """A better description from outreach. A name that the desk wrote stays."""
+    Guest.objects.filter(pk=guest_id, nickname=before, legal_name="").update(nickname=after)
+
+
 def save_consents(guest_id: Id, answers: Iterable[Mapping[str, Any]], today: date) -> None:
     now = clock.now()
     Consent.objects.bulk_create(

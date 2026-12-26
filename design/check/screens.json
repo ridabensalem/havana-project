@@ -148,6 +148,23 @@
     { "id": "keeping", "route": "/staff/keeping", "persona": "vera", "at": ["console", "phone"], "states": { "start": [] } },
     { "id": "guest-data", "route": "/staff/guest-data?draft=demo", "persona": "helena", "at": ["console", "phone"], "states": { "start": [] } },
     { "id": "guest-data-delete", "route": "/staff/guest-data?draft=demo&state=delete", "persona": "helena", "at": ["console", "phone"], "states": { "start": [] } },
-    { "id": "sign-in-new-password", "route": "/staff/sign-in/new-password?draft=demo", "persona": null, "at": ["console", "phone"], "states": { "start": [] } }
+    { "id": "sign-in-new-password", "route": "/staff/sign-in/new-password?draft=demo", "persona": null, "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "outreach-sign-in", "route": "/outreach/sign-in", "persona": null, "at": ["phone"], "states": { "start": [] } },
+    { "id": "outreach-code", "route": "/outreach/sign-in/code?draft=demo", "persona": null, "at": ["phone"], "states": { "start": [] } },
+    { "id": "outreach-pin-choose", "route": "/outreach/pin?draft=demo&state=choose", "persona": "samir", "at": ["phone"], "states": { "start": [] } },
+    { "id": "outreach-pin-open", "route": "/outreach/pin?draft=demo&state=open", "persona": "samir", "at": ["phone"], "states": { "start": [] } },
+    { "id": "outreach-pin-wrong", "route": "/outreach/pin?draft=demo&state=wrong", "persona": "samir", "at": ["phone"], "states": { "start": [] } },
+    { "id": "outreach-pin-forgot", "route": "/outreach/pin/forgot?draft=demo&state=unsent", "persona": "samir", "at": ["phone"], "states": { "start": [] } },
+    { "id": "outreach-tonight-online", "route": "/outreach/?draft=demo&state=online", "persona": "samir", "at": ["phone"], "states": { "start": [] } },
+    { "id": "outreach-tonight-answers", "route": "/outreach/?draft=demo&state=answers", "persona": "samir", "at": ["phone"], "states": { "start": [] } },
+    { "id": "outreach-tonight-problems", "route": "/outreach/?draft=demo&state=problems", "persona": "samir", "at": ["phone"], "states": { "start": [] } },
+    { "id": "outreach-tonight-none", "route": "/outreach/?draft=demo&state=none", "persona": "samir", "at": ["phone"], "states": { "start": [] } },
+    { "id": "outreach-contact-online", "route": "/outreach/contacts/new?draft=demo&state=empty", "persona": "samir", "at": ["phone"], "states": { "start": [] } },
+    { "id": "outreach-contact-sent", "route": "/outreach/contacts/new?draft=demo&state=sent", "persona": "samir", "at": ["phone"], "states": { "start": [] } },
+    { "id": "outreach-contact-change", "route": "/outreach/contacts/example?draft=demo&state=change", "persona": "samir", "at": ["phone"], "states": { "start": [] } },
+    { "id": "outreach-conflict", "route": "/outreach/contacts/example/compare?draft=demo&state=conflict", "persona": "samir", "at": ["phone"], "states": { "start": [] } },
+    { "id": "outreach-sign-out", "route": "/outreach/sign-out?draft=demo&state=sent", "persona": "samir", "at": ["phone"], "states": { "start": [] } },
+    { "id": "outreach-sign-out-unsent", "route": "/outreach/sign-out?draft=demo&state=unsent", "persona": "samir", "at": ["phone"], "states": { "start": [] } },
+    { "id": "outreach-staff-asked", "route": "/staff/beds?draft=demo&state=outreach-asked", "persona": "helena", "at": ["console", "phone"], "states": { "start": [] } }
   ]
 }

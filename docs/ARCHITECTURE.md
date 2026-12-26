@@ -53,7 +53,7 @@ backend/
     guests/                 G1-G4   guest, guest_alias, household, consent
     beds/                   B1-B4   room, bed, allocation, waitlist_entry
     cases/                  C1-C3   case, goal, task, note, document, referral, home, application, tenancy, visit
-    outreach/               O1-O3   contact, cold_plan, trip, sync_action
+    outreach/               O1-O3   contact, team, bed_ask, cold_plan, trip, sync_action
     kitchen/                M1-M2   meal_plan, item, batch, stock_movement
     records/                how long records stay, a copy for a guest, deleting on request
     volunteers/             V1-V2   volunteer, skill, shift, signup
@@ -152,6 +152,7 @@ All business code asks `core.clock.now()`. Never use `timezone.now()`, `datetime
 | Kitchen | `GET /sites/{slug}/kitchen`, `PATCH /meal-plans/{id}`, `POST /stock-movements` |
 | Cold night | `GET /cold-plans/current`, `POST /cold-plans/{id}/override` |
 | Outreach | `GET /outreach/tonight`, `POST /sync/actions` |
+| Outreach requests at the desk | `GET /outreach/requests`, `POST /outreach/requests/{id}/no-bed` |
 | Public | `GET /public/needs`, `GET /public/shifts`, `POST /public/pledges`, `POST /public/signups`, `GET /public/receipts/{number}` |
 
 Signs of a bad public endpoint: it needs a login, returns an internal id, or names a protected site.
@@ -172,9 +173,10 @@ The stream sends a heartbeat every 20 seconds and closes after 5 minutes. The br
 - `@angular/service-worker` stores the app, fonts and icons. Its scope is `/outreach/` only.
 - **Dexie** stores contacts and a queue of actions in IndexedDB. Each action has a UUID, a sequence number, the time on the phone and the version of the record it changed.
 - **Encrypted on the phone** with AES-GCM through WebCrypto. The key is derived from a PIN chosen at the start of the shift, kept in memory only and never stored. A short PIN slows down someone who finds the phone but does not stop an expert with a copy of its storage, so write that limit in the threat model.
-- `POST /sync/actions` accepts a batch and returns a result for each action: `applied`, `already_applied`, `conflict` or `rejected`. A unique constraint on the action UUID makes repeats harmless.
+- `POST /sync/actions` accepts a batch and returns a result for each action: `applied`, `already_applied`, `conflict` or `rejected`. A unique constraint on the action UUID makes repeats harmless. The batch names the staff member it belongs to, and anyone else gets `someone_else`. The answer also holds the newest list, which the phone stores in the same step as it deletes what was sent.
 - A conflict is shown to a person. Nothing is overwritten silently.
-- **Bed request states** are `waiting_on_phone`, `sent`, `confirmed` and `declined`. Only the server can set the last two.
+- **Bed request states** are `waiting_on_phone`, `sent`, `confirmed`, `declined`, `lapsed` (the hold ended) and `closed` (nobody is looking any more, without saying why). Only the server can set the last four.
+- See `docs/decisions/0013-outreach-offline.md` for the reasons and `docs/THREAT-MODEL.md` for the limits.
 - Records are removed from the phone 24 hours after they are synced, and all of them on sign out. Warn before signing out with unsent records.
 - Background sync is not available in every browser. Send when the app opens, when the connection returns and every 30 seconds while open.
 

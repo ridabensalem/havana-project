@@ -1,0 +1,25 @@
+section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.mine {
+  border: 2px dashed var(--lit-frame);
+}
+
+h2 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 19px;
+}
+
+.by {
+  color: var(--text-muted);
+  font-size: 15px;
+}

@@ -86,7 +86,11 @@ import { ArrivalsStore } from './arrivals-store';
               {{
                 other.person.departure
                   ? t('arrivals.other.afterMove', { bed: other.person.bed?.label })
-                  : t('arrivals.other.afterHold')
+                  : t(
+                      other.person.arrival?.hold_minutes === 60
+                        ? 'arrivals.other.afterHoldHour'
+                        : 'arrivals.other.afterHold'
+                    )
               }}
             </p>
           }

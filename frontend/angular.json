@@ -76,7 +76,14 @@
           "options": {
             "browser": "projects/outreach/src/main.ts",
             "tsConfig": "projects/outreach/tsconfig.app.json",
-            "styles": ["projects/outreach/src/styles.css"]
+            "styles": ["projects/outreach/src/styles.css"],
+            "baseHref": "/outreach/",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/outreach/public"
+              }
+            ]
           },
           "configurations": {
             "production": {
@@ -92,7 +99,8 @@
                   "maximumError": "8kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "serviceWorker": "projects/outreach/ngsw-config.json"
             },
             "development": {
               "optimization": false,
@@ -118,7 +126,10 @@
           }
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "setupFiles": ["projects/outreach/src/test-setup.ts"]
+          }
         }
       }
     },

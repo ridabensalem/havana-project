@@ -12,6 +12,7 @@ export interface Arrival {
   food: FoodAnswers | null;
   hold: string | null;
   hold_ended: boolean;
+  hold_minutes: number;
   steps: Array<string>;
   who: Who;
 }

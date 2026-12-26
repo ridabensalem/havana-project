@@ -18,7 +18,7 @@ from modules.beds import suggestions
 from modules.beds.arrivals import find_who
 from modules.beds.models import Allocation, Bed, BedState, Kind, RoomKind, Source, WaitlistEntry
 from modules.beds.selectors import active, who_has_a_bed
-from modules.beds.services import HOLD_FOR, RECORD_VIEW_EVERY, hold_for, lock_beds_anywhere
+from modules.beds.services import RECORD_VIEW_EVERY, hold_for, lock_beds_anywhere
 from modules.core import clock, live, rls
 from modules.core.errors import ApiError
 from modules.guests import api as guests
@@ -325,6 +325,7 @@ def register(actor: Actor, site: SiteName, form: Form) -> dict[str, Any]:
                 item.fits = [*item.fits, RoomKind.FAMILY]
                 item.save(update_fields=["fits"])
 
+    ends_at = None
     if beds:
         with rls.system():
             have_bed = who_has_a_bed(family, now)
@@ -333,7 +334,7 @@ def register(actor: Actor, site: SiteName, form: Form) -> dict[str, Any]:
             raise ApiError("guest_has_bed", "This guest already has a bed.", status=409)
         if len(set(beds)) != len(need_bed):
             raise ApiError("beds_do_not_match", "Each person needs one bed.", status=409)
-        hold_for(actor, locked, dict(zip(beds, need_bed, strict=True)))
+        ends_at = hold_for(actor, locked, dict(zip(beds, need_bed, strict=True)))
         if first and first not in beds:
             _log("suggestion_not_followed", actor, site, guest_id, reason=why)
 
@@ -346,7 +347,7 @@ def register(actor: Actor, site: SiteName, form: Form) -> dict[str, Any]:
         "guest": str(guest_id),
         "merge": merge_id and str(merge_id),
         "beds": [str(bed) for bed in beds],
-        "ends_at": (now + HOLD_FOR) if beds else None,
+        "ends_at": ends_at,
     }
 
 

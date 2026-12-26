@@ -14,6 +14,7 @@ from modules.cases import api as cases
 from modules.core import clock, rls
 from modules.core.idempotency import forget_about, forget_old
 from modules.guests import api as guests
+from modules.outreach import api as outreach
 from modules.records.models import KeepingRules
 
 RUNS_AT = time(3)
@@ -119,6 +120,7 @@ def delete(
     all_cases = case_ids | cases.cases_of(who)
     forget_about([*who, *all_cases])
     cases.forget(all_cases)
+    outreach.forget(who)
     beds.forget(who, sites)
     guests.forget(who)
 
@@ -133,6 +135,8 @@ def clean_up(organisation_id: str, sites: tuple[SiteName, ...]) -> None:
         }
         owners = cases.closed_before(organisation_id, clock.now())
         delete(organisation_id, sites, found.guests, found.cases)
+        never = rules(organisation_id).never_stayed
+        outreach.forget_before(organisation_id, months_before(clock.now(), never))
         for item, action in about.items():
             who = owners.get(item) if action == "case_deleted" else item
             if who is None:

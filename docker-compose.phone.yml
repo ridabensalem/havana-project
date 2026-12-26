@@ -1,0 +1,17 @@
+# Used by ./infra/phone.sh. Opens the outreach app, and nothing else, to the local network.
+services:
+  api:
+    environment:
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS},${PHONE_HOST}
+      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS},https://${PHONE_HOST}:8443
+
+  phone:
+    image: caddy:2-alpine
+    volumes:
+      - ./infra/phone.Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./infra/phone:/phone:ro
+    ports:
+      - "${PHONE_HOST}:8443:8443"
+      - "${PHONE_HOST}:8081:8081"
+    depends_on:
+      web: { condition: service_healthy }

@@ -14,6 +14,7 @@ const arrival = (name: string, label: string | null, more: Partial<Arrival> = {}
   bed: label ? { id: `bed-${label}`, label } : null,
   ends_at: null,
   hold_ended: false,
+  hold_minutes: 15,
   by_van: false,
   expected_at: null,
   steps: [],

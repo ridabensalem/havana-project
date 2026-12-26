@@ -4,6 +4,7 @@ from rest_framework import serializers
 
 from modules.cases.api import Area, Stage
 from modules.guests.api import FoodNeed, Need, Purpose, Recipient
+from modules.outreach.api import Gift
 
 Plain = serializers.Serializer[Any]
 
@@ -99,10 +100,20 @@ class CopiedPlanSerializer(Plain):
     goals = CopiedGoalSerializer(many=True)
 
 
+class CopiedMeetingSerializer(Plain):
+    """What an outreach team wrote down about them."""
+
+    name = serializers.CharField()
+    place = serializers.CharField()
+    gave = serializers.ListField(child=serializers.ChoiceField(choices=Gift.choices))
+    met_at = serializers.DateTimeField()
+
+
 class GuestCopySerializer(Plain):
     made_at = serializers.DateTimeField()
     timezone = serializers.CharField()
     name = serializers.CharField()
     people = CopiedPersonSerializer(many=True)
     stays = CopiedStaySerializer(many=True)
+    met = CopiedMeetingSerializer(many=True)
     plans = CopiedPlanSerializer(many=True)

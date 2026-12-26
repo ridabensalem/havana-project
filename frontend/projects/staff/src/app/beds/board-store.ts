@@ -21,6 +21,7 @@ import {
   Who,
 } from 'api';
 import { Following } from '../following';
+import { BoardNews } from './board-news';
 
 export type Filter = 'all' | BoardBed['status'];
 export type Problem = 'guest_has_bed' | 'bed_not_ready' | 'no_answer' | 'changed';
@@ -47,6 +48,7 @@ const suits = ({ fits }: Waiting, kind: RoomKind) => !fits.length || fits.includ
 @Injectable()
 export class BoardStore {
   private readonly api = inject(Api);
+  private readonly news = inject(BoardNews);
   private readonly following = new Following(() => this.fetch());
   readonly connection = this.following.connection;
 
@@ -206,6 +208,7 @@ export class BoardStore {
     const cold = await Promise.race([plan, after(2_000, this.coldPlan())]);
     if (this.following.closed) return;
     this.accept(board);
+    this.news.changed.next();
     this.coldPlan.set(cold);
     this.following.reachable.set(true);
     this.phase.set('ready');

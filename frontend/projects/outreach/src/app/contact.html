@@ -1,0 +1,93 @@
+<ng-container *transloco="let t">
+  <hh-connection [writing]="true" />
+  @if (saved()) {
+    <main class="after" [class.sent]="after().sent">
+      <div class="outcome" [class.sent]="after().sent" role="status">
+        <svg
+          [hhIcon]="after().sent && !wantsBed() ? 'check' : 'clock'"
+          [size]="after().sent ? 34 : 40"
+        ></svg>
+        <h1 #outcome tabindex="-1">{{ t(after().heading) }}</h1>
+        <p>{{ t(after().text) }}</p>
+      </div>
+      @if (wantsBed()) {
+        <p>
+          <strong>{{ t('saved.wait') }}</strong><br />{{ t('saved.waitText') }}
+        </p>
+      }
+      <a hhButton="primary" class="last" routerLink="/">{{ t('saved.back') }}</a>
+    </main>
+  } @else {
+    <main class="body" [class.online]="shift.online()">
+      <div>
+        <a class="link" routerLink="/">{{ t('contact.back') }}</a>
+        <h1>{{ t(id ? 'contact.change' : 'contact.new') }}</h1>
+      </div>
+      @if (gone) {
+        <p>{{ t('contact.gone') }}</p>
+      } @else {
+        <form (submit)="$event.preventDefault(); save()">
+          @if (problem(); as key) {
+            <hh-message id="contact-problem" kind="problem" icon="warning">{{
+              t('contact.' + key)
+            }}</hh-message>
+          }
+          <label hhField
+            >{{ t('contact.name')
+            }}<input
+              #nameField
+              hhInput
+              type="text"
+              name="name"
+              maxlength="80"
+              autocomplete="off"
+              [value]="name()"
+              [placeholder]="t('contact.nameHint')"
+              [attr.aria-invalid]="problem() === 'needName' || null"
+              [attr.aria-describedby]="problem() === 'needName' ? 'contact-problem' : null"
+              (typed)="name.set($event)"
+          /></label>
+          <label hhField
+            >{{ t('contact.place')
+            }}<input
+              #placeField
+              hhInput
+              type="text"
+              name="place"
+              maxlength="120"
+              autocomplete="off"
+              [value]="place()"
+              [attr.aria-invalid]="problem() === 'needPlace' || null"
+              [attr.aria-describedby]="problem() === 'needPlace' ? 'contact-problem' : null"
+              (typed)="place.set($event)"
+          /></label>
+          <div role="group" [attr.aria-label]="t('contact.gave')" class="gave">
+            <span class="label">{{ t('contact.gave') }}</span>
+            <div class="chips">
+              @for (gift of gifts; track gift) {
+                <button type="button" hhChip [pressed]="gave().includes(gift)" (click)="flip(gift)">
+                  {{ t('gift.' + gift) }}
+                </button>
+              }
+            </div>
+          </div>
+          <label class="bed">
+            <input
+              type="checkbox"
+              hhCheckbox
+              [size]="26"
+              [checked]="wantsBed()"
+              (change)="wantsBed.set(!wantsBed())"
+            /><span
+              ><strong>{{ t('contact.wantsBed') }}</strong
+              ><br /><span class="hint">{{ t(hint()) }}</span></span
+            ></label
+          >
+          <button hhButton="primary" type="submit" class="last">
+            {{ t(shift.online() ? 'contact.send' : 'contact.saveHere') }}
+          </button>
+        </form>
+      }
+    </main>
+  }
+</ng-container>

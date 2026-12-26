@@ -11,7 +11,7 @@ from django.db.backends.postgresql.psycopg_any import DateTimeTZRange
 from django.db.models import Exists, OuterRef, Q
 
 from modules.access.api import SiteName
-from modules.beds.models import Allocation, Kind, NightCount, WaitlistEntry
+from modules.beds.models import Allocation, Kind, NightCount, Source, WaitlistEntry
 from modules.core import clock
 from modules.guests import api as guests
 
@@ -39,14 +39,18 @@ def last_night(site: SiteName) -> date:
 
 
 def _waits(site: SiteName, start: datetime, end: datetime) -> list[tuple[datetime, int]]:
-    """Only guests who got a bed. An entry can also close for another reason."""
+    """Only guests who got a bed. An entry can also close for another reason.
+
+    A request from outreach waits at every shelter, and counts where the guest got the bed.
+    """
     got_bed = Allocation.objects.filter(
         Q(guest=OuterRef("guest")) | Q(household=OuterRef("household")),
         kind=Kind.STAY,
         period__startswith=OuterRef("closed_at"),
     )
+    here = got_bed.filter(bed__room__site_id=site.id)
     rows = WaitlistEntry.objects.filter(
-        Exists(got_bed),
+        Q(Exists(here)) | (Q(Exists(got_bed)) & ~Q(source=Source.OUTREACH)),
         site_id=site.id,
         since__isnull=False,
         closed_at__gte=start,

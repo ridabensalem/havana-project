@@ -1,0 +1,30 @@
+{
+  "name": "Havana Home outreach",
+  "short_name": "Outreach",
+  "description": "Write down whom you meet and ask for a bed, also without a connection.",
+  "id": "/outreach/",
+  "start_url": "/outreach/",
+  "scope": "/outreach/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f1f4f8",
+  "theme_color": "#14203a",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

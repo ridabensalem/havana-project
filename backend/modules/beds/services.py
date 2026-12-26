@@ -23,6 +23,7 @@ from modules.beds.models import (
     BedState,
     Checklist,
     Kind,
+    Source,
     WaitlistEntry,
 )
 from modules.beds.selectors import BED_ROLES, active, allocations_of, beds_of, other_free_beds
@@ -31,6 +32,8 @@ from modules.core.errors import ApiError
 from modules.guests import api as guests
 
 HOLD_FOR = timedelta(minutes=15)
+# Someone whom a team met outside still has to get here.
+HOLD_FOR_OUTREACH = timedelta(hours=1)
 RECORD_VIEW_EVERY = timedelta(minutes=15)
 BEDS_CHANGED = "beds_changed"
 
@@ -78,12 +81,19 @@ def _refuse_if_not_ready(bed: Bed, guest_id: UUID | None, household_id: UUID | N
         )
 
 
+def hold_time(guest_id: UUID | None, household_id: UUID | None) -> timedelta:
+    who = Q(guest_id=guest_id) if guest_id else Q(household_id=household_id)
+    asked = WaitlistEntry.objects.filter(who, source=Source.OUTREACH, closed_at=None)
+    with rls.system():  # They may wait at another shelter too.
+        return HOLD_FOR_OUTREACH if asked.exists() else HOLD_FOR
+
+
 def _allocate(
     bed: Bed, kind: Kind, guest_id: UUID | None, household_id: UUID | None, now: datetime
 ) -> Allocation:
     """The database decides who gets the bed. We only explain its answer."""
     _refuse_if_not_ready(bed, guest_id, household_id)
-    until = now + HOLD_FOR if kind == Kind.HOLD else None
+    until = now + hold_time(guest_id, household_id) if kind == Kind.HOLD else None
     try:
         with transaction.atomic():
             allocation = Allocation.objects.create(
@@ -204,13 +214,19 @@ def lock_beds_anywhere(actor: Actor, ids: Collection[UUID]) -> dict[UUID, Bed]:
     return beds
 
 
-def hold_for(actor: Actor, beds: dict[UUID, Bed], guest_ids: dict[UUID, UUID]) -> None:
-    """Hold several locked beds at once, guest by bed: all of them or none."""
+def hold_for(actor: Actor, beds: dict[UUID, Bed], guest_ids: dict[UUID, UUID]) -> datetime | None:
+    """Hold several locked beds at once, guest by bed: all of them or none.
+
+    Answers with the moment when the first hold ends.
+    """
     now = clock.now()
+    ends = []
     with rls.system():
         for bed_id, bed in beds.items():
             allocation = _allocate(bed, Kind.HOLD, guest_ids[bed_id], None, now)
             _record("bed_held", actor, allocation, bed)
+            ends.append(allocation.period.upper)
+    return min(ends, default=None)
 
 
 def _lock_allocation(actor: Actor, allocation_id: UUID, *more_beds: UUID) -> tuple[Allocation, Bed]:

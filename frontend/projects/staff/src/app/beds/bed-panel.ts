@@ -10,10 +10,17 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { BedAllocation, Waiting } from 'api';
 import { Button, Choice, Formats, Message, PageHeading, Uncertain } from 'ui';
 import { keepPlace, showIfBelow } from '../focus';
 import { BoardStore } from './board-store';
 import { insideSentence, roomLine, Translate, whyLine } from './sentences';
+
+/** The server decides how long a hold lasts. Outreach guests still have to travel. */
+function lastsAnHour(held: BedAllocation | null): boolean {
+  if (!held?.ends_at) return false;
+  return Date.parse(held.ends_at) - Date.parse(held.since) >= 60 * 60_000;
+}
 
 /** The white panel beside the board: one bed, and what staff can do with it now. */
 @Component({
@@ -53,7 +60,13 @@ export class BedPanel {
     if (!bed) return '';
     const waiting = this.store.unanswered();
     if (waiting) return t('beds.text.unanswered', { name: insideSentence(waiting) });
+    if (bed.status === 'held' && lastsAnHour(bed.allocation)) return t('beds.text.heldHour');
     return t(`beds.text.${bed.status}`, { bed: bed.label });
+  }
+
+  protected holdText(entry: Waiting): string {
+    if (this.offline()) return 'beds.holdLater';
+    return entry.source === 'outreach' ? 'beds.holdEndsHour' : 'beds.holdEnds';
   }
 
   protected async run(work: Promise<void>): Promise<void> {

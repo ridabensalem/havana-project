@@ -1,0 +1,28 @@
+# Only for trying the outreach app on a phone: ./infra/phone.sh
+{
+	admin off
+	auto_https off
+}
+
+# The certificate must come over HTTP, because the phone does not trust the other address yet.
+:8081 {
+	handle /havana.crt {
+		root * /phone
+		header Content-Type application/x-x509-ca-cert
+		file_server
+	}
+	handle {
+		respond 404
+	}
+}
+
+:8443 {
+	tls /phone/site.crt /phone/site.key
+	@outreach path /outreach /outreach/* /api/* /_allauth/*
+	handle @outreach {
+		reverse_proxy web:80
+	}
+	handle {
+		redir * /outreach/
+	}
+}

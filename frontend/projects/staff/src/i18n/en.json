@@ -173,6 +173,7 @@
     "text": {
       "free": "Clean bedding is on. Locker {{bed}} is empty.",
       "held": "If nobody checks in within 15 minutes of the hold, the bed is free again.",
+      "heldHour": "An outreach guest is on the way. If nobody checks in within 1 hour of the hold, the bed is free again.",
       "occupied": "Checked in. Locker {{bed}}.",
       "cleaning": "Mark it as ready when bedding is changed.",
       "closed": "It cannot be assigned until a manager reopens it.",
@@ -182,6 +183,14 @@
     "nobody": "Nobody is waiting for a bed in this room. Register a guest to give them this bed.",
     "hold": "Hold bed for {{name}}",
     "holdEnds": "The hold ends after 15 minutes unless the guest checks in.",
+    "holdEndsHour": "The hold ends after 1 hour unless the guest checks in. The outreach team sees it at once.",
+    "request": {
+      "asks": "{{team}} asks for a bed: {{name}}.",
+      "asksAlone": "Outreach asks for a bed: {{name}}.",
+      "where": "{{place}}, {{time}}. They are in the list when you choose a free bed. If you hold one, the team sees it at once.",
+      "noBed": "No bed tonight",
+      "noBedFor": "No bed tonight for {{name}}"
+    },
     "holdLater": "You can hold a bed again when the connection is back.",
     "checkIn": "Check in",
     "release": "Release bed",
@@ -483,6 +492,7 @@
       "back": "Back to the steps",
       "cleaning": "This bed is still being cleaned. Choose another bed, or wait until it is ready.",
       "afterHold": "The new hold lasts 15 minutes. Show the new bed and give its locker key.",
+      "afterHoldHour": "The new hold lasts 1 hour. Show the new bed and give its locker key.",
       "afterMove": "Bed {{bed}} needs cleaning after the move. Give the new locker key."
     },
     "nobody": {
@@ -1209,11 +1219,14 @@
       "account_ended": "Account ended",
       "account_made": "Account made",
       "arrivals_viewed": "Arrivals looked at",
+      "bed_asked_for": "Outreach asked for a bed",
       "bed_added": "Bed added",
       "bed_closed": "Bed closed",
       "bed_held": "Bed held",
       "bed_opened": "Bed opened again",
       "bed_ready": "Bed ready after cleaning",
+      "bed_request_ended": "Outreach no longer needs the bed",
+      "bed_request_refused": "No bed tonight, outreach was told",
       "board_viewed": "Bed board looked at",
       "case_closed_early": "Emergency access closed early",
       "case_deleted": "Case deleted, its time was over",
@@ -1312,6 +1325,16 @@
         "our_shelters": "with our shelters",
         "kitchen": "with the kitchen",
         "partner_clinic": "with the partner clinic"
+      },
+      "met": "When outreach met you",
+      "metAt": "{{day}}, {{place}}. We wrote down: {{name}}.",
+      "metGave": "We gave: {{gifts}}.",
+      "gift": {
+        "hot_drink": "a hot drink",
+        "blanket": "a blanket",
+        "coat": "a coat",
+        "socks": "socks",
+        "hygiene_kit": "a hygiene kit"
       },
       "stays": "Nights here",
       "stay": "{{site}}, bed {{bed}}, from {{from}} to {{until}}.",

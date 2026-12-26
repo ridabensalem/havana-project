@@ -78,6 +78,10 @@ def load_actor(user: StaffUser) -> Actor:
     return Actor(staff_id=str(user.pk), name=user.name, held=held)
 
 
+def find_staff(email: str) -> StaffUser | None:
+    return StaffUser.objects.filter(email__iexact=email).first()
+
+
 def audit_events() -> QuerySet[AuditEvent]:
     """Row-level security keeps this inside the auditor's own organisation."""
     return AuditEvent.objects.select_related("staff", "site", "about")

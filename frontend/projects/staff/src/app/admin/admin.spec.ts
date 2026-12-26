@@ -154,6 +154,9 @@ describe('The copy for a guest', () => {
     stays: [
       { site: 'Here', bed: '1-01', since: '2026-12-21T18:00:00Z', until: null, going_to: '' },
     ],
+    met: [
+      { name: 'Red <b>', place: 'Here', met_at: '2026-12-21T17:00:00Z', gave: ['socks', 'coat'] },
+    ],
     plans: [],
   };
   const file = copyFile(copy, t, new Formats('en', 'UTC'), 'en');
@@ -167,6 +170,7 @@ describe('The copy for a guest', () => {
   it('says what it holds and what is not in it', () => {
     for (const words of ['about 1980', 'Quiet spot', 'Vegetarian', 'bed 1-01', 'yes to Food needs'])
       expect(file).toContain(words);
+    expect(file).toContain('Red &lt;b&gt;. We gave: socks and a coat.');
     expect(file).toContain('A stay at a shelter with a secret address is not on this page.');
   });
 });

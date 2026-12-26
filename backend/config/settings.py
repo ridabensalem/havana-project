@@ -34,6 +34,7 @@ DEMO_DATA = env("DEMO_DATA", "/srv/demo-data.json")
 # Each function restores the tables of its own module.
 DEMO_SEEDERS = [
     "modules.volunteers.demo.clear",
+    "modules.outreach.demo.clear",
     "modules.kitchen.demo.clear",
     "modules.cases.demo.clear",
     "modules.beds.demo.clear",
@@ -214,6 +215,11 @@ SPECTACULAR_SETTINGS = {
         "OpenedHow": "modules.cases.serializers.HOW",
         "ReminderKind": "modules.cases.serializers.REMINDER_KINDS",
         "Need": "modules.guests.models.Need",
+        "Gift": "modules.outreach.models.Gift",
+        "ActionKind": "modules.outreach.models.ActionKind",
+        "SyncResultKind": "modules.outreach.serializers.RESULTS",
+        "SyncProblem": "modules.outreach.serializers.PROBLEMS",
+        "BedRequestStatus": "modules.outreach.serializers.REQUEST_STATUSES",
         "FoodNeed": "modules.guests.models.FoodNeed",
         "Cook": "modules.kitchen.models.Cook",
         "Unit": "modules.kitchen.models.Unit",

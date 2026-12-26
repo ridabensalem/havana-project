@@ -39,6 +39,7 @@ from modules.guests.services import (
     link_family,
     lock_guests,
     merge,
+    rename_guest,
     save_consents,
 )
 
@@ -72,6 +73,7 @@ __all__ = [
     "merge",
     "name_of",
     "nicknames",
+    "rename_guest",
     "save_consents",
     "search",
     "similar_guests",

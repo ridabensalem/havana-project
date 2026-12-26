@@ -16,6 +16,7 @@ from django.urls import URLResolver, get_resolver
 from modules.access.models import PhoneNotice, Role, RoleAssignment
 from modules.core import clock, rls
 from modules.core.policies import Policy
+from modules.outreach.models import BedAsk
 from testing import send, signed_in
 
 EVERYONE = set(Role) | {"visitor"}
@@ -24,6 +25,7 @@ BED_STAFF = {Role.INTAKE_WORKER, Role.SHELTER_MANAGER}
 INTAKE = {Role.INTAKE_WORKER}
 CASES = {Role.CASE_WORKER}
 MANAGER = {Role.SHELTER_MANAGER}
+OUTREACH = {Role.OUTREACH_WORKER}
 ADMIN = {Role.ORGANISATION_ADMIN}
 KITCHEN = {Role.KITCHEN_LEAD, Role.SHELTER_MANAGER}
 
@@ -66,6 +68,10 @@ TABLE = {
     ("PUT", "arrivals/<uuid:who_id>/food-needs"): BED_STAFF,
     ("GET", "live"): BED_STAFF,
     ("GET", "cold-plans/current"): BED_STAFF | {Role.OUTREACH_WORKER},
+    ("GET", "outreach/tonight"): OUTREACH,
+    ("POST", "sync/actions"): OUTREACH,
+    ("GET", "outreach/requests"): BED_STAFF,
+    ("POST", "outreach/requests/<uuid:ask_id>/no-bed"): BED_STAFF,
     ("GET", "consent-options"): INTAKE,
     ("POST", "guests"): INTAKE,
     ("POST", "guests/duplicate-check"): INTAKE,
@@ -270,8 +276,27 @@ def notice_example(world, route):
         return route.replace("<uuid:notice_id>", str(PhoneNotice.objects.get().pk)), {}
 
 
+def outreach_example(world, route, user):
+    now = clock.now().isoformat()
+    action = {"id": uuid4(), "contact": uuid4(), "kind": "contact", "number": 1, "at": now}
+    action |= {"name": "Invented", "place": "Here", "wants_bed": True, "met_at": now}
+    if route.endswith("no-bed"):
+        worker = world.staff(Role.OUTREACH_WORKER)
+        assert (
+            send(
+                signed_in(worker), "POST", "sync/actions", {"staff": worker.pk, "actions": [action]}
+            ).status_code
+            == 200
+        )
+        with rls.system():
+            return route.replace("<uuid:ask_id>", str(BedAsk.objects.get().pk)), {}
+    return route, {"staff": user.pk if user else uuid4(), "actions": [action]}
+
+
 def example(world, method, route, user=None):
     """A real address and body, so that a role that is allowed gets a real answer."""
+    if route.startswith(("outreach/", "sync/")):
+        return outreach_example(world, route, user)
     if route.startswith("public/"):
         return public_example(route)
     if TABLE[method, route] == ADMIN:
@@ -372,7 +397,8 @@ def test_role_against_endpoint(world, client, settings, method, route, who):
     user = None if who == "visitor" else world.staff(who)
     if user:
         client = signed_in(user)
-    address, body = example(world, method, route, user if who == Role.CASE_WORKER else None)
+    for_themselves = who == Role.CASE_WORKER or route.startswith("sync/")
+    address, body = example(world, method, route, user if for_themselves else None)
     if route.endswith("/papers") and method == "POST":
         response = upload(client, address.split("/")[1])
     else:

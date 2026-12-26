@@ -11,7 +11,7 @@ from django.db.models import Q
 from django.http import Http404
 
 from modules.access.api import Actor, SiteName, record
-from modules.beds.models import STEPS, Allocation, Checklist, Direction, Kind, WaitlistEntry
+from modules.beds.models import STEPS, Allocation, Checklist, Direction, Kind, Source, WaitlistEntry
 from modules.beds.selectors import Names, active, who_has_a_bed
 from modules.core import clock, live, rls
 from modules.guests import api as guests
@@ -124,6 +124,7 @@ def shown(site: SiteName, stay_id: UUID | None) -> dict[str, Any]:
             "ends_at": hold and hold.period.upper,
             "hold_ended": ended,
             "by_van": bool(entry and entry.coming_by_van),
+            "hold_minutes": 60 if entry and entry.source == Source.OUTREACH else 15,
             "expected_at": entry and entry.expected_at,
             "steps": steps_in[row.who_id],
             "food": _food(food, row.guest_id),

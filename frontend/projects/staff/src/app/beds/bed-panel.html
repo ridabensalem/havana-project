@@ -64,7 +64,7 @@
                 >
                   {{ t('beds.hold', { name: entry.who.name }) }}
                 </button>
-                <div class="small">{{ t(offline() ? 'beds.holdLater' : 'beds.holdEnds') }}</div>
+                <div class="small">{{ t(holdText(entry)) }}</div>
               }
             </div>
           }

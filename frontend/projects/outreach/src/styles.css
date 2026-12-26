@@ -1,1 +1,41 @@
 @import '../../ui/src/styles/index.css';
+
+/*
+ * On a phone in the cold everything is a little larger. These sizes come from
+ * design/screens/outreach-*.html and change the shared parts in this app only.
+ */
+hh-root [hhButton] {
+  width: 100%;
+  min-height: 58px;
+  padding: 0 20px;
+  font-size: 18px;
+  text-align: center;
+}
+
+hh-root [hhButton].small {
+  align-self: flex-start;
+  width: auto;
+  min-height: 48px;
+  padding: 0 18px;
+  font-size: 16px;
+}
+
+hh-root [hhButton].wide {
+  width: 100%;
+}
+
+hh-root [hhField] {
+  font-size: 16px;
+}
+
+hh-root [hhInput] {
+  min-height: 50px;
+  font-size: 17px;
+}
+
+hh-root [hhChip] {
+  min-height: 46px;
+  padding: 0 15px;
+  border-radius: 23px;
+  font-size: 16px;
+}

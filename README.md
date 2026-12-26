@@ -8,7 +8,7 @@ A management system for homeless shelters:
 
 This is a portfolio project. **All people and data are invented.** Never add real guest records.
 
-It is being built step by step from [docs/PROMPTS.md](docs/PROMPTS.md). **Done so far: steps 1 to 11.** A guest can be registered, get a bed, check in and check out, and make a plan with a case worker. The kitchen knows how much to cook. Visitors see what is needed, promise something or take a shift. Managers and auditors see reports, and an admin looks after staff and shelters.
+It is being built step by step from [docs/PROMPTS.md](docs/PROMPTS.md). **Done so far: steps 1 to 12.** A guest can be registered, get a bed, check in and check out, and make a plan with a case worker. The kitchen knows how much to cook. Visitors see what is needed, promise something or take a shift. Outreach teams write down whom they meet and ask for a bed, also without a connection. Managers and auditors see reports, and an admin looks after staff and shelters.
 
 ## What works now
 
@@ -27,7 +27,10 @@ It is being built step by step from [docs/PROMPTS.md](docs/PROMPTS.md). **Done s
 | ![Beds taken, dinners and waiting time for each shelter](docs/screenshots/reports.png) | ![The audit trail, with codes in place of guests](docs/screenshots/audit.png) |
 | **Reports.** Beds, dinners and waiting time. Groups of fewer than 5 guests are hidden. | **Audit trail.** An auditor reads who did what, and can change nothing. Guests are codes, never names. |
 
-The other pages behind the menu are not built yet. The outreach app is still blank.
+| <img src="docs/screenshots/outreach-tonight.png" width="300" alt="Phone without a connection, with two records that wait"> | <img src="docs/screenshots/outreach-saved.png" width="300" alt="Phone that says: saved, but no bed is confirmed yet"> |
+| **Outreach app.** It opens and saves without a connection, also after a restart, and sends later. Nothing is lost or sent twice. | **Honest about beds.** A request only looks confirmed after a shelter holds a bed. |
+
+The other pages behind the menu are not built yet.
 
 ## Run it
 
@@ -61,6 +64,29 @@ docker compose exec api python manage.py create_staff name@example.org "Invented
 Then sign in at http://localhost:8080/staff/ and follow the steps with an authenticator app. `docker compose exec api python manage.py create_staff --help` lists the roles.
 
 If you copied `.env` before step 3, add `TWO_STEP_KEY` from `.env.example`. Before step 8, also add `PAPERS_KEY`.
+
+An outreach worker also needs a team. After `create_staff name@example.org "Invented Name" outreach_worker` and signing in once on the staff page:
+
+```
+docker compose exec api python manage.py put_in_team name@example.org "Team Station"
+```
+
+### The outreach app on your own phone
+
+Phone and computer must be in the same Wi-Fi, at home and not in a public place: the demo is open to that network without a password.
+
+1. Run `./infra/phone.sh`. It prints two addresses.
+2. On the phone, open the first one, `http://…:8081/havana.crt`, and install the certificate.
+   - **iPhone** (in Safari): allow the download. Then *Settings > General > VPN & Device Management > Havana Home phone test > Install*, and *Settings > General > About > Certificate Trust Settings*, switch it on.
+   - **Android:** *Settings*, search for "CA certificate", *Install anyway*, choose `havana.crt`. The names differ a little from phone to phone.
+3. Open the second one, `https://…:8443/outreach/`, and press "Outreach worker".
+4. Put it on the home screen: *Share > Add to Home Screen* on an iPhone, *⋮ > Add to home screen* on Android. Open it from there once. On an iPhone, sign in there again, because the home screen app keeps its own data.
+5. Wait until the bar at the top says "Connected. The 2 example records stay on this phone." Then switch on airplane mode. Meet someone new, tick the bed and save. Close the app completely and open it again: the record is still there.
+6. Switch airplane mode off. The record is sent. On the computer, open the bed board as intake worker and hold a bed for them. The phone says "Bed confirmed" within 30 seconds.
+
+**Afterwards, remove the certificate.** iPhone: *Settings > General > VPN & Device Management > Havana Home phone test > Remove Profile*. Android: *Settings*, search for "User credentials" or "Trusted credentials", *User*, remove "Havana Home phone test". Then delete the app from the home screen and run `./infra/phone.sh stop` on the computer.
+
+If the phone cannot open the address, the Wi-Fi may keep devices apart, or the computer has more than one network. Then try `PHONE_HOST=192.168.… ./infra/phone.sh` with the right address.
 
 ### Email
 
@@ -98,7 +124,7 @@ cd frontend && npm test
 cd frontend && npm run lint
 cd frontend && npm run api       writes the API client again
 cd frontend && npm run e2e       browser tests: keyboard, accessibility, real sign-in, live beds, new guest, arrivals,
-                                 cases, kitchen, public site, admin pages, and one guest from registration to check out
+                                 cases, kitchen, public site, admin pages, outreach offline, and one guest from registration to check out
 cd design/check && npm run check -- sign-in      compares a screen with the design
 ```
 
@@ -111,4 +137,5 @@ GitHub Actions runs all of these.
 - [Architecture](docs/ARCHITECTURE.md)
 - [What it must do](docs/REQUIREMENTS-TECHNICAL.md) and [why](docs/REQUIREMENTS-BUSINESS.md)
 - [Design guide](design/DESIGN.md)
+- [Threat model](docs/THREAT-MODEL.md), so far for the outreach phone
 - [Decisions](docs/decisions)

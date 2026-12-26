@@ -15,6 +15,7 @@ import { firstPageFor, Page, pagesFor } from './pages';
 
 export const MINUTES_WITHOUT_ACTIVITY = 10;
 const TELL_SERVER_EVERY = 60_000;
+const OUTREACH = '/outreach/';
 
 /** What the sign-in page explains when someone comes back to it. */
 export type Notice = 'signed-out' | 'no-role' | 'start-again';
@@ -90,7 +91,14 @@ export class Session {
         // The computer still counts as shared, which is the safe choice.
       }
     }
-    await this.router.navigateByUrl(this.firstPage());
+    if (!this.goesOutside()) await this.router.navigateByUrl(this.firstPage());
+  }
+
+  /** An outreach worker has no page here. The outreach app is a separate app. */
+  goesOutside(): boolean {
+    const outside = !this.pages().length && this.roles().includes('outreach_worker');
+    if (outside) this.window?.location.assign(OUTREACH);
+    return outside;
   }
 
   async beginDemo(persona: string): Promise<void> {
@@ -191,5 +199,7 @@ export const mayOpen =
     return session.mayOpen(page) || inject(Router).parseUrl(session.firstPage());
   };
 
-export const toFirstPage: CanActivateFn = () =>
-  inject(Router).parseUrl(inject(Session).firstPage());
+export const toFirstPage: CanActivateFn = () => {
+  const session = inject(Session);
+  return !session.goesOutside() && inject(Router).parseUrl(session.firstPage());
+};

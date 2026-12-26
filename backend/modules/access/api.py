@@ -9,6 +9,7 @@ from modules.access.admin_views import AdminView, TimeZoneField
 from modules.access.models import Role
 from modules.access.policies import AnyStaff, HasRole, actor_of
 from modules.access.selectors import (
+    find_staff,
     load_actor,
     organisations,
     other_sites,
@@ -32,6 +33,7 @@ __all__ = [
     "actor_of",
     "add_site",
     "admin_sites",
+    "find_staff",
     "load_actor",
     "organisation_of",
     "organisations",

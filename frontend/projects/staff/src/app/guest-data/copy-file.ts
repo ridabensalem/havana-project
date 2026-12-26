@@ -72,6 +72,13 @@ export function copyFile(
     return going ? `${text} ${t('guestData.file.going', { where: going })}` : text;
   });
 
+  const met = copy.met.map((one) => {
+    const gifts = formats.list(one.gave.map((gift) => t('guestData.file.gift.' + gift)));
+    const values = { day: day(one.met_at), place: one.place, name: one.name };
+    const text = t('guestData.file.metAt', values);
+    return gifts ? `${text} ${t('guestData.file.metGave', { gifts })}` : text;
+  });
+
   const plans = copy.plans.map((plan) => {
     const goals = plan.goals.map((goal) => {
       const steps = goal.steps.map((step) => {
@@ -99,6 +106,7 @@ export function copyFile(
 </head><body><h1>${escaped(heading)}</h1>
 <p>${escaped(t('guestData.file.made', { day: day(copy.made_at) }))}</p>
 ${copy.people.map(person).join('\n')}
+${met.length ? part(t('guestData.file.met'), list(met)) : ''}
 ${part(t('guestData.file.stays'), list(stays))}
 ${part(t('cases.plan'), plans.join(''))}
 <p>${escaped(t('guestData.file.notHere'))}</p>

@@ -3,13 +3,15 @@ import { RouterOutlet } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Shell } from 'ui';
 import { PhoneNotices } from './admin/phone-notices';
+import { BedRequestNotices } from './beds/bed-requests';
 import { CaseNotices } from './cases/case-notices';
+import { BED_ROLES } from './pages';
 import { Session } from './session';
 
 /** The side menu around every page after sign-in. */
 @Component({
   selector: 'hh-layout',
-  imports: [CaseNotices, PhoneNotices, RouterOutlet, Shell, TranslocoDirective],
+  imports: [BedRequestNotices, CaseNotices, PhoneNotices, RouterOutlet, Shell, TranslocoDirective],
   template: `
     <ng-container *transloco="let t">
       @if (session.me(); as me) {
@@ -26,6 +28,9 @@ import { Session } from './session';
           @if (isManager()) {
             <hh-phone-notices />
           }
+          @if (givesBeds()) {
+            <hh-bed-requests />
+          }
           <router-outlet />
         </hh-shell>
       }
@@ -41,6 +46,10 @@ export class Layout {
 
   protected readonly hasNotices = computed(() =>
     this.session.roles().some((role) => role === 'shelter_manager' || role === 'case_worker'),
+  );
+
+  protected readonly givesBeds = computed(() =>
+    this.session.roles().some((role) => BED_ROLES.includes(role)),
   );
 
   protected readonly isManager = computed(() => this.session.roles().includes('shelter_manager'));
