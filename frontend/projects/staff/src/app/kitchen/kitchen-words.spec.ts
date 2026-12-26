@@ -21,13 +21,15 @@ describe('kitchen words', () => {
   });
 
   it('says how much and how long', () => {
-    expect(amountText(t, formats, 6, 'litres')).toBe('6 kitchen.unit.many.litres');
-    expect(amountText(t, formats, 1, 'tins')).toBe('1 kitchen.unit.one.tins');
+    expect(amountText(t, formats, 6, 'litres')).toBe(
+      'kitchen.unit.amount.litres {"amount":"6","n":6}',
+    );
+    expect(amountText(t, formats, 1, 'tins')).toBe('kitchen.unit.amount.tins {"amount":"1","n":1}');
     expect(amountText(t, formats, 6, 'pieces')).toBe('6');
     expect([null, 0, 1].map((days) => lastsText(t, days))).toEqual([
       'kitchen.lasts.none',
       'kitchen.lasts.tonight',
-      'kitchen.lasts.day {"n":1}',
+      'kitchen.lasts.days {"n":1}',
     ]);
   });
 

@@ -22,7 +22,17 @@ import {
   publicShifts,
   Sending,
 } from 'api';
-import { Button, Checkbox, Field, markReadyWhen, Message, TextInput, Uncertain } from 'ui';
+import {
+  Button,
+  Checkbox,
+  Field,
+  Language,
+  markReadyWhen,
+  Message,
+  TextInput,
+  Uncertain,
+} from 'ui';
+import { startOf } from './language';
 import { DemoLink, NotLoaded, SitePage } from './parts';
 import { longWhen, placesLeft, shortDay, translator } from './words';
 
@@ -46,6 +56,9 @@ import { longWhen, placesLeft, shortDay, translator } from './words';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TakeShift {
+  private readonly language = inject(Language).current;
+  /** Each of the other evenings opens as a new page, so the address must be complete. */
+  protected readonly start = startOf(this.language());
   private readonly api = inject(Api);
   private readonly route = inject(ActivatedRoute);
   private readonly title = inject(Title);
@@ -129,6 +142,7 @@ export class TakeShift {
       name: this.name().trim(),
       email: this.email().trim(),
       has_skill: this.hasSkill(),
+      language: this.language(),
     };
     // Sent twice, it only makes a second link.
     const sent = await this.sending.run(() => this.api.invoke(askForShift, { body }));

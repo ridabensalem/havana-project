@@ -46,7 +46,7 @@ import { CaseHeading, NotLoaded } from './parts';
         <hh-case-heading
           [back]="{ to: '/cases/' + ref, label: note.case.guest }"
           [heading]="t('cases.changeNote')"
-          [text]="note.by + ', ' + formats().dayOfMonth(note.written_at)"
+          [text]="t('cases.byOn', { name: note.by, day: formats().dayOfMonth(note.written_at) })"
         />
         <div class="columns">
           <div class="wide">
@@ -107,10 +107,13 @@ import { CaseHeading, NotLoaded } from './parts';
               @for (version of note.older; track version.number) {
                 <div class="note">
                   <strong
-                    >{{ note.by }}, {{ formats().dayOfMonth(version.saved_at) }},
-                    {{ formats().time(version.saved_at) }}</strong
+                    ><bdi>{{ note.by }}</bdi
+                    >{{ t('comma') }}{{ formats().dayOfMonth(version.saved_at) }}{{ t('comma')
+                    }}{{ formats().time(version.saved_at) }}</strong
                   >
-                  <p>{{ version.text }}</p>
+                  <p>
+                    <bdi>{{ version.text }}</bdi>
+                  </p>
                 </div>
               }
             </section>

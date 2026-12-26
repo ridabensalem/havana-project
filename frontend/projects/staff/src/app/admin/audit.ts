@@ -64,7 +64,7 @@ interface Wanted {
               }}<select (change)="want({ staff: valueOf($event) })">
                 <option value="" [selected]="!wanted().staff">{{ t('audit.everyone') }}</option>
                 @for (person of choices.staff; track person.id) {
-                  <option [value]="person.id" [selected]="person.id === wanted().staff">
+                  <option dir="auto" [value]="person.id" [selected]="person.id === wanted().staff">
                     {{ person.name }}
                   </option>
                 }
@@ -119,10 +119,15 @@ interface Wanted {
                             <div class="muted">{{ t('audit.about', { name: event.about }) }}</div>
                           }
                           @if (event.reason) {
-                            <div class="muted">“{{ event.reason }}”</div>
+                            <div class="muted">
+                              “<bdi>{{ event.reason }}</bdi
+                              >”
+                            </div>
                           }
                         </td>
-                        <td>{{ event.staff ?? t('audit.system') }}</td>
+                        <td>
+                          <bdi>{{ event.staff ?? t('audit.system') }}</bdi>
+                        </td>
                         <td>{{ event.guest }}</td>
                         <td>{{ event.site ?? t('people.allShelters') }}</td>
                       </tr>

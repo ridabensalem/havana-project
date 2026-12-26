@@ -122,7 +122,7 @@ class NewLinkView(VisitorView):
         tags=["public"],
     )
     def post(self, request: Request) -> Response:
-        sent = services.ask_for_link(read(NewLinkSerializer, request)["email"])
+        sent = services.ask_for_link(**read(NewLinkSerializer, request))
         return Response(LinkSentSerializer(sent).data, status=201)
 
 

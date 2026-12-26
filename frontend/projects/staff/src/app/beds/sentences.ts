@@ -20,17 +20,8 @@ export function roomLine(t: Translate, room: BoardRoom): string {
 }
 
 function people(t: Translate, adults: number, children: number): string {
-  const grown = t(
-    adults === 1
-      ? 'beds.people.adult'
-      : adults === 2
-        ? 'beds.people.adults2'
-        : 'beds.people.adults',
-    { n: adults },
-  );
-  if (!children) return grown;
-  const key = children === 1 ? 'withChild' : children === 2 ? 'withChildren2' : 'withChildren';
-  return t(`beds.people.${key}`, { adults: grown, n: children });
+  const grown = t('beds.people.adults', { n: adults });
+  return children ? t('beds.people.withChildren', { adults: grown, n: children }) : grown;
 }
 
 /** Why someone needs a bed: "Waiting at the door since 18:25". */

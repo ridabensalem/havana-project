@@ -6,9 +6,10 @@
     "start": "ng serve",
     "build": "ng build staff && ng build outreach && ng build public",
     "test": "ng test api --watch=false && ng test ui --watch=false && ng test staff --watch=false && ng test outreach --watch=false && ng test public --watch=false",
-    "lint": "node scripts/check-design.mjs && eslint . --max-warnings 0 && tsc -p e2e && prettier --check . && ng build ui && ng build api",
+    "lint": "node scripts/check-design.mjs && node scripts/translations-to-check.mjs --check && eslint . --max-warnings 0 && tsc -p e2e && prettier --check . && ng build ui && ng build api",
     "format": "prettier --write .",
     "api": "node scripts/generate-api.mjs",
+    "translations": "node scripts/translations-to-check.mjs",
     "e2e": "playwright test"
   },
   "private": true,

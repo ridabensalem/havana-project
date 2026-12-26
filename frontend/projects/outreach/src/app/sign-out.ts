@@ -20,7 +20,7 @@ import { Shift } from './store/shift';
             @if (!shift.online()) {
               {{ t('signOut.offline') }}
             } @else if (unsent().length; as n) {
-              {{ t(n > 1 ? 'signOut.unsent' : 'signOut.unsent1', { n }) }}
+              {{ t('signOut.unsent', { n }) }}
             } @else {
               {{ t('signOut.heading') }}
             }
@@ -35,14 +35,13 @@ import { Shift } from './store/shift';
             <a hhButton="primary" routerLink="/">{{ t('contact.back') }}</a>
           </div>
         } @else if (unsent().length; as n) {
-          <hh-message kind="problem" icon="warning">{{
-            t(n > 1 ? 'signOut.lost' : 'signOut.lost1')
-          }}</hh-message>
+          <hh-message kind="problem" icon="warning">{{ t('signOut.lost', { n }) }}</hh-message>
           <ul>
             @for (entry of unsent(); track entry.contact) {
               <li>
-                <strong>{{ entry.name }}</strong>,
-                {{ t(entry.wants_bed ? 'signOut.wantsBed' : 'signOut.noBed') }}
+                <strong
+                  ><bdi>{{ entry.name }}</bdi></strong
+                >{{ t('comma') }}{{ t(entry.wants_bed ? 'signOut.wantsBed' : 'signOut.noBed') }}
               </li>
             }
           </ul>
@@ -50,7 +49,7 @@ import { Shift } from './store/shift';
           <div class="bottom">
             <a hhButton="primary" routerLink="/">{{ t('signOut.stay') }}</a>
             <button type="button" hhButton="secondary" (click)="leave()">
-              {{ t(n > 1 ? 'signOut.delete' : 'signOut.delete1') }}
+              {{ t('signOut.delete', { n }) }}
             </button>
           </div>
         } @else {

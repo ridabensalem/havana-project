@@ -9,7 +9,10 @@ import { House, Logo, PageHeading } from 'ui';
   template: `
     <ng-container *transloco="let t">
       <div class="night">
-        <hh-logo>{{ t('brand') }}</hh-logo>
+        <div class="top">
+          <hh-logo>{{ t('brand') }}</hh-logo>
+          <ng-content select="hh-languages" />
+        </div>
         <p class="promise">{{ t('signIn.promise') }}</p>
         <hh-house [label]="t('signIn.house')" [floors]="floors" />
       </div>

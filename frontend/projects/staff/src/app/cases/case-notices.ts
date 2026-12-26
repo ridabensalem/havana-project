@@ -105,7 +105,7 @@ export class CaseNotices {
   }
 
   protected when(notice: Notice): string {
-    return new Formats(this.transloco.getActiveLang(), notice.timezone).time(notice.at);
+    return new Formats(this.transloco.activeLang(), notice.timezone).time(notice.at);
   }
 
   protected async seen({ id }: Notice): Promise<void> {

@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { Chip, House, MenuItem, Shell } from '../public-api';
+import { Chip, House, Icon, MenuItem, Shell } from '../public-api';
 
 const NO_PAGE = { path: '**', children: [] };
 
@@ -39,6 +39,19 @@ describe('House', () => {
   });
 });
 
+describe('Icon', () => {
+  it('turns only drawings with a direction', async () => {
+    const fixture = TestBed.createComponent(Icon);
+    const svg = fixture.nativeElement as SVGElement;
+    fixture.componentRef.setInput('hhIcon', 'van');
+    await fixture.whenStable();
+    expect(svg.classList.contains('turns')).toBe(true);
+    fixture.componentRef.setInput('hhIcon', 'check');
+    await fixture.whenStable();
+    expect(svg.classList.contains('turns')).toBe(false);
+  });
+});
+
 describe('Shell', () => {
   it('shows only the menu items it is given and marks the open page', async () => {
     TestBed.configureTestingModule({ providers: [provideRouter([NO_PAGE])] });
@@ -47,16 +60,28 @@ describe('Shell', () => {
       { path: '/arrivals', label: 'Arrivals', icon: 'door' },
     ];
     const fixture = TestBed.createComponent(Shell);
-    fixture.componentRef.setInput('text', { brand: 'A\nB', menu: 'Main', signOut: 'Sign out' });
+    fixture.componentRef.setInput('text', {
+      brand: 'A\nB',
+      menu: 'Main',
+      signOut: 'Sign out',
+      settings: 'Language',
+    });
+    fixture.componentRef.setInput('settings', '/language');
     fixture.componentRef.setInput('menu', menu);
     fixture.componentRef.setInput('name', 'Dana K.');
     fixture.componentRef.setInput('role', 'Intake worker');
     await TestBed.inject(Router).navigateByUrl('/arrivals');
     await fixture.whenStable();
     const links = [...(fixture.nativeElement as HTMLElement).querySelectorAll('nav a')];
-    expect(links.map((a) => [a.textContent.trim(), a.getAttribute('aria-current')])).toEqual([
+    expect(
+      links.map((a) => [
+        a.textContent.replace(/\s+(?=\S)/g, (space) => (space.includes('\n') ? '' : space)).trim(),
+        a.getAttribute('aria-current'),
+      ]),
+    ).toEqual([
       ['Beds', null],
       ['Arrivals', 'page'],
+      ['DDana K.Intake worker', null],
     ]);
   });
 });

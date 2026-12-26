@@ -17,8 +17,8 @@ const NAMES: readonly Name[] = ['guests', 'cases', 'never_stayed'];
 export function nextCleanUp(t: Translate, guests: number, cases: number): string {
   if (!guests && !cases) return t('keeping.nextNothing');
   return t('keeping.next', {
-    guests: t(guests === 1 ? 'keeping.guests1' : 'keeping.guests', { n: guests }),
-    cases: t(cases === 1 ? 'keeping.cases1' : 'keeping.cases', { n: cases }),
+    guests: t('keeping.guests', { n: guests }),
+    cases: t('keeping.cases', { n: cases }),
   });
 }
 

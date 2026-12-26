@@ -15,7 +15,7 @@ export function casePage(timezone: () => string | undefined): {
   const transloco = inject(TranslocoService);
   const route = inject(ActivatedRoute).snapshot;
   return {
-    formats: computed(() => new Formats(transloco.getActiveLang(), timezone() ?? 'UTC')),
+    formats: computed(() => new Formats(transloco.activeLang(), timezone() ?? 'UTC')),
     t: (key, values) => transloco.translate(key, values),
     param: (name) => route.paramMap.get(name) ?? '',
     draft: draftOf(route),

@@ -72,6 +72,7 @@ cd frontend && npm run lint                           lint, formatting, types, a
 cd frontend && npm run build                          build and type check the three apps
 cd frontend && npm run e2e                            browser tests: keyboard, accessibility, whole flows
 cd frontend && npm run api                            regenerate the API client
+cd frontend && npm run translations                   write docs/TRANSLATIONS-TO-CHECK.md again
 cd design/check && npm install && npx playwright install chromium     once
 cd design/check && npm run check -- bed-board         compare one screen with the design
 cd design/check && npm run check                      compare all screens

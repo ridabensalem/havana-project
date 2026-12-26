@@ -1,5 +1,10 @@
 {
   "brand": "Havana Home Residence",
+  "comma": ", ",
+  "language": {
+    "heading": "Language",
+    "hint": "This changes the words on this computer only."
+  },
   "signIn": {
     "pageTitle": "Staff sign in",
     "promise": "Every lit window is someone who is warm tonight.",
@@ -218,12 +223,8 @@
       "roomNotAsked": "{{why}}. Room not asked yet"
     },
     "people": {
-      "adult": "One adult",
-      "adults2": "Two adults",
-      "adults": "{{n}} adults",
-      "withChild": "{{adults}} and a child",
-      "withChildren2": "{{adults}} and two children",
-      "withChildren": "{{adults}} and {{n}} children"
+      "adults": "{n, plural, =1 {One adult} =2 {Two adults} other {{{n}} adults}}",
+      "withChildren": "{{adults}} and {n, plural, =1 {a child} =2 {two children} other {{{n}} children}}"
     },
     "others": "Other shelters tonight",
     "othersFree": "{{n}} free",
@@ -293,14 +294,13 @@
     "consent": {
       "heading": "What the guest agrees to share",
       "hint": "Read each one aloud. Saying no never costs a bed.",
-      "three": "three",
       "what": {
         "bed_and_stay_dates": "Bed and stay dates",
         "food_needs_without_name": "Food needs, without a name",
         "health_details": "Health details"
       },
       "who": {
-        "our_shelters": "With our {{n}} shelters",
+        "our_shelters": "{n, plural, =1 {With our shelter} =3 {With our three shelters} other {With our {{n}} shelters}}",
         "kitchen": "With the kitchen",
         "partner_clinic": "With the partner clinic"
       },
@@ -316,14 +316,14 @@
       "looking": "Looking for beds that fit.",
       "failed": "We could not look for beds. You can save without a bed.",
       "chosen": "Chosen",
-      "several": "{{room}}, {{n}} beds",
+      "several": "{{room}}, {n, plural, one {1 bed} other {{{n}} beds}}",
       "none": "No free bed fits tonight",
       "noneHint": "Save without a bed, and {{name}} goes on the waiting list. You can also change what they need.",
       "noneHintNoName": "Save without a bed, and the guest goes on the waiting list. You can also change what they need.",
       "whyNotFirst": "Why not the first suggestion?",
       "fewWords": "A few words for the record",
       "save": "Save and hold {{bed}}",
-      "saveSeveral": "Save and hold {{n}} beds",
+      "saveSeveral": "Save and hold {n, plural, one {1 bed} other {{{n}} beds}}",
       "saveAny": "Save and hold a bed",
       "saveWithout": "Save without a bed",
       "cleaning": "This bed is still being cleaned, so you cannot hold it yet. Choose another bed, or save without one and hold this bed when it is ready."
@@ -349,7 +349,7 @@
       "medicine_fridge_not_recorded": "ask about a fridge for medicine",
       "pet_not_recorded": "ask if a pet can stay",
       "interpreter_not_recorded": "ask if there is an interpreter",
-      "minutes_away": "{{value}} minutes away by van",
+      "minutes_away": "{value, plural, one {1 minute} other {{{value}} minutes}} away by van",
       "another_shelter": "at another shelter",
       "not_family_room": "not in the room of their family"
     },
@@ -519,6 +519,7 @@
     }
   },
   "cases": {
+    "byOn": "{{name}}, {{day}}",
     "heading": "My cases",
     "loading": "Loading",
     "all": "All my cases",
@@ -570,14 +571,8 @@
       "still_home": "Checked at 6 months"
     },
     "stageDone": "Done",
-    "flats0": "No visits yet",
-    "flats1": "One flat to visit",
-    "flats2": "Two flats to visit",
-    "flatsMany": "{{n}} flats to visit",
-    "visitWord": "Visit",
-    "visits1": "1 visit planned",
-    "visits2": "2 visits planned",
-    "visitsMany": "{{n}} visits planned",
+    "flats": "{n, plural, =0 {No visits yet} =1 {One flat to visit} =2 {Two flats to visit} other {{{n}} flats to visit}}",
+    "visits": "{n, plural, one {1 visit} other {{{n}} visits}} planned",
     "noSteps": "No steps yet",
     "done": "{{done}} of {{all}} done",
     "choice": "{{name}}’s choice",
@@ -745,8 +740,7 @@
     "hint": "Steps with a date, from your cases",
     "week": "The next 7 days",
     "later": "Later",
-    "late1": "1 step is late",
-    "lateMany": "{{n}} steps are late",
+    "late": "{n, plural, one {1 step is} other {{{n}} steps are}} late",
     "done": "Done",
     "ask": "Ask for an answer: {{to}}",
     "none": "No reminders now",
@@ -761,6 +755,7 @@
     "soft_food": "Soft food"
   },
   "kitchen": {
+    "itemAmount": "{{item}}, {{amount}}",
     "heading": "Kitchen and stock",
     "where": "{{site}}, {{day}}",
     "failed": "We could not load the kitchen",
@@ -804,18 +799,17 @@
     "lasts": {
       "none": "None to use",
       "tonight": "Tonight",
-      "day": "1 day",
-      "days": "{{n}} days"
+      "days": "{n, plural, one {1 day} other {{{n}} days}}"
     },
     "unit": {
-      "one": {
-        "kg": "kg",
-        "litres": "litre",
-        "loaves": "loaf",
-        "tins": "tin",
-        "pairs": "pair"
+      "amount": {
+        "kg": "{{amount}} kg",
+        "litres": "{{amount}} {n, plural, one {litre} other {litres}}",
+        "loaves": "{{amount}} {n, plural, one {loaf} other {loaves}}",
+        "tins": "{{amount}} {n, plural, one {tin} other {tins}}",
+        "pairs": "{{amount}} {n, plural, one {pair} other {pairs}}"
       },
-      "many": {
+      "name": {
         "kg": "kg",
         "litres": "litres",
         "loaves": "loaves",
@@ -863,8 +857,7 @@
     "writeNumber": "Write a number, for example 12 or 2.5.",
     "countNothing": "Write at least one number.",
     "saveCount": "Save the count",
-    "countSaved": "The count is saved. {{n}} batches counted, {{changed}} changed.",
-    "countSaved1": "The count is saved. 1 batch counted, {{changed}} changed.",
+    "countSaved": "The count is saved. {n, plural, one {1 batch} other {{{n}} batches}} counted, {{changed}} changed.",
     "countOffline": "No connection. Your count is still on this page.",
     "nothingLost": "Nothing gets lost",
     "nothingLostHint": "A count does not replace the old number. It adds a line with your name, the time and the reason.",
@@ -1080,12 +1073,9 @@
     "add": "Add a shelter",
     "addNow": "Add the shelter",
     "size": "{{rooms}}, {{beds}}",
-    "rooms": "{{n}} rooms",
-    "rooms1": "1 room",
-    "beds": "{{n}} beds",
-    "beds1": "1 bed",
-    "closed": "{{n}} beds are closed.",
-    "closed1": "1 bed is closed.",
+    "rooms": "{n, plural, one {1 room} other {{{n}} rooms}}",
+    "beds": "{n, plural, one {1 bed} other {{{n}} beds}}",
+    "closed": "{n, plural, one {1 bed is} other {{{n}} beds are}} closed.",
     "secret": "Secret address",
     "none": "There are no shelters yet",
     "noneHint": "Add the first shelter, then its rooms and beds.",
@@ -1161,10 +1151,8 @@
     "when": "Tonight at {{time}}.",
     "next": "It deletes {{guests}} and {{cases}}.",
     "nextNothing": "There is nothing to delete.",
-    "guests": "{{n}} guests",
-    "guests1": "1 guest",
-    "cases": "{{n}} cases",
-    "cases1": "1 case"
+    "guests": "{n, plural, one {1 guest} other {{{n}} guests}}",
+    "cases": "{n, plural, one {1 case} other {{{n}} cases}}"
   },
   "reports": {
     "which": "Which nights",
@@ -1177,14 +1165,14 @@
     "bedsOf": "{{n}} of {{all}} beds taken",
     "dinners": "Dinners cooked",
     "total": "{{n}} in these {{nights}} nights",
-    "dinnersOf": "{{n}} dinners",
+    "dinnersOf": "{n, plural, one {1 dinner} other {{{n}} dinners}}",
     "hidden": "hidden, a night had fewer than 5 guests",
     "someHidden": "A dash means that a night had fewer than 5 guests.",
     "wait": "Usual wait for a bed",
-    "minutes": "minutes",
-    "hours": "hours",
-    "days": "days",
-    "waitedGuests": "{{n}} guests waited",
+    "minutes": "{n, plural, one {minute} other {minutes}}",
+    "hours": "{n, plural, one {hour} other {hours}}",
+    "days": "{n, plural, one {day} other {days}}",
+    "waitedGuests": "{n, plural, one {1 guest} other {{{n}} guests}} waited",
     "fewWaited": "Fewer than 5 guests waited, so there is no number.",
     "nobodyWaited": "Nobody waited.",
     "few": "Fewer than 5 guests, so there are no numbers.",

@@ -18,6 +18,7 @@ export default defineConfig({
     { name: 'public-site', testMatch: 'public-site.spec.ts', dependencies: ['kitchen'] },
     { name: 'admin', testMatch: 'admin.spec.ts', dependencies: ['public-site'] },
     { name: 'outreach', testMatch: 'outreach.spec.ts', dependencies: ['admin'] },
+    { name: 'languages', testMatch: 'languages.spec.ts', dependencies: ['outreach'] },
   ],
   use: {
     baseURL: process.env['APP_URL'] ?? 'http://localhost:8080',

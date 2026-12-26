@@ -54,6 +54,9 @@ const DRAWINGS = {
 
 export type IconName = keyof typeof DRAWINGS;
 
+/** They drive, read or count in the direction of the text, so Arabic shows them mirrored. */
+const TURNS: ReadonlySet<IconName> = new Set<IconName>(['chart', 'plan', 'van']);
+
 /** `<svg hhIcon="bed"></svg>`. Decorative, so the text beside it must say what it means. */
 @Component({
   selector: 'svg[hhIcon]',
@@ -63,7 +66,14 @@ export type IconName = keyof typeof DRAWINGS;
     }
     <svg:path [attr.d]="drawing().path" />
   `,
-  styles: ':host { flex: none; }',
+  styles: `
+    :host {
+      flex: none;
+    }
+    :host(.turns:dir(rtl)) {
+      transform: scaleX(-1);
+    }
+  `,
   host: {
     'aria-hidden': 'true',
     viewBox: '0 0 24 24',
@@ -72,6 +82,7 @@ export type IconName = keyof typeof DRAWINGS;
     'stroke-width': '2',
     'stroke-linecap': 'round',
     'stroke-linejoin': 'round',
+    '[class.turns]': 'turns()',
     '[attr.width]': 'size()',
     '[attr.height]': 'size()',
   },
@@ -80,5 +91,6 @@ export type IconName = keyof typeof DRAWINGS;
 export class Icon {
   readonly hhIcon = input.required<IconName>();
   readonly size = input(20);
+  protected readonly turns = computed(() => TURNS.has(this.hhIcon()));
   protected readonly drawing = computed<Drawing>(() => DRAWINGS[this.hhIcon()]);
 }

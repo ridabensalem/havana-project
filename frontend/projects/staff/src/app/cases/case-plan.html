@@ -67,7 +67,9 @@
               </div>
             </div>
             <div class="steps">
-              <strong>{{ goal.text }}</strong>
+              <strong
+                ><bdi>{{ goal.text }}</bdi></strong
+              >
               @for (step of goal.steps; track step.id) {
                 <label>
                   <input
@@ -77,7 +79,9 @@
                     [disabled]="!!plan.reading_until"
                     (change)="tick(step, $event)"
                   />
-                  <span class="text">{{ step.text }}</span>
+                  <span class="text"
+                    ><bdi>{{ step.text }}</bdi></span
+                  >
                   <span class="date">{{
                     ticking()?.id === step.id && unanswered()
                       ? t('cases.notSavedYet')
@@ -114,8 +118,13 @@
           </p>
           @for (note of plan.notes; track note.id) {
             <div class="note">
-              <strong>{{ note.by }}, {{ formats().dayOfMonth(note.written_at) }}</strong>
-              <p>{{ note.text }}</p>
+              <strong
+                ><bdi>{{ note.by }}</bdi
+                >{{ t('comma') }}{{ formats().dayOfMonth(note.written_at) }}</strong
+              >
+              <p>
+                <bdi>{{ note.text }}</bdi>
+              </p>
             </div>
           }
         </section>
@@ -123,7 +132,10 @@
           <h2 hhSectionHeading>{{ t('cases.whoOpened') }}</h2>
           @for (item of plan.opened_by; track $index) {
             <div class="who">
-              <span>{{ item.name }}, {{ t('cases.how.' + item.how) }}</span>
+              <span
+                ><bdi>{{ item.name }}</bdi
+                >{{ t('comma') }}{{ t('cases.how.' + item.how) }}</span
+              >
               <span class="muted">{{ openedAt(t, formats(), item.at, plan.now) }}</span>
             </div>
           }

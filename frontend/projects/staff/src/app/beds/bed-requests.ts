@@ -78,7 +78,7 @@ export class BedRequestNotices {
   }
 
   protected time(request: BedRequest): string {
-    return new Formats(this.transloco.getActiveLang(), request.timezone).time(request.met_at);
+    return new Formats(this.transloco.activeLang(), request.timezone).time(request.met_at);
   }
 
   protected async refuse({ id }: BedRequest): Promise<void> {

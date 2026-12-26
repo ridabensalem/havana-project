@@ -40,6 +40,8 @@ select = ["E", "F", "I", "UP", "B", "S", "DJ", "DTZ", "RUF", "TID251"]
 "testing.py" = ["S101", "S105", "S106"]
 "config/settings_test.py" = ["S324"]
 "**/migrations/*" = ["RUF012", "S608"]
+# Arabic and French letters are not typing mistakes there.
+"modules/volunteers/emails.py" = ["RUF001"]
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 "django.utils.timezone.now".msg = "Use modules.core.clock.now()."

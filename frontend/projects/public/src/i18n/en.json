@@ -1,5 +1,9 @@
 {
+  "comma": ", ",
   "name": "Havana Home Residence",
+  "about": "See what our shelters need now, promise something, or give an evening. A portfolio project with invented data.",
+  "language": "Language",
+  "code": "en",
   "title": {
     "home": "Havana Home Residence: a warm bed tonight, a home of your own next",
     "shift": "Take a shift",
@@ -38,8 +42,20 @@
     "failed": "We could not load this list."
   },
   "unit": {
-    "one": { "kg": "kg", "litres": "litre", "loaves": "loaf", "tins": "tin", "pairs": "pair" },
-    "many": { "kg": "kg", "litres": "litres", "loaves": "loaves", "tins": "tins", "pairs": "pairs" }
+    "name": {
+      "kg": "kg",
+      "litres": "litres",
+      "loaves": "loaves",
+      "tins": "tins",
+      "pairs": "pairs"
+    },
+    "amount": {
+      "kg": "{{n}} kg",
+      "litres": "{n, plural, one {1 litre} other {{{n}} litres}}",
+      "loaves": "{n, plural, one {1 loaf} other {{{n}} loaves}}",
+      "tins": "{n, plural, one {1 tin} other {{{n}} tins}}",
+      "pairs": "{n, plural, one {1 pair} other {{{n}} pairs}}"
+    }
   },
   "shifts": {
     "heading": "Evenings that need a pair of hands",
@@ -50,8 +66,7 @@
     "failed": "We could not load the evenings."
   },
   "shift": {
-    "place": "1 place left",
-    "places": "{{n}} places left",
+    "places": "{n, plural, one {1 place} other {{{n}} places}} left",
     "where": "{{when}}, at {{site}}."
   },
   "skill": {
@@ -162,7 +177,7 @@
     "given": "{{euros}} euros, given on {{day}}",
     "paidFor": "It paid for this:",
     "part": "{{what}}, {{euros}} euros",
-    "dinners": "That is part of about {{n}} dinners.",
+    "dinners": "That is part of about {n, plural, one {1 dinner} other {{{n}} dinners}}.",
     "problem": {
       "empty": "Type the number on your receipt.",
       "not_found": "We do not know this number. Look at your receipt again. It starts with HH.",

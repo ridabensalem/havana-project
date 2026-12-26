@@ -22,7 +22,7 @@ import {
   myShifts,
   Sending,
 } from 'api';
-import { Button, Field, markReadyWhen, Message, TextInput, Uncertain } from 'ui';
+import { Button, Field, Language, markReadyWhen, Message, TextInput, Uncertain } from 'ui';
 import { DemoLink, NotLoaded, SitePage } from './parts';
 import { shortWhen } from './words';
 
@@ -46,6 +46,7 @@ import { shortWhen } from './words';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MyShiftsPage {
+  private readonly language = inject(Language).current;
   private readonly api = inject(Api);
   private readonly injector = inject(Injector);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -122,7 +123,7 @@ export class MyShiftsPage {
     const email = this.email().trim();
     this.emailWrong.set(!/^\S+@\S+\.\S+$/.test(email));
     if (this.emailWrong()) return this.focus('#my-email');
-    const body = { email };
+    const body = { email, language: this.language() };
     const sent = await this.sending.run(() => this.api.invoke(askForLink, { body }));
     if (!sent) return;
     this.link.set(sent.answer.link);

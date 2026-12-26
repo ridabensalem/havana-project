@@ -24,7 +24,8 @@ from modules.access.api import Actor, SiteName
 from modules.core import clock, rls
 from modules.core.errors import ApiError
 from modules.volunteers import selectors
-from modules.volunteers.models import HeldSkill, Link, Outcome, Shift, Signup, Volunteer
+from modules.volunteers.emails import EMAILS
+from modules.volunteers.models import HeldSkill, Language, Link, Outcome, Shift, Signup, Volunteer
 from modules.volunteers.tasks import send_email
 
 LINK_LASTS = timedelta(hours=1)
@@ -45,18 +46,24 @@ def can_email() -> bool:
     return bool(settings.EMAIL_HOST) and not settings.DEMO_MODE
 
 
-def _send_link(email: str, subject: str, text: str, **more: Any) -> str | None:
+def _send_link(email: str, subject: str, text: str, language: str, **more: Any) -> str | None:
     """Email a link. Only the demo, which has no mail server, answers with it."""
     now = clock.now()
     recent = Link.objects.filter(email=email, created_at__gt=now - LINK_LASTS).count()
     if not settings.DEMO_MODE and recent >= EMAILS_PER_HOUR:
         return None  # The visitor sees the same answer, and nobody's mailbox fills up.
     key = secrets.token_urlsafe(24)
-    Link.objects.create(fingerprint=_fingerprint(key), email=email, created_at=now, **more)
-    address = f"/my-shifts#{key}"
+    Link.objects.create(
+        fingerprint=_fingerprint(key), email=email, language=language, created_at=now, **more
+    )
+    start = "" if language == Language.ENGLISH else f"/{language}"
+    address = f"{start}/my-shifts#{key}"
     if settings.DEMO_MODE:
         return address
-    _email(email, subject, text.format(link=settings.PUBLIC_URL + address))
+    # The link goes in first. A manager typed the name of the shift, and it could hold "{link}".
+    text = text.replace("{link}", settings.PUBLIC_URL + address)
+    shift = more.get("shift")
+    _email(email, subject, text.replace("{shift}", shift.name) if shift else text)
     return None
 
 
@@ -72,17 +79,13 @@ def ask_for_shift(body: Mapping[str, Any]) -> dict[str, Any]:
     if shift.places_left <= 0:  # type: ignore[attr-defined]
         raise ApiError("full", "This shift has enough people.", status=409)
     _need_email()
-    text = (
-        f"Hello,\n\nYou want to take this shift: {shift.name}. It is not yours yet.\n"
-        "Press this link within one hour:\n\n{link}\n\n"
-        "Keep the link. It opens your shifts, so do not share it.\n"
-        "Was it not you? Then you do not need to do anything.\n\nHavana Home Residence\n"
-    )
+    texts = EMAILS[body["language"]]
     email = body["email"].lower()
     link = _send_link(
         email,
-        "Your shift is waiting for you",
-        text,
+        texts.shift_subject,
+        texts.shift_text,
+        body["language"],
         name=body["name"],
         shift=shift,
         has_skill=body["has_skill"],
@@ -90,14 +93,14 @@ def ask_for_shift(body: Mapping[str, Any]) -> dict[str, Any]:
     return {"link": link}
 
 
-def ask_for_link(email: str) -> dict[str, Any]:
+def ask_for_link(email: str, language: str) -> dict[str, Any]:
     """The answer is the same if we do not know this address."""
     _need_email()
     email = email.lower()
     if not Volunteer.objects.filter(email=email).exists():
         return {"link": None}
-    text = "Hello,\n\nThis link opens your shifts:\n\n{link}\n\nDo not share it.\n"
-    return {"link": _send_link(email, "Your shifts", text)}
+    texts = EMAILS[language]
+    return {"link": _send_link(email, texts.own_subject, texts.own_text, language)}
 
 
 def _take(shift_id: UUID, volunteer: Volunteer) -> Outcome:
@@ -141,6 +144,9 @@ def _open(key: str) -> tuple[Volunteer, Link]:
                 ignore_conflicts=True,
             )
             volunteer = Volunteer.objects.get(email=link.email)
+            if volunteer.language != link.language:
+                volunteer.language = link.language
+                volunteer.save(update_fields=["language"])
             link.outcome = _take(link.shift_id, volunteer)
         link.used_at = now
         link.save(update_fields=["used_at", "outcome"])
@@ -215,11 +221,9 @@ def cancel(site_ids: Collection[str], shift_id: UUID) -> dict[str, Any]:
     emailed = can_email() and bool(people)
     if emailed:
         for person in people:
-            text = (
-                f"Hello,\n\nThis shift is cancelled: {shift.name}. You do not need to come.\n"
-                "Thank you for your help.\n\nHavana Home Residence\n"
-            )
-            _email(person.email, "Your shift is cancelled", text)
+            texts = EMAILS[person.language]
+            text = texts.cancelled_text.replace("{shift}", shift.name)
+            _email(person.email, texts.cancelled_subject, text)
     return {"name": shift.name, "people": [person.name for person in people], "emailed": emailed}
 
 

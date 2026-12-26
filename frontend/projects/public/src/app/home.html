@@ -96,7 +96,9 @@
               <a
                 hhButton="secondary"
                 [routerLink]="['/shifts', shift.code]"
-                [attr.aria-label]="t('shifts.takeWhat', { name: shift.name, day: shortDay(shift) })"
+                [attr.aria-label]="
+                  t('shifts.takeWhat', { name: shift.name, day: shortDay(t, shift) })
+                "
                 >{{ t('shifts.take') }}</a
               >
             </li>

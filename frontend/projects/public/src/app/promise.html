@@ -47,7 +47,7 @@
             >{{
               need.unit === 'pieces'
                 ? t('promise.howMany')
-                : t('promise.howMuch', { unit: t('unit.many.' + need.unit) })
+                : t('promise.howMuch', { unit: t('unit.name.' + need.unit) })
             }}<input
               hhInput
               id="amount"

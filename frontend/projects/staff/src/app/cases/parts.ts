@@ -13,7 +13,9 @@ import { Button, Card, PageHeading, SectionHeading } from 'ui';
         @if (back(); as link) {
           <a [routerLink]="link.to">{{ link.label }}</a>
         }
-        <h1 hhPageHeading [class.below]="back()" [class.big]="big()">{{ heading() }}</h1>
+        <h1 hhPageHeading [class.below]="back()" [class.big]="big()">
+          <bdi>{{ heading() }}</bdi>
+        </h1>
         <p [class.close]="big()">{{ text() }}</p>
       </div>
       <ng-content />

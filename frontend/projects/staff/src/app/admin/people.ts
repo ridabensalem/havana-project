@@ -77,7 +77,9 @@ export function grouped(data: People, everywhere: string, nowhere: string): Grou
             @for (entry of group.people; track entry.person.id) {
               <div class="row">
                 <div>
-                  <strong>{{ entry.person.name }}</strong>
+                  <strong
+                    ><bdi>{{ entry.person.name }}</bdi></strong
+                  >
                   <div class="muted">{{ entry.person.email }}</div>
                 </div>
                 <div class="job">
@@ -101,7 +103,9 @@ export function grouped(data: People, everywhere: string, nowhere: string): Grou
             @for (person of ended(); track person.id) {
               <div class="row">
                 <div>
-                  <strong>{{ person.name }}</strong>
+                  <strong
+                    ><bdi>{{ person.name }}</bdi></strong
+                  >
                   <div class="muted">
                     {{ t('people.endedOn', { day: formats().day(person.ended_at!) }) }}
                   </div>

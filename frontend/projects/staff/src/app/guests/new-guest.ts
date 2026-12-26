@@ -78,7 +78,7 @@ export class NewGuest {
     'interpreter',
   ];
   protected readonly formats = computed(
-    () => new Formats(this.transloco.getActiveLang(), this.store.board()?.site.timezone ?? 'UTC'),
+    () => new Formats(this.transloco.activeLang(), this.store.board()?.site.timezone ?? 'UTC'),
   );
   protected readonly matchText = matchText;
   protected readonly consentUntil = consentUntil;
@@ -107,10 +107,6 @@ export class NewGuest {
       await this.store.open(site);
     }
     this.prepared.set(true);
-  }
-
-  protected shelters(t: Translate, n: number): string {
-    return n === 3 ? t('newGuest.consent.three') : String(n);
   }
 
   protected toggleNeed(need: Need): void {

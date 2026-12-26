@@ -26,6 +26,9 @@ for (const [name, width, height] of [
 
 test('works with the keyboard only, in reading order', async ({ page }) => {
   const stops = [
+    page.getByRole('button', { name: 'English' }),
+    page.getByRole('button', { name: 'العربية' }),
+    page.getByRole('button', { name: 'Français' }),
     page.getByLabel('Work email'),
     page.getByLabel('Password'),
     page.getByLabel('This is a shared computer'),
@@ -46,7 +49,7 @@ test('works with the keyboard only, in reading order', async ({ page }) => {
 test('typing, unticking and pressing Enter never reloads the page or shows the password', async ({
   page,
 }) => {
-  await page.keyboard.press('Tab');
+  await page.getByLabel('Work email').focus();
   await page.keyboard.type('name@example.org');
   await page.keyboard.press('Tab');
   await page.keyboard.type('invented');

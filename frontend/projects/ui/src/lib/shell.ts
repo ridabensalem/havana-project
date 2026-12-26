@@ -14,6 +14,8 @@ export interface ShellText {
   brand: string;
   menu: string;
   signOut: string;
+  /** What someone finds behind their own name. */
+  settings: string;
 }
 
 /** The side menu and the content beside it. On a narrow screen the menu moves above. */
@@ -31,13 +33,21 @@ export interface ShellText {
         }
       </div>
       <div class="account">
-        <div class="person">
-          <div class="initial" aria-hidden="true">{{ initial() }}</div>
-          <div class="who">
-            <div class="name">{{ name() }}</div>
-            <div class="role">{{ role() }}</div>
-          </div>
-        </div>
+        <a
+          class="person"
+          [routerLink]="settings()"
+          routerLinkActive
+          ariaCurrentWhenActive="page"
+          [title]="text().settings"
+        >
+          <span class="initial" aria-hidden="true">{{ initial() }}</span>
+          <span class="who">
+            <span class="name"
+              ><bdi>{{ name() }}</bdi></span
+            >
+            <span class="role">{{ role() }}</span>
+          </span>
+        </a>
         <button type="button" (click)="signOut.emit()">{{ text().signOut }}</button>
       </div>
     </nav>
@@ -52,6 +62,8 @@ export class Shell {
   readonly menu = input.required<readonly MenuItem[]>();
   readonly name = input.required<string>();
   readonly role = input.required<string>();
+  /** The page behind the name of the person. */
+  readonly settings = input.required<string>();
   readonly signOut = output();
 
   protected readonly initial = computed(() => [...this.name()][0] ?? '');

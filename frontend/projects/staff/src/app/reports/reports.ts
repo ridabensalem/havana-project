@@ -104,7 +104,9 @@ export function topOf(shelters: readonly ReportShelter[]): number {
                     @let usual = waited(shelter.wait.minutes);
                     <div>
                       <span class="big">{{ usual.n }}</span>
-                      <span class="unit">{{ ' ' + t('reports.' + usual.unit) }}</span>
+                      <span class="unit">{{
+                        ' ' + t('reports.' + usual.unit, { n: usual.n })
+                      }}</span>
                     </div>
                     <div class="muted">
                       {{ t('reports.waitedGuests', { n: shelter.wait.guests }) }}
@@ -211,7 +213,8 @@ export class ReportsPage {
   private label(t: Translate, nights: number, column: ReportColumn): [string, string] {
     if (nights === 7) {
       const day = this.formats().weekday(column.first);
-      return [day, day];
+      // Seven Arabic names fit under the bars on a phone without their article.
+      return [day.replace(/^ال/, ''), day];
     }
     const day = this.formats().shorterDate(column.first);
     return [day, t('reports.weekFrom', { day })];

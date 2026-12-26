@@ -2,16 +2,35 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { SignInApi } from 'api';
-import { Button, Field, markReadyAfterRender, Message, SectionHeading, TextInput } from 'ui';
+import {
+  Button,
+  Field,
+  Language,
+  LanguageCode,
+  Languages,
+  markReadyAfterRender,
+  Message,
+  SectionHeading,
+  TextInput,
+} from 'ui';
 import { Entrance } from './entrance';
 import { Night } from './parts';
 
 @Component({
   selector: 'hh-sign-in',
-  imports: [Button, Field, Message, Night, SectionHeading, TextInput, TranslocoDirective],
+  imports: [
+    Button,
+    Field,
+    Languages,
+    Message,
+    Night,
+    SectionHeading,
+    TextInput,
+    TranslocoDirective,
+  ],
   template: `
     <ng-container *transloco="let t">
-      <hh-night />
+      <hh-night><hh-languages [label]="t('language')" (chosen)="speak($event)" /></hh-night>
       <main class="body night">
         <div>
           <h1>{{ t('signIn.heading') }}</h1>
@@ -79,6 +98,7 @@ export class SignIn {
   private readonly api = inject(SignInApi);
   private readonly entrance = inject(Entrance);
   private readonly router = inject(Router);
+  private readonly language = inject(Language);
   protected readonly demo = inject(ActivatedRoute).snapshot.data['demo'] === true;
 
   protected readonly email = signal('');
@@ -89,6 +109,10 @@ export class SignIn {
   constructor() {
     this.entrance.problem = null;
     markReadyAfterRender();
+  }
+
+  protected async speak(code: LanguageCode): Promise<void> {
+    if (!(await this.language.choose(code, 'title.signIn'))) this.problem.set('offline');
   }
 
   protected async submit(): Promise<void> {

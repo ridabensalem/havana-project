@@ -31,13 +31,13 @@ export function toAmount(text: string): number | null {
 export function amountText(t: Translate, formats: Formats, amount: number, unit: Unit): string {
   const n = formats.number(amount);
   if (unit === 'pieces') return n;
-  return `${n} ${t(`kitchen.unit.${amount === 1 ? 'one' : 'many'}.${unit}`)}`;
+  return t(`kitchen.unit.amount.${unit}`, { amount: n, n: amount });
 }
 
 export function lastsText(t: Translate, days: number | null): string {
   if (days === null) return t('kitchen.lasts.none');
   if (days === 0) return t('kitchen.lasts.tonight');
-  return t(days === 1 ? 'kitchen.lasts.day' : 'kitchen.lasts.days', { n: days });
+  return t('kitchen.lasts.days', { n: days });
 }
 
 /** "Batch M-118. Use by 27 December. We expect 6 litres" */

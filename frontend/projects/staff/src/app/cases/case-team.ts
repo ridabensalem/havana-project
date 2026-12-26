@@ -18,7 +18,9 @@ export interface Member extends Colleague {
       @for (person of team(); track person.id) {
         <div class="row">
           <div>
-            <strong>{{ person.name }}</strong>
+            <strong
+              ><bdi>{{ person.name }}</bdi></strong
+            >
             <div class="muted">{{ person.me ? t('cases.you') : t('role.case_worker') }}</div>
           </div>
           @if (!starting() || !person.me) {
@@ -39,7 +41,7 @@ export interface Member extends Colleague {
         <select #choice [value]="chosen()" (change)="chosen.set(choice.value)">
           <option value="">{{ t('cases.chooseColleague') }}</option>
           @for (person of colleagues(); track person.id) {
-            <option [value]="person.id">{{ person.name }}</option>
+            <option dir="auto" [value]="person.id">{{ person.name }}</option>
           }
         </select>
       </label>

@@ -1,3 +1,5 @@
+import { isolated, leftToRight } from './fill';
+
 /** Dates, times and numbers, in the reader's language and the shelter's time zone. */
 export class Formats {
   constructor(
@@ -13,7 +15,10 @@ export class Formats {
   /** Friday 25 December */
   day(moment: string): string {
     // Some browsers write "Friday, 25 December".
-    return this.format(moment, { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '');
+    return this.format(moment, { weekday: 'long', day: 'numeric', month: 'long' }).replace(
+      /[,،]/,
+      '',
+    );
   }
 
   /** 25 March, from a date without a time */
@@ -26,13 +31,15 @@ export class Formats {
   fullDate(day: string): string {
     const options = { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' } as const;
     const text = new Intl.DateTimeFormat(this.locale(), options).format(new Date(day));
-    return text.replace(',', '');
+    return text.replace(/[,،]/, '');
   }
 
   /** Fri 25, from a date without a time */
   weekday(day: string): string {
     const options = { weekday: 'short', day: 'numeric', timeZone: 'UTC' } as const;
-    return new Intl.DateTimeFormat(this.locale(), options).format(new Date(day)).replace(',', '');
+    return new Intl.DateTimeFormat(this.locale(), options)
+      .format(new Date(day))
+      .replace(/[,،]/, '');
   }
 
   /** 17.5 */
@@ -65,18 +72,24 @@ export class Formats {
 
   private short(day: string, more: Intl.DateTimeFormatOptions): string {
     const options = { ...more, day: 'numeric', month: 'short', timeZone: 'UTC' } as const;
-    return new Intl.DateTimeFormat(this.locale(), options).format(new Date(day)).replace(',', '');
+    return new Intl.DateTimeFormat(this.locale(), options)
+      .format(new Date(day))
+      .replace(/[,،]/, '');
   }
 
   /** a, b and c */
   list(items: readonly string[]): string {
-    return new Intl.ListFormat(this.locale(), { type: 'conjunction' }).format(items);
+    return new Intl.ListFormat(this.locale(), { type: 'conjunction' }).format(
+      items.map((item) => isolated(item, this.language)),
+    );
   }
 
   /** −7°, with a real minus sign */
   temperature(degrees: number): string {
     const round = new Intl.NumberFormat(this.locale(), { maximumFractionDigits: 0 });
-    return round.format(degrees).replace('-', '−') + '°';
+    const number = round.format(Math.abs(degrees));
+    const sign = Math.round(degrees) < 0 ? '−' : '';
+    return leftToRight(`${sign}${number}°`, this.language);
   }
 
   private format(moment: string, options: Intl.DateTimeFormatOptions): string {
@@ -86,6 +99,8 @@ export class Formats {
   }
 
   private locale(): string {
-    return this.language === 'en' ? 'en-GB' : this.language;
+    if (this.language === 'en') return 'en-GB';
+    // The digits 0 to 9, because they are on the doors, the lockers and the clocks here.
+    return this.language === 'ar' ? 'ar-u-nu-latn' : this.language;
   }
 }

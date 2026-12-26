@@ -90,7 +90,7 @@ export interface Counted {
                         (typed)="type(row, $event)"
                       />
                       <span class="unit">{{
-                        row.unit === 'pieces' ? '' : t('kitchen.unit.many.' + row.unit)
+                        row.unit === 'pieces' ? '' : t('kitchen.unit.name.' + row.unit)
                       }}</span>
                     </span>
                   </div>
@@ -278,7 +278,7 @@ export class CountStock {
     const saved = await this.sending.run(() => this.tools.api.invoke(countStock, params));
     if (saved) {
       const { counted: n, changed } = saved.answer;
-      this.news.tell(n === 1 ? 'kitchen.countSaved1' : 'kitchen.countSaved', { n, changed });
+      this.news.tell('kitchen.countSaved', { n, changed });
       void this.router.navigate(['/kitchen']);
     } else if (this.sending.problem() === 'changed_meanwhile') {
       await this.page.following.refresh();

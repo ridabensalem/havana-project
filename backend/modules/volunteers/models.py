@@ -12,6 +12,14 @@ class Skill(models.TextChoices):
     DRIVING = "driving"
 
 
+class Language(models.TextChoices):
+    """The languages of the public site. Emails come in the one of the form."""
+
+    ENGLISH = "en"
+    ARABIC = "ar"
+    FRENCH = "fr"
+
+
 class Outcome(models.TextChoices):
     """What happened when someone pressed the link in the email."""
 
@@ -62,6 +70,7 @@ class Volunteer(Row):
     name = models.CharField(max_length=80)
     # Always in small letters, so that one person is one volunteer.
     email = models.EmailField(unique=True)
+    language = models.CharField(max_length=2, choices=Language.choices, default=Language.ENGLISH)
     created_at = models.DateTimeField()
 
 
@@ -111,6 +120,7 @@ class Link(Row):
     # Empty for a new link to the own shifts.
     shift = models.ForeignKey(Shift, on_delete=models.CASCADE, null=True, blank=True)
     has_skill = models.BooleanField(default=False)
+    language = models.CharField(max_length=2, choices=Language.choices, default=Language.ENGLISH)
     created_at = models.DateTimeField()
     used_at = models.DateTimeField(null=True, blank=True)
     outcome = models.CharField(max_length=10, choices=Outcome.choices, blank=True)

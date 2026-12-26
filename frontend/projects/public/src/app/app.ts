@@ -1,6 +1,8 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Meta } from '@angular/platform-browser';
 import { RouterOutlet } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { translator } from './words';
 
 @Component({
   selector: 'hh-root',
@@ -46,4 +48,15 @@ import { TranslocoDirective } from '@jsverse/transloco';
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class App {}
+export class App {
+  constructor() {
+    const t = translator();
+    const meta = inject(Meta);
+    // index.html has them in English. These are for whoever finds or shares the page.
+    meta.updateTag({ name: 'description', content: t('about') });
+    if (t('code') === 'en') return;
+    meta.updateTag({ property: 'og:title', content: t('hero.heading') });
+    meta.updateTag({ property: 'og:description', content: t('about') });
+    meta.updateTag({ property: 'og:image:alt', content: t('hero.house') });
+  }
+}

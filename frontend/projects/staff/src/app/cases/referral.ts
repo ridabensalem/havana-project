@@ -44,7 +44,9 @@ import { CaseHeading, NotLoaded } from './parts';
               <p class="paper">
                 <strong>{{ t('cases.about', { name: data.case.guest }) }}</strong>
               </p>
-              <p class="words">{{ data.text }}</p>
+              <p class="words">
+                <bdi>{{ data.text }}</bdi>
+              </p>
               <p class="small">
                 {{ t('cases.from', { name: data.by, site: data.case.site.name }) }}
               </p>

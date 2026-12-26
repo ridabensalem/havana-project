@@ -32,8 +32,8 @@
             </div>
             @if (item.next; as next) {
               <div class="next">
-                <strong>{{ t('cases.next') }}</strong> {{ next.text }},
-                {{ formats().shortDate(next.due ?? '') }}
+                <strong>{{ t('cases.next') }}</strong>&ngsp;<bdi>{{ next.text }}</bdi
+                >{{ t('comma') }}{{ formats().shortDate(next.due ?? '') }}
               </div>
             }
           </div>
@@ -70,7 +70,9 @@
         @for (guest of withoutPlan(); track guest.guest) {
           <div class="row">
             <div>
-              <strong>{{ guest.name }}</strong>
+              <strong
+                ><bdi>{{ guest.name }}</bdi></strong
+              >
               <div class="muted">
                 {{ t('beds.bed', { bed: guest.bed }) }}. {{ dayText(t, guest.day) }}
               </div>

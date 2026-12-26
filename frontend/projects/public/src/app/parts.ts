@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, DOCUMENT, inject, input, output } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Button, Logo } from 'ui';
+import { Button, keepLanguage, Language, LanguageCode, LANGUAGES, Logo } from 'ui';
+import { addressIn } from './language';
 
 @Component({
   selector: 'hh-site-header',
@@ -14,7 +15,17 @@ import { Button, Logo } from 'ui';
         <a routerLink="/" fragment="shifts">{{ t('menu.volunteer') }}</a>
         <a routerLink="/" fragment="receipt">{{ t('menu.gift') }}</a>
       </nav>
-      <a routerLink="/" fragment="ar" lang="ar">العربية</a>
+      <div class="languages" role="group" [attr.aria-label]="t('language')">
+        @for (language of others; track language.code) {
+          <a
+            [href]="address(language.code)"
+            [lang]="language.code"
+            [attr.hreflang]="language.code"
+            (click)="keep(language.code)"
+            >{{ language.name }}</a
+          >
+        }
+      </div>
     </header>
   `,
   styles: `
@@ -53,7 +64,11 @@ import { Button, Logo } from 'ui';
     }
     /* In Arabic letters on an English page too. */
     a[lang='ar'] {
-      font-family: var(--font-text);
+      font-family: var(--font-arabic);
+    }
+    .languages {
+      display: flex;
+      gap: 18px;
     }
     nav a:hover {
       color: var(--lit);
@@ -63,8 +78,21 @@ import { Button, Logo } from 'ui';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SiteHeader {
+  private readonly router = inject(Router);
+  private readonly window = inject(DOCUMENT).defaultView;
   /** Without the large picture below it. */
   readonly alone = input(false);
+  private readonly here = inject(Language).current();
+  protected readonly others = LANGUAGES.filter(({ code }) => code !== this.here);
+
+  /** The same page, with the key of a volunteer if there is one. */
+  protected address(code: LanguageCode): string {
+    return addressIn(code, this.router.url);
+  }
+
+  protected keep(code: LanguageCode): void {
+    keepLanguage(this.window, code);
+  }
 }
 
 /** Every page except the first one. */

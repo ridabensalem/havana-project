@@ -1,5 +1,5 @@
 import { CopiedPerson, GuestCopy } from 'api';
-import { Formats } from 'ui';
+import { Formats, isRightToLeft } from 'ui';
 import { Translate } from '../beds/sentences';
 
 const SPECIAL: Record<string, string> = {
@@ -34,7 +34,7 @@ export function copyFile(
     part(
       one.nickname,
       line(t('guestData.file.legalName'), one.legal_name) +
-        line(t('guestData.file.earlierNames'), one.earlier_names.join(', ')) +
+        line(t('guestData.file.earlierNames'), one.earlier_names.join(t('comma'))) +
         line(
           t('guestData.file.born'),
           one.birth_year
@@ -44,10 +44,13 @@ export function copyFile(
             : '',
         ) +
         line(t('guestData.file.speaks'), one.speaks) +
-        line(t('newGuest.needs'), one.needs.map((need) => t('newGuest.need.' + need)).join(', ')) +
+        line(
+          t('newGuest.needs'),
+          one.needs.map((need) => t('newGuest.need.' + need)).join(t('comma')),
+        ) +
         line(
           t('guestData.file.food'),
-          one.food_needs.map((need) => t('foodNeed.' + need)).join(', '),
+          one.food_needs.map((need) => t('foodNeed.' + need)).join(t('comma')),
         ) +
         line(t('guestData.file.since'), day(one.written_down_at)) +
         `<h3>${escaped(t('guestData.file.consent'))}</h3>` +
@@ -100,7 +103,7 @@ export function copyFile(
 
   const heading = t('guestData.file.heading', { name: copy.name });
   return `<!doctype html>
-<html lang="${escaped(language)}"><head><meta charset="utf-8"><title>${escaped(heading)}</title>
+<html lang="${escaped(language)}" dir="${isRightToLeft(language) ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>${escaped(heading)}</title>
 <meta name="viewport" content="width=device-width">
 <style>body{font:17px/1.5 sans-serif;max-width:700px;margin:32px auto;padding:0 20px}h3{margin-bottom:0}</style>
 </head><body><h1>${escaped(heading)}</h1>

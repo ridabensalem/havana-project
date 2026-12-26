@@ -120,7 +120,9 @@ export class ShiftNews {
             @for (person of shift.people; track person.id) {
               <div class="row">
                 <div>
-                  <strong>{{ person.name }}</strong>
+                  <strong
+                    ><bdi>{{ person.name }}</bdi></strong
+                  >
                   <div class="muted">{{ person.email }}{{ seenText(t, shift, person) }}</div>
                 </div>
                 @if (person.skill_seen === false) {

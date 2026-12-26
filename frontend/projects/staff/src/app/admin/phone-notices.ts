@@ -52,7 +52,7 @@ export class PhoneNotices {
   }
 
   protected day(notice: PhoneNotice): string {
-    return new Formats(this.transloco.getActiveLang(), 'UTC').dayOfMonth(notice.at);
+    return new Formats(this.transloco.activeLang(), 'UTC').dayOfMonth(notice.at);
   }
 
   protected async seen({ id }: PhoneNotice): Promise<void> {

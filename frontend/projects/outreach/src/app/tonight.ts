@@ -105,7 +105,7 @@ export class Tonight {
 
   protected readonly team = computed(() => this.shift.note()?.team);
   protected readonly formats = computed(
-    () => new Formats(this.language.getActiveLang(), this.shift.note()?.timezone ?? 'UTC'),
+    () => new Formats(this.language.activeLang(), this.shift.note()?.timezone ?? 'UTC'),
   );
   protected readonly cards = computed(() =>
     cardsOf(this.shift.tonight(), this.shift.entries(), this.shift.clock()),

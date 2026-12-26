@@ -4,7 +4,7 @@ from typing import Any
 
 from rest_framework import serializers
 
-from modules.volunteers.models import Outcome, Skill
+from modules.volunteers.models import Language, Outcome, Skill
 
 Plain = serializers.Serializer[Any]
 
@@ -29,10 +29,12 @@ class AskForShiftSerializer(Plain):
     name = serializers.CharField(max_length=80)
     email = serializers.EmailField()
     has_skill = serializers.BooleanField()
+    language = serializers.ChoiceField(choices=Language.choices, default=Language.ENGLISH)
 
 
 class NewLinkSerializer(Plain):
     email = serializers.EmailField()
+    language = serializers.ChoiceField(choices=Language.choices, default=Language.ENGLISH)
 
 
 class LinkSentSerializer(Plain):

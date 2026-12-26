@@ -106,7 +106,7 @@ export function boxWords(
 
 /** "Bus station, north door" next to "Bus station, ticket hall": the parts that differ. */
 export function whereItDiffers(mine: string, theirs: string): { same: string; other: string } {
-  const [a, b] = [mine.split(/(?<=, )/), theirs.split(/(?<=, )/)];
+  const [a, b] = [mine.split(/(?<=[,،] )/), theirs.split(/(?<=[,،] )/)];
   let equal = 0;
   while (equal < a.length && a[equal] === b[equal]) equal++;
   return { same: a.slice(0, equal).join(''), other: a.slice(equal).join('') };

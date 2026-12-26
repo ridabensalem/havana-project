@@ -9,6 +9,9 @@ import {
   Field,
   Icon,
   IconName,
+  Language,
+  LanguageCode,
+  Languages,
   markReadyAfterRender,
   Message,
   SectionHeading,
@@ -26,6 +29,7 @@ type Problem = 'wrong' | 'too_many' | 'offline';
     Checkbox,
     Field,
     Icon,
+    Languages,
     Message,
     ReactiveFormsModule,
     SectionHeading,
@@ -43,6 +47,7 @@ export class SignIn {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute).snapshot;
   private readonly draft = draftOf(this.route);
+  private readonly language = inject(Language);
   private busy = false;
 
   protected readonly demo = this.route.data['demo'] === true;
@@ -71,6 +76,10 @@ export class SignIn {
   constructor() {
     this.session.notice = null;
     markReadyAfterRender();
+  }
+
+  protected async speak(code: LanguageCode): Promise<void> {
+    if (!(await this.language.choose(code, 'signIn.pageTitle'))) this.problem.set('offline');
   }
 
   protected async submit(): Promise<void> {

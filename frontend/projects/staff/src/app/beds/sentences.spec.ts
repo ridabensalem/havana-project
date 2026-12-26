@@ -1,4 +1,4 @@
-import { Formats } from 'ui';
+import { fill, Formats } from 'ui';
 import { Waiting } from 'api';
 import english from '../../i18n/en.json';
 import { insideSentence, Translate, whyLine } from './sentences';
@@ -8,7 +8,7 @@ const t: Translate = (key, values = {}) => {
     .split('.')
     .reduce<unknown>((part, name) => (part as Record<string, unknown>)[name], english);
   if (typeof text !== 'string') throw new Error(`No sentence for ${key}`);
-  return text.replace(/{{(\w+)}}/g, (_, name: string) => String(values[name]));
+  return fill(text, values, 'en');
 };
 const formats = new Formats('en', 'UTC');
 const entry = (facts: Partial<Waiting>): Waiting => ({

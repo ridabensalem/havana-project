@@ -1,5 +1,5 @@
 import { GuestCopy, People, PersonRow, ReportShelter } from 'api';
-import { Formats } from 'ui';
+import { fill, Formats } from 'ui';
 import en from '../../i18n/en.json';
 import { copyFile } from '../guest-data/copy-file';
 import { topOf, waited } from '../reports/reports';
@@ -15,7 +15,7 @@ const t = (key: string, values: Record<string, unknown> = {}): string => {
     .split('.')
     .reduce<unknown>((at, part) => (at as Record<string, unknown> | undefined)?.[part], en);
   if (typeof text !== 'string') throw new Error(`No words for ${key}`);
-  return text.replace(/{{(\w+)}}/g, (_, name: string) => String(values[name]));
+  return fill(text, values, 'en');
 };
 const TODAY = '2026-12-25';
 const good = { ...NO_JOB, name: 'New', email: 'new@example.org', role: 'auditor' } as const;

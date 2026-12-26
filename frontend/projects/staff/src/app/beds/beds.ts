@@ -69,7 +69,7 @@ export class Beds {
   protected readonly outlines = [12, 8, 4, 4, 2].map((beds) => Array.from({ length: beds }));
   protected readonly mayRegister = computed(() => this.session.roles().includes('intake_worker'));
   protected readonly formats = computed(
-    () => new Formats(this.transloco.getActiveLang(), this.store.board()?.site.timezone ?? 'UTC'),
+    () => new Formats(this.transloco.activeLang(), this.store.board()?.site.timezone ?? 'UTC'),
   );
   protected readonly tileLabel = tileLabel;
 

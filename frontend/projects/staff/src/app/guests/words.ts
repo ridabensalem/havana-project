@@ -16,7 +16,7 @@ export function matchText(t: Translate, formats: Formats, match: Match): string 
     about.push(t(`newGuest.match.${key}`, { year: match.birth_year }));
   }
   if (match.speaks) about.push(t('newGuest.match.speaks', { language: match.speaks }));
-  const parts = [about.join(', ') + '.'];
+  const parts = [about.join(t('comma')) + '.'];
   if (match.here) parts.push(t(`newGuest.match.${match.here}`));
   if (match.last_stay) {
     const { site, on } = match.last_stay;
@@ -47,14 +47,16 @@ export function goodText(t: Translate, formats: Formats, suggestion: Suggestion)
     t(`newGuest.good.${code}`, { value, beds: formats.list(labels(suggestion)) });
   const together = suggestion.good.filter(({ code }) => !OWN_SENTENCE.includes(code)).map(say);
   const alone = suggestion.good.filter(({ code }) => OWN_SENTENCE.includes(code)).map(say);
-  const all = [...(together.length ? [together.join(', ')] : []), ...alone];
+  const all = [...(together.length ? [together.join(t('comma'))] : []), ...alone];
   if (!all.length) return t('newGuest.good.nothing', { room: suggestion.room });
   return all.map(sentence).join(' ');
 }
 
 export function badText(t: Translate, { bad }: Suggestion): string {
   if (!bad.length) return t('newGuest.bad.nothing');
-  return sentence(bad.map(({ code, value }) => t(`newGuest.bad.${code}`, { value })).join(', '));
+  return sentence(
+    bad.map(({ code, value }) => t(`newGuest.bad.${code}`, { value })).join(t('comma')),
+  );
 }
 
 export function consentUntil(

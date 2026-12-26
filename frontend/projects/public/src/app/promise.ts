@@ -95,7 +95,7 @@ export class PromisePage {
   }
 
   protected lastDay(done: Promised): string {
-    return new Formats('en', 'UTC').fullDate(done.until);
+    return new Formats(this.t('code'), 'UTC').fullDate(done.until);
   }
 
   protected async send(need: PublicNeed): Promise<void> {

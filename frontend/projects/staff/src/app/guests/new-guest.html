@@ -140,7 +140,7 @@
               ><strong>{{ t('newGuest.consent.what.' + option.purpose) }}</strong
               ><br /><span class="who">{{
                 t('newGuest.consent.who.' + option.recipient, {
-                  n: shelters(t, store.options()?.shelters ?? 0),
+                  n: store.options()?.shelters ?? 0,
                 })
               }}</span></span
             >

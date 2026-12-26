@@ -4017,6 +4017,14 @@
                     },
                     "has_skill": {
                         "type": "boolean"
+                    },
+                    "language": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/LanguageEnum"
+                            }
+                        ],
+                        "default": "en"
                     }
                 },
                 "required": [
@@ -6093,6 +6101,15 @@
                     "timezone"
                 ]
             },
+            "LanguageEnum": {
+                "enum": [
+                    "en",
+                    "ar",
+                    "fr"
+                ],
+                "type": "string",
+                "description": "* `en` - English\n* `ar` - Arabic\n* `fr` - French"
+            },
             "LastStay": {
                 "type": "object",
                 "properties": {
@@ -6562,6 +6579,14 @@
                     "email": {
                         "type": "string",
                         "format": "email"
+                    },
+                    "language": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/LanguageEnum"
+                            }
+                        ],
+                        "default": "en"
                     }
                 },
                 "required": [

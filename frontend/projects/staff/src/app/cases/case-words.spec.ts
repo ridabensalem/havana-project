@@ -1,4 +1,4 @@
-import { Formats } from 'ui';
+import { fill, Formats } from 'ui';
 import { CasePlan, GoalShown, StepShown } from 'api';
 import en from '../../i18n/en.json';
 import { aboutText, dayText, openedAt, stageNote, stepDate, summary } from './case-words';
@@ -9,7 +9,7 @@ const t = (key: string, values: Record<string, unknown> = {}): string => {
   const text = key
     .split('.')
     .reduce<unknown>((at, part) => (at as Record<string, unknown>)[part], en);
-  return String(text).replace(/{{(\w+)}}/g, (_, name: string) => String(values[name]));
+  return fill(String(text), values, 'en');
 };
 const formats = new Formats('en', 'UTC');
 const step = (text: string, more: Partial<StepShown> = {}): StepShown => ({

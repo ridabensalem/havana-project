@@ -1,0 +1,208 @@
+{
+  "$draft": "Draft made by a machine. A native speaker has not read it yet. See docs/TRANSLATIONS-TO-CHECK.md.",
+  "comma": ", ",
+  "name": "Havana Home Residence",
+  "about": "Voyez ce qu’il faut à nos centres maintenant, promettez quelque chose ou offrez une soirée. Un projet de démonstration avec des données inventées.",
+  "language": "Langue",
+  "code": "fr",
+  "title": {
+    "home": "Havana Home Residence : un lit au chaud ce soir, puis un chez-soi",
+    "shift": "Prendre un service",
+    "myShifts": "Vos services, Havana Home Residence",
+    "give": "Promettre quelque chose",
+    "of": "{{name}}, Havana Home Residence"
+  },
+  "menu": {
+    "main": "Menu principal",
+    "give": "Donner",
+    "volunteer": "Aider",
+    "gift": "Suivre un don"
+  },
+  "footer": {
+    "invented": "Havana Home Residence est un projet de démonstration. Toutes les personnes et tous les chiffres sont inventés.",
+    "staff": "Connexion du personnel"
+  },
+  "hero": {
+    "heading": "Un lit au chaud ce soir. Puis un chez-soi.",
+    "text": "Nous donnons aux personnes sans logement un lit, deux repas chauds par jour et de l’aide pour trouver leur propre logement.",
+    "needs": "Voir ce qu’il faut",
+    "shifts": "Offrir une soirée",
+    "house": "Une maison la nuit, avec quelques fenêtres allumées"
+  },
+  "bed": {
+    "need": "Vous avez besoin d’un lit ce soir ?",
+    "call": "Appelez le",
+    "anyHour": ", à toute heure. Aucun document n’est demandé."
+  },
+  "call": "Appelez le",
+  "when": "{{day}}, de {{from}} à {{to}}",
+  "needs": {
+    "heading": "Ce qu’il faut aux centres maintenant",
+    "intro": "Cette liste vient directement de notre réserve et change quand quelque chose manque.",
+    "text": "Il faut {{needed}}, {{promised}} promis",
+    "share": "{{promised}} promis sur {{needed}}",
+    "promise": "En promettre",
+    "promiseOf": "En promettre : {{name}}",
+    "none": "Rien ne manque aujourd’hui.",
+    "noneHint": "Revenez voir dans quelques jours.",
+    "failed": "Nous n’avons pas pu charger cette liste."
+  },
+  "unit": {
+    "name": {
+      "kg": "kg",
+      "litres": "litres",
+      "loaves": "pains",
+      "tins": "boîtes",
+      "pairs": "paires"
+    },
+    "amount": {
+      "kg": "{{n}} kg",
+      "litres": "{n, plural, one {{{n}} litre} other {{{n}} litres}}",
+      "loaves": "{n, plural, one {{{n}} pain} other {{{n}} pains}}",
+      "tins": "{n, plural, one {{{n}} boîte} other {{{n}} boîtes}}",
+      "pairs": "{n, plural, one {{{n}} paire} other {{{n}} paires}}"
+    }
+  },
+  "shifts": {
+    "heading": "Des soirées qui cherchent de l’aide",
+    "take": "Prendre ce service",
+    "takeWhat": "Prendre ce service : {{name}}, {{day}}",
+    "none": "Il y a assez de monde pour toutes les soirées.",
+    "noneHint": "Les nouvelles soirées apparaissent ici.",
+    "failed": "Nous n’avons pas pu charger les soirées."
+  },
+  "shift": {
+    "places": "{n, plural, one {{{n}} place libre} other {{{n}} places libres}}",
+    "where": "{{when}}, à {{site}}."
+  },
+  "skill": {
+    "none": "Sans expérience",
+    "food_hygiene": "Certificat d’hygiène alimentaire",
+    "driving": "Permis de conduire et formation"
+  },
+  "have": {
+    "food_hygiene": "J’ai un certificat d’hygiène alimentaire",
+    "driving": "J’ai le permis de conduire et la formation",
+    "bring": "Apportez-le. Nous le regardons à votre première venue.",
+    "missing": "Ce service le demande. Cochez la case si vous l’avez, ou choisissez un autre service."
+  },
+  "bring": {
+    "food_hygiene": "Apportez votre certificat d’hygiène alimentaire",
+    "driving": "Apportez votre permis de conduire"
+  },
+  "form": {
+    "name": "Votre nom",
+    "nameMissing": "Écrivez votre nom.",
+    "email": "Votre e-mail",
+    "emailMissing": "Écrivez votre e-mail, par exemple mina@example.org.",
+    "privacy": "Votre nom et votre e-mail servent seulement pour vos services. Nous les effaçons 30 jours après le dernier."
+  },
+  "sent": {
+    "heading": "Regardez vos e-mails",
+    "text": "Ce service n’est pas encore à vous. Ouvrez le lien de notre e-mail dans l’heure.",
+    "to": "Nous avons envoyé le lien à {{email}}. Pas d’e-mail ? Regardez dans les indésirables, ou reprenez le service."
+  },
+  "demo": {
+    "noEmail": "Ceci est une démo et n’envoie pas d’e-mail",
+    "byEmail": "Avec une vraie adresse, le lien arrive seulement par e-mail.",
+    "open": "Ouvrir le lien ici"
+  },
+  "full": {
+    "justNow": "Quelqu’un d’autre vient de prendre la dernière place. Ce service n’est pas à vous.",
+    "enough": "Il y a assez de monde pour ce service.",
+    "others": "Ces soirées cherchent encore de l’aide :"
+  },
+  "news": {
+    "taken": "{{name}} : ce service est à vous.",
+    "clash": "{{name}} : ce service n’est pas à vous. Vous en avez un autre en même temps.",
+    "full": "{{name}} : ce service n’est pas à vous. Quelqu’un d’autre a pris la dernière place.",
+    "over": "{{name}} : ce service n’est pas à vous. Il n’a plus lieu."
+  },
+  "mine": {
+    "heading": "Vos services",
+    "hello": "Bonjour {{name}}. Merci d’offrir vos soirées.",
+    "cannot": "Je ne peux pas venir",
+    "cannotWhat": "Je ne peux pas venir : {{name}}",
+    "sure": "Rendre ce service ?",
+    "sureHint": "Quelqu’un d’autre pourra alors le prendre.",
+    "yes": "Oui, le rendre",
+    "keep": "Le garder",
+    "cancelled": "Ce service est annulé.",
+    "cancelledHint": "Vous n’avez pas besoin de venir.",
+    "none": "Vous n’avez pas de service pour le moment.",
+    "another": "Prendre un autre service",
+    "key": "Gardez le lien de notre e-mail. C’est votre clé pour cette page, alors ne le partagez pas."
+  },
+  "old": {
+    "heading": "Ce lien ne marche plus",
+    "text": "Un lien de nos e-mails marche une heure avant que vous l’ouvriez, puis jusqu’à 30 jours après votre dernier service.",
+    "new": "Recevoir un nouveau lien",
+    "ifKnown": "Si nous connaissons cette adresse, nous vous envoyons un nouveau lien.",
+    "send": "Envoyez-moi un nouveau lien",
+    "sent": "Si nous connaissons cette adresse, le lien est en route."
+  },
+  "promise": {
+    "heading": "Promettre : {{name}}",
+    "howMany": "Combien pouvez-vous en apporter ?",
+    "howMuch": "Combien pouvez-vous en apporter, en {{unit}} ?",
+    "how": "Comment ça marche",
+    "now": "Vous promettez maintenant. Pas besoin de nom.",
+    "bringThem": "Vous les apportez dans les 7 jours, entre 9:00 et 18:00.",
+    "bringIt": "Vous l’apportez dans les 7 jours, entre 9:00 et 18:00.",
+    "withoutThem": "Si rien n’arrive en 7 jours, nous demandons à d’autres.",
+    "withoutIt": "Si rien n’arrive en 7 jours, nous demandons à d’autres.",
+    "clean": "Neufs ou propres, s’il vous plaît. Appelez le",
+    "closed": "Fermé et avant sa date, s’il vous plaît. Appelez le",
+    "send": "Promettre {{what}}",
+    "only": "Promettre",
+    "one": "1",
+    "counted": "{{amount}} {{name}}",
+    "measured": "{{amount}} de {{name}}",
+    "writeNumber": "Écrivez un nombre entier, par exemple 5.",
+    "tooMany": "C’est plus que ce qu’il faut. Il manque encore {{left}}.",
+    "enough": "Nous en avons assez maintenant.",
+    "enoughHint": "Merci. La liste montre ce qu’il faut encore."
+  },
+  "thanks": {
+    "heading": "Merci",
+    "text": "Nous comptons sur vous : {{what}}.",
+    "number": "Votre numéro est {{code}}",
+    "bringThem": "Apportez-les avant le {{day}} et dites ce numéro à la porte.",
+    "bringIt": "Apportez-le avant le {{day}} et dites ce numéro à la porte.",
+    "whereThem": "et nous vous disons où les apporter.",
+    "whereIt": "et nous vous disons où l’apporter.",
+    "changed": "Vos projets ont changé ? Alors vous n’avez rien à faire. Après 7 jours, nous demandons à d’autres.",
+    "back": "Retour à la liste"
+  },
+  "gift": {
+    "heading": "Suivre votre don",
+    "text": "Tapez le numéro de votre reçu pour voir ce qu’il a payé. Nous ne montrons jamais qui l’a reçu.",
+    "number": "Numéro du reçu",
+    "example": "Par exemple HH-2048",
+    "show": "Voir mon don",
+    "given": "{{euros}} euros, donnés le {{day}}",
+    "paidFor": "Votre don a payé :",
+    "part": "{{what}}, {{euros}} euros",
+    "dinners": "C’est une partie d’environ {n, plural, one {{{n}} dîner} other {{{n}} dîners}}.",
+    "problem": {
+      "empty": "Tapez le numéro de votre reçu.",
+      "not_found": "Nous ne connaissons pas ce numéro. Regardez encore votre reçu. Il commence par HH.",
+      "throttled": "Vous avez essayé beaucoup de numéros. Attendez une minute et réessayez.",
+      "failed": "Nous n’avons pas eu de réponse. Vérifiez votre connexion et réessayez."
+    }
+  },
+  "notSent": {
+    "heading": "Pas encore envoyé",
+    "text": "Nous n’avons pas eu de réponse. Laissez cette page ouverte. Nous réessayons au retour de la connexion."
+  },
+  "problem": {
+    "no_email": "Nous ne pouvons pas envoyer d’e-mails maintenant. Appelez-nous.",
+    "throttled": "Vous avez envoyé beaucoup de formulaires. Attendez une heure et réessayez.",
+    "invalid": "Quelque chose ne va pas dans le formulaire. Vérifiez votre nom et votre e-mail.",
+    "other": "Cela n’a pas marché. Réessayez."
+  },
+  "opening": "Un instant.",
+  "failed": "Nous n’avons pas pu charger cette page.",
+  "checkConnection": "Vérifiez votre connexion.",
+  "tryAgain": "Réessayer"
+}

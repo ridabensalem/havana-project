@@ -72,7 +72,7 @@ export class Compare {
   private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
 
   protected readonly formats = computed(
-    () => new Formats(this.language.getActiveLang(), this.shift.note()?.timezone ?? 'UTC'),
+    () => new Formats(this.language.activeLang(), this.shift.note()?.timezone ?? 'UTC'),
   );
   protected readonly sides = computed(() => {
     const found = this.shift.conflictOf(this.id);
@@ -109,7 +109,7 @@ export class Compare {
   protected gifts(t: Translate, gave: readonly string[]): string {
     const names = gave.map((gift) => t(`gift.${gift}`));
     if (!names.length) return t('compare.nothing');
-    return [names[0], ...names.slice(1).map((name) => name.toLowerCase())].join(', ');
+    return [names[0], ...names.slice(1).map((name) => name.toLowerCase())].join(t('comma'));
   }
 
   protected async keep(side: 'mine' | 'theirs'): Promise<void> {

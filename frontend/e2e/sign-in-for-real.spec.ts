@@ -82,9 +82,9 @@ for (const [button, address, menu] of [
     await page.getByRole('button', { name: button }).focus();
     await page.keyboard.press('Enter');
     await page.waitForURL(`**${address}`);
-    await expect(page.locator('nav a')).toHaveText([...menu]);
+    await expect(page.locator('nav .items a')).toHaveText([...menu]);
     await page.reload();
-    await expect(page.locator('nav a'), 'still signed in').toHaveText([...menu]);
+    await expect(page.locator('nav .items a'), 'still signed in').toHaveText([...menu]);
     expect(new URL(page.url()).pathname).toBe(address);
     await page.getByRole('button', { name: 'Sign out' }).click();
     await expect(page).toHaveURL(/\/staff\/sign-in$/);

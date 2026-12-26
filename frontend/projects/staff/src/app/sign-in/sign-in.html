@@ -1,5 +1,6 @@
 <ng-container *transloco="let t">
   <hh-sign-in-frame [heading]="t('signIn.heading')" [next]="t('signIn.next')">
+    <hh-languages [label]="t('language.heading')" (chosen)="speak($event)" />
     @if (problem(); as problem) {
       <hh-message kind="problem" icon="warning">{{ t('signIn.problem.' + problem) }}</hh-message>
     } @else if (notice(); as notice) {

@@ -116,9 +116,9 @@ export class PinPage {
   protected readonly waiting = computed(() => {
     const note = this.shift.note();
     const n = this.shift.unsent();
-    const formats = new Formats(this.language.getActiveLang(), note?.timezone ?? 'UTC');
+    const formats = new Formats(this.language.activeLang(), note?.timezone ?? 'UTC');
     return {
-      key: n > 1 ? 'pin.waiting' : `pin.waiting${n}`,
+      key: n ? 'pin.waiting' : 'pin.waiting0',
       values: {
         n,
         team: note?.team ?? this.language.translate('pin.noTeam'),
@@ -172,9 +172,7 @@ export class PinPage {
       <main class="body night">
         <h1>{{ t('pin.forgotHeading') }}</h1>
         @if (shift.unsent(); as n) {
-          <hh-message kind="problem" icon="warning">{{
-            t(n > 1 ? 'pin.lost' : 'pin.lost1', { n })
-          }}</hh-message>
+          <hh-message kind="problem" icon="warning">{{ t('pin.lost', { n }) }}</hh-message>
           <p>{{ t('pin.tryFirst') }}</p>
         }
         <p>{{ t('pin.startAgain') }}</p>

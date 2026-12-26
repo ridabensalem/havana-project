@@ -16,6 +16,7 @@ from modules.core import clock, rls
 from modules.donations.models import Pledge
 from modules.guests.models import Guest, Household
 from modules.kitchen.models import Batch, Item, StockMovement
+from modules.volunteers.emails import EMAILS
 from modules.volunteers.models import Link, Shift, Signup, Volunteer
 from modules.volunteers.services import forget_volunteers
 from testing import send, signed_in
@@ -359,6 +360,43 @@ class TestEmail:
         assert message.to == ["quillon@example.org"]
         key = re.search(r"/my-shifts#(\S+)", message.body)[1]
         assert press(key).json()["news"]["outcome"] == "taken"
+
+    @pytest.mark.parametrize(
+        ("language", "start", "words"),
+        [("en", "", "not yours yet"), ("ar", "/ar", "ليست لك بعد"), ("fr", "/fr", "pas encore")],
+    )
+    def test_the_email_speaks_the_language_of_the_form(
+        self, world, settings, django_capture_on_commit_callbacks, language, start, words
+    ):
+        settings.EMAIL_HOST = "mail.example.org"
+        found = shift(world, "Serve {link} dinner")
+        with django_capture_on_commit_callbacks(execute=True):
+            ask(found, language=language)
+        (message,) = mail.outbox
+        assert words in message.body
+        assert "Serve {link} dinner" in message.body
+        assert f"{settings.PUBLIC_URL}{start}/my-shifts#" in message.body
+
+        # Later emails come in the same language, although nobody is there to say which one.
+        key = re.search(r"/my-shifts#(\S+)", message.body)[1]
+        press(key)
+        manager = signed_in(world.staff(Role.SHELTER_MANAGER))
+        with django_capture_on_commit_callbacks(execute=True):
+            send(manager, "POST", f"shifts/{found.pk}/cancel")
+        assert mail.outbox[1].subject == EMAILS[language].cancelled_subject
+
+    def test_an_unknown_language_is_refused(self, world, settings):
+        settings.EMAIL_HOST = "mail.example.org"
+        assert ask(shift(world), language="xx").status_code == 400
+
+    def test_every_email_has_the_same_parts(self):
+        for texts in EMAILS.values():
+            for text in vars(texts).values():
+                assert text.strip()
+            assert "{link}" in texts.shift_text
+            assert "{shift}" in texts.shift_text
+            assert "{link}" in texts.own_text
+            assert "{shift}" in texts.cancelled_text
 
     def test_one_address_does_not_get_many_emails(
         self, world, settings, django_capture_on_commit_callbacks

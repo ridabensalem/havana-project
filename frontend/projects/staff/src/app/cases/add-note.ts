@@ -105,8 +105,13 @@ import { CaseHeading, NotLoaded } from './parts';
               </p>
               @for (note of plan.notes; track note.id) {
                 <div class="note">
-                  <strong>{{ note.by }}, {{ formats().dayOfMonth(note.written_at) }}</strong>
-                  <p>{{ note.text }}</p>
+                  <strong
+                    ><bdi>{{ note.by }}</bdi
+                    >{{ t('comma') }}{{ formats().dayOfMonth(note.written_at) }}</strong
+                  >
+                  <p>
+                    <bdi>{{ note.text }}</bdi>
+                  </p>
                   @if (note.mine) {
                     <div class="actions">
                       <a

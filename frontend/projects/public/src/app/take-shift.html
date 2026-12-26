@@ -97,7 +97,9 @@
             <ul class="links">
               @for (other of others(); track other.code) {
                 <li>
-                  <a [href]="'/shifts/' + other.code">{{ other.name }}, {{ shortDay(other) }}</a>
+                  <a [href]="start + 'shifts/' + other.code"
+                    >{{ other.name }}{{ t('comma') }}{{ shortDay(t, other) }}</a
+                  >
                 </li>
               }
             </ul>

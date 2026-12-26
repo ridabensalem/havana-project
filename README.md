@@ -8,7 +8,7 @@ A management system for homeless shelters:
 
 This is a portfolio project. **All people and data are invented.** Never add real guest records.
 
-It is being built step by step from [docs/PROMPTS.md](docs/PROMPTS.md). **Done so far: steps 1 to 12.** A guest can be registered, get a bed, check in and check out, and make a plan with a case worker. The kitchen knows how much to cook. Visitors see what is needed, promise something or take a shift. Outreach teams write down whom they meet and ask for a bed, also without a connection. Managers and auditors see reports, and an admin looks after staff and shelters.
+It is being built step by step from [docs/PROMPTS.md](docs/PROMPTS.md). **Done so far: steps 1 to 13.** A guest can be registered, get a bed, check in and check out, and make a plan with a case worker. The kitchen knows how much to cook. Visitors see what is needed, promise something or take a shift. Outreach teams write down whom they meet and ask for a bed, also without a connection. Managers and auditors see reports, and an admin looks after staff and shelters. All three apps speak English, Arabic and French. The Arabic and French texts are drafts that [a native speaker still has to check](docs/TRANSLATIONS-TO-CHECK.md).
 
 ## What works now
 

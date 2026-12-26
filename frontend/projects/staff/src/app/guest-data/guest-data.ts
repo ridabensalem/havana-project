@@ -335,7 +335,7 @@ export class GuestDataPage {
     const params = { slug: this.site, who_id: guest.id };
     const done = await this.copying.run(() => this.api.invoke(copyGuestData, params));
     if (!done) return;
-    const text = copyFile(done.answer, this.own.t, this.formats(), this.transloco.getActiveLang());
+    const text = copyFile(done.answer, this.own.t, this.formats(), this.transloco.activeLang());
     const address = URL.createObjectURL(new Blob([text], { type: 'text/html' }));
     const link = this.document.createElement('a');
     link.href = address;

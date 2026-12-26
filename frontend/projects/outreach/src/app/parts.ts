@@ -55,15 +55,15 @@ export class Connection {
     const needs = shift.needsPerson();
     if (shift.signedOut()) return { icon: 'warning', key: 'signedOut', n: all } as const;
     if (!shift.online()) {
-      const key = this.writing() ? 'offline0' : all > 1 ? 'offline' : all ? 'offline1' : 'offline0';
+      const key = this.writing() ? 'offline0' : all ? 'offline' : 'offline0';
       return { icon: 'offline', key, n: all } as const;
     }
-    if (needs) return { icon: 'warning', key: needs > 1 ? 'needs' : 'needs1', n: needs } as const;
-    if (real) return { icon: 'clock', key: real > 1 ? 'sending' : 'sending1', n: real } as const;
+    if (needs) return { icon: 'warning', key: 'needs', n: needs } as const;
+    if (real) return { icon: 'clock', key: 'sending', n: real } as const;
     const missing = shift.notStored();
     if (missing === 'missing') return { icon: 'warning', key: 'cannot', n: 0 } as const;
     if (missing) return { icon: 'clock', key: 'notReady', n: 0 } as const;
-    if (all) return { icon: 'check', key: all > 1 ? 'examples' : 'example1', n: all } as const;
+    if (all) return { icon: 'check', key: 'examples', n: all } as const;
     return { icon: 'check', key: 'sent', n: 0 } as const;
   });
 }
@@ -72,10 +72,16 @@ export class Connection {
 @Component({
   selector: 'hh-night',
   imports: [Logo, TranslocoDirective],
-  template: '<hh-logo *transloco="let t">{{ t("brand") }}</hh-logo>',
+  template: `
+    <hh-logo *transloco="let t">{{ t('brand') }}</hh-logo>
+    <ng-content />
+  `,
   styles: `
     :host {
-      display: block;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
       padding: 26px 20px;
       background: var(--night);
       color: var(--surface);

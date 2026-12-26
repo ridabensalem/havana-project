@@ -11,7 +11,7 @@ import { KitchenNotLoaded } from '../kitchen/kitchen-not-loaded';
 
 /** "1 bed" or "30 beds" */
 export function counted(t: Translate, what: 'beds' | 'rooms' | 'closed', n: number): string {
-  return t(`shelters.${what}${n === 1 ? '1' : ''}`, { n });
+  return t(`shelters.${what}`, { n });
 }
 
 /** "5 rooms, 30 beds" */

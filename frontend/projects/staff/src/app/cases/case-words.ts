@@ -39,24 +39,21 @@ export function aboutText(t: Translate, formats: Formats, plan: CasePlan): strin
   return parts.join('. ') + '.';
 }
 
-/** Only steps that say so are visits. Another step about housing is not one. */
-function visits(t: Translate, goal: GoalShown | undefined): number {
-  const word = t('cases.visitWord').toLowerCase();
-  const isVisit = (step: StepShown) =>
-    !step.done_on && step.due && step.text.toLowerCase().startsWith(word);
-  return goal?.steps.filter(isVisit).length ?? 0;
-}
+/** What staff type for a visit, in any language of this app. The reader may use another one. */
+const VISIT = /^(visit|زيارة|زور|نزور)/i;
 
-function counted(t: Translate, key: string, n: number): string {
-  return t(`${key}${n < 3 ? String(n) : 'Many'}`, { n });
+/** Only steps that say so are visits. Another step about housing is not one. */
+function visits(goal: GoalShown | undefined): number {
+  const isVisit = (step: StepShown) => !step.done_on && step.due && VISIT.test(step.text.trim());
+  return goal?.steps.filter(isVisit).length ?? 0;
 }
 
 export function summary(t: Translate, goal: GoalShown, name: string): string {
   const all = goal.steps.length;
   const done = goal.steps.filter((step) => step.done_on).length;
   if (!all) return t('cases.noSteps');
-  const planned = goal.area === 'housing' ? visits(t, goal) : 0;
-  if (planned) return counted(t, 'cases.visits', planned);
+  const planned = goal.area === 'housing' ? visits(goal) : 0;
+  if (planned) return t('cases.visits', { n: planned });
   if (done) return t('cases.done', { done, all });
   const noDates = goal.steps.every((step) => !step.due);
   return goal.area === 'family' && noDates ? t('cases.choice', { name }) : t('cases.notStarted');
@@ -71,7 +68,7 @@ export function stageNote(t: Translate, plan: CasePlan, stage: CaseStage): strin
   if (stageDone(plan, stage)) return t('cases.stageDone');
   if (stage === 'home_found') {
     const housing = plan.goals.find((goal) => goal.area === 'housing');
-    return counted(t, 'cases.flats', visits(t, housing));
+    return t('cases.flats', { n: visits(housing) });
   }
   return t(`cases.stageNote.${stage}`);
 }

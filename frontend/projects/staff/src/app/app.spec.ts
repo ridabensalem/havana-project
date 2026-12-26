@@ -17,7 +17,7 @@ describe('Staff app', () => {
   let http: HttpTestingController;
   const page = () => fixture.nativeElement as HTMLElement;
   const url = () => TestBed.inject(Router).url;
-  const menu = () => [...page().querySelectorAll('nav a')].map((a) => a.textContent?.trim());
+  const menu = () => [...page().querySelectorAll('nav .items a')].map((a) => a.textContent?.trim());
 
   /** Answers the next request for this address, once the app has sent it. */
   async function answer(address: string, body: object, status = 200): Promise<void> {

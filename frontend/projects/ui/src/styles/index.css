@@ -30,6 +30,11 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
+/* A note in English inside an Arabic page keeps its full stop at the end, and the other way round. */
+textarea {
+  unicode-bidi: plaintext;
+}
+
 /* The root element adds no box of its own. */
 hh-root {
   display: contents;

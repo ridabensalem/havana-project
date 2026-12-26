@@ -258,6 +258,11 @@ export const routes: Routes = [
         ],
       })),
       {
+        path: 'language',
+        title: title('language.heading'),
+        loadComponent: () => import('./language').then((m) => m.LanguagePage),
+      },
+      {
         path: WELCOME,
         title: title('menu.welcome'),
         data: { label: 'menu.welcome' },

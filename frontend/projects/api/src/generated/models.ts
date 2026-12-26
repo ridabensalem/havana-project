@@ -100,6 +100,7 @@ export type { Keeping } from './models/keeping';
 export type { KeepingForm } from './models/keeping-form';
 export type { Kitchen } from './models/kitchen';
 export type { KitchenSite } from './models/kitchen-site';
+export type { LanguageEnum } from './models/language-enum';
 export type { LastStay } from './models/last-stay';
 export type { LinkKey } from './models/link-key';
 export type { LinkSent } from './models/link-sent';

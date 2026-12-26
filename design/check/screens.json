@@ -165,6 +165,7 @@
     { "id": "outreach-conflict", "route": "/outreach/contacts/example/compare?draft=demo&state=conflict", "persona": "samir", "at": ["phone"], "states": { "start": [] } },
     { "id": "outreach-sign-out", "route": "/outreach/sign-out?draft=demo&state=sent", "persona": "samir", "at": ["phone"], "states": { "start": [] } },
     { "id": "outreach-sign-out-unsent", "route": "/outreach/sign-out?draft=demo&state=unsent", "persona": "samir", "at": ["phone"], "states": { "start": [] } },
-    { "id": "outreach-staff-asked", "route": "/staff/beds?draft=demo&state=outreach-asked", "persona": "helena", "at": ["console", "phone"], "states": { "start": [] } }
+    { "id": "outreach-staff-asked", "route": "/staff/beds?draft=demo&state=outreach-asked", "persona": "helena", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "language", "route": "/staff/language", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } }
   ]
 }

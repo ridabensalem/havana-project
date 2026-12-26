@@ -56,7 +56,7 @@ export function grouped(today: string, items: readonly Reminder[]): Group[] {
           <section hhCard>
             @if (group.name === 'late') {
               <hh-message kind="problem" icon="warning">{{
-                t(group.items.length === 1 ? 'reminders.late1' : 'reminders.lateMany', {
+                t('reminders.late', {
                   n: group.items.length,
                 })
               }}</hh-message>
@@ -73,10 +73,11 @@ export function grouped(today: string, items: readonly Reminder[]): Group[] {
                     (change)="tick(item, $event)"
                   />
                   <span class="text"
-                    ><strong>{{ item.text }}</strong
+                    ><strong
+                      ><bdi>{{ item.text }}</bdi></strong
                     ><br /><span class="muted"
                       ><a [routerLink]="['/cases', item.case]">{{ item.guest }}</a
-                      >, {{ t('cases.area.' + item.area) }}</span
+                      >{{ t('comma') }}{{ t('cases.area.' + item.area) }}</span
                     ></span
                   >
                   <span class="date">{{
@@ -94,7 +95,7 @@ export function grouped(today: string, items: readonly Reminder[]): Group[] {
                       ><strong>{{ t('reminders.ask', { to: item.text }) }}</strong></a
                     ><br /><span class="muted"
                       ><a [routerLink]="['/cases', item.case]">{{ item.guest }}</a
-                      >, {{ t('cases.area.' + item.area) }}</span
+                      >{{ t('comma') }}{{ t('cases.area.' + item.area) }}</span
                     ></span
                   >
                   <span class="date">{{ formats().shortDate(item.due) }}</span>

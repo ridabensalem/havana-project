@@ -16,7 +16,13 @@ import { Session } from './session';
     <ng-container *transloco="let t">
       @if (session.me(); as me) {
         <hh-shell
-          [text]="{ brand: t('brandLines'), menu: t('menu.label'), signOut: t('menu.signOut') }"
+          [text]="{
+            brand: t('brandLines'),
+            menu: t('menu.label'),
+            signOut: t('menu.signOut'),
+            settings: t('language.heading'),
+          }"
+          settings="/language"
           [menu]="menu(t)"
           [name]="me.name"
           [role]="t('role.' + role())"

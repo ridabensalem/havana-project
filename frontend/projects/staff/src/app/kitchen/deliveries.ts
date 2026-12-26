@@ -62,7 +62,8 @@ import { amountText, deliveryText, problemKey } from './kitchen-words';
               {{ day.today ? t('kitchen.today') : formats().day(day.items[0]?.at ?? '') }}
             </h2>
             @for (item of day.items; track item.id) {
-              @let what = item.item + ', ' + amountText(t, formats(), item.amount, item.unit);
+              @let amount = amountText(t, formats(), item.amount, item.unit);
+              @let what = t('kitchen.itemAmount', { item: item.item, amount });
               <div class="row">
                 <div>
                   <strong [class.crossed]="item.taken_back_at">{{ what }}</strong>

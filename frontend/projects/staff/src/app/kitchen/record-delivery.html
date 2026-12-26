@@ -59,7 +59,7 @@
                 }}<select (change)="chooseUnit($event)">
                   @for (unit of units; track unit) {
                     <option [value]="unit" [selected]="form().unit === unit">
-                      {{ t('kitchen.unit.many.' + unit) }}
+                      {{ t('kitchen.unit.name.' + unit) }}
                     </option>
                   }
                 </select></label
@@ -88,7 +88,7 @@
             <label hhField
               >{{
                 unitOf(data.items)
-                  ? t('kitchen.howMuchIn', { unit: t('kitchen.unit.many.' + unitOf(data.items)) })
+                  ? t('kitchen.howMuchIn', { unit: t('kitchen.unit.name.' + unitOf(data.items)) })
                   : t('kitchen.howMuch')
               }}<input
                 hhInput

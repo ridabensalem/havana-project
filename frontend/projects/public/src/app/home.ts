@@ -15,7 +15,7 @@ import {
 } from 'api';
 import { Button, Field, Formats, House, markReadyWhen, Message, TextInput } from 'ui';
 import { NotLoaded, SiteHeader } from './parts';
-import { neededText, placesLeft, shelterPhone, shortDay, shortWhen } from './words';
+import { neededText, placesLeft, shelterPhone, shortDay, shortWhen, translator } from './words';
 
 /** The build writes this page as HTML. The two lists come after it opened. */
 @Component({
@@ -37,6 +37,7 @@ import { neededText, placesLeft, shelterPhone, shortDay, shortWhen } from './wor
 })
 export class Home {
   private readonly api = inject(Api);
+  private readonly t = translator();
   protected readonly phone = shelterPhone();
   /** Null while they are on their way. */
   protected readonly needs = signal<readonly PublicNeed[] | null>(null);
@@ -101,7 +102,7 @@ export class Home {
   }
 
   protected giftDate(gift: Receipt): string {
-    return new Formats('en', 'UTC').date(gift.given_on);
+    return new Formats(this.t('code'), 'UTC').date(gift.given_on);
   }
 
   protected async showGift(): Promise<void> {

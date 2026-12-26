@@ -8,7 +8,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { draftOf, Gift } from 'api';
 import { Button, Checkbox, Chip, Field, Icon, markReadyWhen, Message, TextInput } from 'ui';
 import { focusLater } from './focus';
@@ -93,7 +93,7 @@ export class ContactPage {
     }
     // `state=empty` is the form as it really opens.
     if (this.draft && this.draft.state !== 'empty' && !this.id) {
-      this.place.set('Bus station, north door');
+      this.place.set(inject(TranslocoService).translate('contact.example'));
       this.gave.set(['hot_drink', 'blanket']);
       this.wantsBed.set(true);
       if (this.draft.state === 'sent') this.saved.set('example');

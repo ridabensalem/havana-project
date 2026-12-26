@@ -78,7 +78,7 @@ export class ArrivalsPage {
     'not_said',
   ];
   protected readonly formats = computed(
-    () => new Formats(this.transloco.getActiveLang(), this.store.lists()?.site.timezone ?? 'UTC'),
+    () => new Formats(this.transloco.activeLang(), this.store.lists()?.site.timezone ?? 'UTC'),
   );
   protected readonly nameOf = nameOf;
   protected readonly noteText = noteText;
