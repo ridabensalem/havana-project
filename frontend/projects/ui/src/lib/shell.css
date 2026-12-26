@@ -108,3 +108,10 @@ main {
   min-width: 0;
   padding: 26px 32px 32px;
 }
+
+/* Paper for a partner has nothing from the menu on it. */
+@media print {
+  nav {
+    display: none;
+  }
+}

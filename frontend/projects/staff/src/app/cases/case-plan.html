@@ -1,0 +1,137 @@
+<ng-container *transloco="let t">
+  @if (page.data(); as plan) {
+    @if (page.connection() === 'lost') {
+      <hh-message kind="connection" icon="offline">{{
+        t('cases.planOffline', { time: formats().time(plan.now) })
+      }}</hh-message>
+    }
+    <hh-case-heading
+      [back]="{ to: '/cases', label: t('cases.all') }"
+      [heading]="plan.guest"
+      [text]="aboutText(t, formats(), plan)"
+      [big]="true"
+    >
+      <div class="buttons">
+        @if (!plan.reading_until) {
+          <a hhButton="secondary" [routerLink]="['/cases', ref, 'referrals', 'new']">{{
+            t('cases.makeReferral')
+          }}</a>
+          <a hhButton="primary" [routerLink]="['/cases', ref, 'notes', 'new']">{{
+            t('cases.addNote')
+          }}</a>
+        }
+      </div>
+    </hh-case-heading>
+    @if (sending.problem(); as code) {
+      <hh-message kind="problem" icon="warning">{{ t(problemKey(code)) }}</hh-message>
+    }
+    @if (plan.reading_until; as until) {
+      <div class="hour" role="status">
+        <span
+          ><strong>{{ t('cases.readUntil', { time: formats().time(until) }) }}</strong>
+          {{ t('cases.readUntilHint') }}</span
+        >
+        <button
+          type="button"
+          hhButton="secondary"
+          [attr.aria-disabled]="sending.busy() || null"
+          (click)="close()"
+        >
+          {{ t('cases.closeNow') }}
+        </button>
+      </div>
+    }
+
+    <section hhCard class="way" [attr.aria-label]="t('cases.wayHome')">
+      <h2 hhSectionHeading>{{ t('cases.wayHome') }}</h2>
+      <ol>
+        @for (stage of stages; track stage) {
+          <li>
+            <span class="bar" [class.done]="stageDone(plan, stage)"></span>
+            <strong>{{ t('cases.stage.' + stage) }}</strong>
+            <span class="stage-note">{{ stageNote(t, plan, stage) }}</span>
+          </li>
+        }
+      </ol>
+    </section>
+
+    <div class="columns">
+      <div class="wide">
+        @for (goal of plan.goals; track goal.area) {
+          <section hhCard class="goal">
+            <div class="area">
+              <span class="icon"><svg [hhIcon]="icons[goal.area]" [size]="24"></svg></span>
+              <div>
+                <h3>{{ t('cases.area.' + goal.area) }}</h3>
+                <div class="small">{{ summary(t, goal, plan.guest) }}</div>
+              </div>
+            </div>
+            <div class="steps">
+              <strong>{{ goal.text }}</strong>
+              @for (step of goal.steps; track step.id) {
+                <label>
+                  <input
+                    hhCheckbox
+                    type="checkbox"
+                    [checked]="isDone(step)"
+                    [disabled]="!!plan.reading_until"
+                    (change)="tick(step, $event)"
+                  />
+                  <span class="text">{{ step.text }}</span>
+                  <span class="date">{{
+                    ticking()?.id === step.id && unanswered()
+                      ? t('cases.notSavedYet')
+                      : stepDate(t, formats(), step)
+                  }}</span>
+                </label>
+              }
+            </div>
+          </section>
+        } @empty {
+          <section hhCard>
+            <p class="small">{{ t('cases.noGoals', { name: plan.guest }) }}</p>
+            <div class="actions">
+              @if (!plan.reading_until) {
+                <a hhButton="secondary" [routerLink]="['/cases', ref, 'change']">{{
+                  t('cases.changePlan')
+                }}</a>
+              }
+            </div>
+          </section>
+        }
+      </div>
+      <aside>
+        <section hhCard>
+          <h2 hhSectionHeading class="with-icon">
+            <svg hhIcon="lock"></svg>{{ t('cases.privateNotes') }}
+          </h2>
+          <p class="small">
+            {{
+              plan.reading_until
+                ? t('cases.teamCanAlwaysRead')
+                : t('cases.onlyTeamReads', { names: formats().list(names(plan)) })
+            }}
+          </p>
+          @for (note of plan.notes; track note.id) {
+            <div class="note">
+              <strong>{{ note.by }}, {{ formats().dayOfMonth(note.written_at) }}</strong>
+              <p>{{ note.text }}</p>
+            </div>
+          }
+        </section>
+        <section hhCard class="opened">
+          <h2 hhSectionHeading>{{ t('cases.whoOpened') }}</h2>
+          @for (item of plan.opened_by; track $index) {
+            <div class="who">
+              <span>{{ item.name }}, {{ t('cases.how.' + item.how) }}</span>
+              <span class="muted">{{ openedAt(t, formats(), item.at, plan.now) }}</span>
+            </div>
+          }
+          <div class="rule">{{ t('cases.needsReason') }}</div>
+        </section>
+      </aside>
+    </div>
+  } @else {
+    <hh-not-loaded [heading]="t('cases.plan')" [failed]="page.failed()" (again)="page.open()" />
+  }
+</ng-container>

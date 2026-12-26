@@ -1,12 +1,13 @@
 """The invented organisation, sites and staff in design/demo-data.json."""
 
+from datetime import UTC, datetime, time
 from typing import Any
 
 from allauth.mfa.models import Authenticator
 from django.contrib.auth.hashers import make_password
 from django.utils.text import slugify
 
-from modules.access.models import Organisation, RoleAssignment, Site, StaffUser
+from modules.access.models import AuditEvent, Organisation, RoleAssignment, Site, StaffUser
 from modules.core import clock
 from modules.core import demo as core_demo
 from modules.core.demo import demo_id
@@ -53,6 +54,30 @@ def seed(data: dict[str, Any]) -> None:
             site_id=demo_id("site", person["site"]) if "site" in person else None,
             starts_at=clock.DEMO_EVENING.replace(month=1, day=1, hour=0, minute=0),
         )
+
+
+def seed_opened(data: dict[str, Any]) -> None:
+    """Audit events stay after a reset, so each one is added once."""
+    actions = {"case worker": "case_opened", "bed details only": "guest_viewed"}
+    rosa = data["case_rosa"]
+    people = {person["name"]: person["persona"] for person in data["staff"]}
+    AuditEvent.objects.bulk_create(
+        [
+            AuditEvent(
+                id=demo_id("opened", entry["who"]),
+                at=datetime.combine(
+                    clock.DEMO_EVENING.date(), time.fromisoformat(entry["at"]), UTC
+                ),
+                action=actions[entry["as"]],
+                organisation_id=demo_id("organisation", slugify(data["organisation"])),
+                site_id=demo_id("site", "harbour-street"),
+                staff_id=demo_id("staff", people[entry["who"]]),
+                guest_id=demo_id("guest", rosa["guest"]),
+            )
+            for entry in rosa["opened_by"]
+        ],
+        ignore_conflicts=True,
+    )
 
 
 def find_persona(persona: str) -> tuple[StaffUser, str]:

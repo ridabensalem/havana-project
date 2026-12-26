@@ -41,6 +41,8 @@ def seed(data: dict[str, Any]) -> None:
     Guest.objects.filter(id__in=[demo_id("guest", name) for name in ("Kofi", "Yusuf")]).update(
         speaks=draft["possible_duplicate"]["speaks"]
     )
+    rosa = data["case_rosa"]
+    Guest.objects.filter(id=demo_id("guest", rosa["guest"])).update(speaks=rosa["speaks"])
     known = draft["possible_duplicate"]
     earlier = Guest.objects.create(
         id=demo_id("guest", known["nickname"]),

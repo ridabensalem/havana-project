@@ -30,8 +30,8 @@ KEY_HEADER = OpenApiParameter(
 )
 
 
-def once(request: Request, work: Callable[[], dict[str, Any]]) -> Response:
-    """Answer 201 with what `work` returns, or with the first answer to the same request."""
+def once(request: Request, work: Callable[[], dict[str, Any]], *, status: int = 201) -> Response:
+    """Answer with what `work` returns, or with the first answer to the same request."""
     key = request.headers.get("Idempotency-Key", "")
     if not 0 < len(key) <= 100:
         raise ApiError("key_needed", "Send an Idempotency-Key header of up to 100 characters.")
@@ -48,7 +48,7 @@ def once(request: Request, work: Callable[[], dict[str, Any]]) -> Response:
                 staff_id=staff_id,
                 key=key,
                 fingerprint=fingerprint,
-                status=201,
+                status=status,
                 body={},
                 created_at=now,
             )

@@ -7,6 +7,7 @@ import re
 from uuid import uuid4
 
 import pytest
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.urls import URLResolver, get_resolver
 
@@ -18,6 +19,7 @@ EVERYONE = set(Role) | {"visitor"}
 ALL_STAFF = set(Role)
 BED_STAFF = {Role.INTAKE_WORKER, Role.SHELTER_MANAGER}
 INTAKE = {Role.INTAKE_WORKER}
+CASES = {Role.CASE_WORKER}
 
 TABLE = {
     ("GET", "health"): EVERYONE,
@@ -46,11 +48,97 @@ TABLE = {
     ("POST", "stays"): BED_STAFF,
     ("POST", "stays/<uuid:allocation_id>/move"): BED_STAFF,
     ("POST", "stays/<uuid:allocation_id>/check-out"): BED_STAFF,
+    ("GET", "cases"): CASES,
+    ("POST", "cases"): CASES,
+    ("GET", "cases/start/<uuid:guest_id>"): CASES,
+    ("GET", "cases/<str:case_ref>"): CASES,
+    ("PUT", "cases/<str:case_ref>"): CASES,
+    ("POST", "cases/<str:case_ref>/team"): CASES,
+    ("DELETE", "cases/<str:case_ref>/team/<uuid:staff_id>"): CASES,
+    ("POST", "cases/<str:case_ref>/notes"): CASES,
+    ("GET", "cases/<str:case_ref>/referrals"): CASES,
+    ("POST", "cases/<str:case_ref>/referrals"): CASES,
+    ("GET", "cases/<str:case_ref>/papers"): CASES,
+    ("POST", "cases/<str:case_ref>/papers"): CASES,
+    ("POST", "cases/<str:case_ref>/close-access"): CASES,
+    ("PATCH", "tasks/<uuid:task_id>"): CASES,
+    ("GET", "notes/<uuid:note_id>"): CASES,
+    ("PUT", "notes/<uuid:note_id>"): CASES,
+    ("GET", "referrals/<uuid:referral_id>"): CASES,
+    ("PATCH", "referrals/<uuid:referral_id>"): CASES,
+    ("GET", "papers/<uuid:paper_id>"): CASES,
+    ("DELETE", "papers/<uuid:paper_id>"): CASES,
+    ("GET", "reminders"): CASES,
+    ("POST", "emergency-access"): CASES,
+    ("GET", "case-notices"): CASES | {Role.SHELTER_MANAGER},
+    ("POST", "case-notices/<uuid:access_id>/seen"): CASES | {Role.SHELTER_MANAGER},
 }
+CASE_PARTS = ("cases", "tasks", "notes", "referrals", "papers", "emergency", "case-notices/")
 
 
-def example(world, method, route):
+def case_example(world, route, user):
+    """A case with everything in it. The person who asks is in its team, if they may be."""
+    helper = world.staff(Role.CASE_WORKER)
+    client = signed_in(helper)
+    guest = world.stay("Invented", world.bed("1-01"))
+    if route in ("cases", "cases/start/<uuid:guest_id>"):
+        return route.replace("<uuid:guest_id>", str(guest.pk)), {"guest": guest.pk}
+    goals = [{"area": "papers", "text": "Card", "steps": [{"text": "Call"}]}]
+    if user:
+        client, helper = signed_in(user), user
+    made = {"guest": guest.pk, "goals": goals}
+    case = send(client, "POST", "cases", made).json()["id"]
+    note = send(client, "POST", f"cases/{case}/notes", {"text": "One"}).json()["id"]
+    refer = {"to": "Clinic", "area": "health", "text": "A cough", "agreed": True}
+    referral = send(client, "POST", f"cases/{case}/referrals", refer).json()["id"]
+    paper = upload(client, case).json()["id"]
+    task = client.get(f"/api/v1/cases/{case}").json()["goals"][0]["steps"][0]["id"]
+    colleague = world.staff(Role.CASE_WORKER)
+    if "/team/" in route:
+        send(client, "POST", f"cases/{case}/team", {"staff": colleague.pk})
+    notice = ""
+    if route.startswith("case-notices"):
+        reason = {"who": "1-01", "reason": "An invented reason"}
+        send(signed_in(colleague), "POST", "emergency-access", reason)
+        notice = client.get("/api/v1/case-notices").json()["notices"][0]["id"]
+    address = route
+    for name, value in {
+        "<str:case_ref>": case,
+        "<uuid:staff_id>": colleague.pk,
+        "<uuid:task_id>": task,
+        "<uuid:note_id>": note,
+        "<uuid:referral_id>": referral,
+        "<uuid:paper_id>": paper,
+        "<uuid:access_id>": notice,
+    }.items():
+        address = address.replace(name, str(value))
+    bodies = {
+        "team": {"staff": colleague.pk},
+        "notes": {"text": "Two", "version": 1},
+        "referrals": {**refer, "answer": "yes"},
+        "tasks": {"done": True},
+        "emergency-access": {"who": "1-01", "reason": "An invented reason"},
+    }
+    body = {"version": 1, "stage": "plan_made", "goals": goals}
+    for part, content in bodies.items():
+        if part in route:
+            body = content
+    return address, body
+
+
+def upload(client, case):
+    file = SimpleUploadedFile("invented.png", b"\x89PNG\r\n\x1a\nInvented")
+    return client.post(
+        f"/api/v1/cases/{case}/papers",
+        {"kind": "passport", "agreed": "true", "file": file},
+        headers={"idempotency-key": str(uuid4())},
+    )
+
+
+def example(world, method, route, user=None):
     """A real address and body, so that a role that is allowed gets a real answer."""
+    if route.startswith(CASE_PARTS):
+        return case_example(world, route, user)
     if route == "demo/login":
         return route, {"persona": "dana"}
     if route == "session":
@@ -129,10 +217,14 @@ def test_role_against_endpoint(world, client, settings, method, route, who):
     settings.DEMO_MODE = True
     if route.startswith("demo/"):
         call_command("seed_demo")
-    if who != "visitor":
-        client = signed_in(world.staff(who))
-    address, body = example(world, method, route)
-    response = send(client, method, address, body)
+    user = None if who == "visitor" else world.staff(who)
+    if user:
+        client = signed_in(user)
+    address, body = example(world, method, route, user if who == Role.CASE_WORKER else None)
+    if route.endswith("/papers") and method == "POST":
+        response = upload(client, address.split("/")[1])
+    else:
+        response = send(client, method, address, body)
     if who in TABLE[method, route]:
         assert response.status_code in (200, 201, 204), response.content
     else:
@@ -142,7 +234,8 @@ def test_role_against_endpoint(world, client, settings, method, route, who):
 @pytest.mark.parametrize(("method", "route"), [k for k, v in TABLE.items() if "visitor" not in v])
 class TestWhoIsStoppedEverywhere:
     def ask(self, client, method, route):
-        address = re.sub(r"<uuid:\w+>", str(uuid4()), route).replace("<slug:slug>", "here")
+        address = re.sub(r"<uuid:\w+>", str(uuid4()), route)
+        address = address.replace("<slug:slug>", "here").replace("<str:case_ref>", str(uuid4()))
         return send(client, method, address)
 
     def test_someone_who_only_gave_a_password(self, world, method, route):

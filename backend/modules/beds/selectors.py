@@ -1,5 +1,6 @@
 from collections import Counter
 from collections.abc import Iterable
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 from uuid import UUID
@@ -190,3 +191,27 @@ def board(site: SiteName) -> dict[str, Any]:
         "waiting": [wait(entry) for entry in waiting],
         "other_shelters": _other_shelters(site),
     }
+
+
+@dataclass(frozen=True)
+class Stay:
+    bed: str
+    since: datetime
+    until: datetime | None
+
+
+def stays_at(site_id: UUID | str) -> dict[UUID, Stay]:
+    """The newest stay of each guest at one shelter. Moving to another bed is the same stay.
+
+    Call it as the system, and show only what the person asking may know.
+    """
+    rows = Allocation.objects.filter(
+        bed__room__site_id=site_id, kind=Kind.STAY, cancelled_at=None, guest__isnull=False
+    ).select_related("bed")
+    stays: dict[UUID, Stay] = {}
+    for row in rows.order_by("period"):
+        before = stays.get(row.who_id)
+        same = before and before.until == row.period.lower
+        since = before.since if before and same else row.period.lower
+        stays[row.who_id] = Stay(bed=row.bed.label, since=since, until=row.period.upper)
+    return stays

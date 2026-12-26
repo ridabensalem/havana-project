@@ -31,10 +31,13 @@ if DEMO_CLOCK not in {"frozen", "running"}:
 DEMO_DATA = env("DEMO_DATA", "/srv/demo-data.json")
 # Each function restores the tables of its own module.
 DEMO_SEEDERS = [
+    "modules.cases.demo.clear",
     "modules.beds.demo.clear",
     "modules.access.demo.seed",
     "modules.guests.demo.seed",
     "modules.beds.demo.seed",
+    "modules.cases.demo.seed",
+    "modules.access.demo.seed_opened",
     "modules.outreach.demo.seed",
 ]
 
@@ -134,6 +137,13 @@ MFA_RECOVERY_CODES_SHOW_ONCE = True
 MFA_TOTP_ISSUER = "Havana Home Residence"
 TWO_STEP_KEY = env("TWO_STEP_KEY")
 
+# Copies of identity papers have a key of their own. A leak of one key does not open the other.
+PAPERS_KEY = env("PAPERS_KEY")
+# Uploads stay in memory until they are encrypted. A larger file is refused, not put on disk.
+FILE_UPLOAD_HANDLERS = ["django.core.files.uploadhandler.MemoryFileUploadHandler"]
+FILE_UPLOAD_MAX_MEMORY_SIZE = 11 * 1024 * 1024
+SHELTER_PHONE = env("SHELTER_PHONE", "[SHELTER PHONE]")
+
 SESSION_COOKIE_AGE = 12 * 60 * 60
 SESSION_COOKIE_SECURE = True
 SESSION_COOKIE_HTTPONLY = True
@@ -172,6 +182,12 @@ SPECTACULAR_SETTINGS = {
         "BedStatus": "modules.beds.serializers.STATUSES",
         "Direction": "modules.beds.models.Direction",
         "Destination": "modules.beds.models.Destination",
+        "CaseStage": "modules.cases.models.Stage",
+        "CaseArea": "modules.cases.models.Area",
+        "ReferralAnswer": "modules.cases.models.Answer",
+        "PaperKind": "modules.cases.models.PaperKind",
+        "OpenedHow": "modules.cases.serializers.HOW",
+        "ReminderKind": "modules.cases.serializers.REMINDER_KINDS",
         "Need": "modules.guests.models.Need",
         "ConsentPurpose": "modules.guests.consent.Purpose",
         "ConsentRecipient": "modules.guests.consent.Recipient",

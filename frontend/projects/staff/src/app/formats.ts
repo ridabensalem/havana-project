@@ -27,6 +27,29 @@ export class Formats {
     return this.format(moment, { day: 'numeric', month: 'long' });
   }
 
+  /** Mon 28 Dec, from a date without a time */
+  shortDate(day: string): string {
+    return this.short(day, { weekday: 'short' });
+  }
+
+  /** 22 Dec, from a date without a time */
+  shorterDate(day: string): string {
+    return this.short(day, {});
+  }
+
+  /** 2026-12-25, in the shelter's time zone */
+  isoDay(moment: string): string {
+    const options = { year: 'numeric', month: '2-digit', day: '2-digit' } as const;
+    return new Intl.DateTimeFormat('en-CA', { ...options, timeZone: this.timeZone }).format(
+      new Date(moment),
+    );
+  }
+
+  private short(day: string, more: Intl.DateTimeFormatOptions): string {
+    const options = { ...more, day: 'numeric', month: 'short', timeZone: 'UTC' } as const;
+    return new Intl.DateTimeFormat(this.locale(), options).format(new Date(day)).replace(',', '');
+  }
+
   /** a, b and c */
   list(items: readonly string[]): string {
     return new Intl.ListFormat(this.locale(), { type: 'conjunction' }).format(items);

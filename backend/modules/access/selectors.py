@@ -1,8 +1,15 @@
+from collections.abc import Collection, Iterable
+from dataclasses import dataclass
+from datetime import datetime
+from uuid import UUID
+
 from django.db.models import Q, QuerySet
 
 from modules.access.actors import Actor, HeldRole, SiteName
 from modules.access.models import AuditEvent, Role, RoleAssignment, Site, StaffUser
 from modules.core import clock, rls
+
+SHOWN_AT_MOST = 6
 
 
 def _site_name(site: Site) -> SiteName:
@@ -59,3 +66,49 @@ def load_actor(user: StaffUser) -> Actor:
 def audit_events() -> QuerySet[AuditEvent]:
     """Row-level security keeps this inside the auditor's own organisation."""
     return AuditEvent.objects.select_related("staff", "site")
+
+
+def staff_names(ids: Iterable[UUID]) -> dict[UUID, str]:
+    """In the order of the ids."""
+    ids = list(ids)
+    names = dict(StaffUser.objects.filter(pk__in=ids).values_list("pk", "name"))
+    return {key: names[key] for key in ids}
+
+
+def staff_with_role(role: Role, site_id: str) -> dict[UUID, str]:
+    """Who has this role at this site today, by name. The system asks for them."""
+    now = clock.now()
+    with rls.system():
+        rows = (
+            RoleAssignment.objects.filter(role=role, starts_at__lte=now, staff__is_active=True)
+            .filter(Q(ends_at__isnull=True) | Q(ends_at__gt=now))
+            .filter(site_id=site_id)
+            .order_by("staff__name", "staff_id")
+        )
+        return dict(rows.values_list("staff_id", "staff__name"))
+
+
+@dataclass(frozen=True)
+class Opened:
+    name: str
+    action: str
+    at: datetime
+
+
+def who_opened(
+    guest_id: UUID, actions: Collection[str], *, not_now: tuple[str, str, datetime]
+) -> list[Opened]:
+    """The last time of each person, newest first. Row-level security limits it to my cases.
+
+    `not_now` leaves out one action of one person since a moment: their visit right now.
+    """
+    staff_id, action, since = not_now
+    rows = (
+        AuditEvent.objects.filter(guest_id=guest_id, action__in=list(actions), staff__isnull=False)
+        .exclude(staff_id=UUID(staff_id), action=action, at__gt=since)
+        .order_by("staff_id", "-at", "-id")
+        .distinct("staff_id")
+        .values_list("staff__name", "action", "at")
+    )
+    found = [Opened(*row) for row in rows]
+    return sorted(found, key=lambda item: item.at, reverse=True)[:SHOWN_AT_MOST]

@@ -1,0 +1,104 @@
+<ng-container *transloco="let t">
+  @if (page.data(); as data) {
+    @if (page.connection() === 'lost') {
+      <hh-message kind="connection" icon="offline">{{
+        t('cases.noConnection', { time: formats().time(data.now) })
+      }}</hh-message>
+    }
+    <hh-case-heading
+      [heading]="t('cases.heading')"
+      [text]="
+        t('arrivals.when', {
+          site: data.site.name,
+          day: formats().day(data.now),
+          time: formats().time(data.now),
+        })
+      "
+    >
+      <a hhButton="secondary" routerLink="/cases/open">{{ t('cases.openAnother') }}</a>
+    </hh-case-heading>
+
+    @for (item of data.cases; track item.id) {
+      <section hhCard>
+        <div class="case">
+          <div>
+            <h2 hhSectionHeading>{{ item.guest }}</h2>
+            <div class="muted">
+              {{ item.bed ? t('beds.bed', { bed: item.bed }) : t('cases.notHere') }}.
+              @if (item.bed && item.day) {
+                {{ dayText(t, item.day) }}.
+              }
+              {{ t('cases.teamIs', { names: formats().list(item.team) }) }}
+            </div>
+            @if (item.next; as next) {
+              <div class="next">
+                <strong>{{ t('cases.next') }}</strong> {{ next.text }},
+                {{ formats().shortDate(next.due ?? '') }}
+              </div>
+            }
+          </div>
+          <div class="actions">
+            <a
+              hhButton="primary"
+              [routerLink]="['/cases', item.id]"
+              [attr.aria-label]="t('cases.openPlanOf', { name: item.guest })"
+              >{{ t('cases.openPlan') }}</a
+            >
+            <a
+              hhButton="secondary"
+              [routerLink]="['/cases', item.id, 'change']"
+              [attr.aria-label]="t('cases.changePlanOf', { name: item.guest })"
+              >{{ t('cases.changePlan') }}</a
+            >
+            <a
+              hhButton="secondary"
+              [routerLink]="['/cases', item.id, 'papers']"
+              [attr.aria-label]="t('cases.papersOf', { name: item.guest })"
+              >{{ t('cases.papers') }}</a
+            >
+          </div>
+        </div>
+      </section>
+    } @empty {
+      <hh-nothing [heading]="t('cases.none')" [text]="t('cases.noneHint')" />
+    }
+
+    @if (withoutPlan().length) {
+      <section hhCard>
+        <h2 hhSectionHeading tabindex="-1">{{ t('cases.withoutPlan') }}</h2>
+        <p class="small">{{ t('cases.withoutPlanHint') }}</p>
+        @for (guest of withoutPlan(); track guest.guest) {
+          <div class="row">
+            <div>
+              <strong>{{ guest.name }}</strong>
+              <div class="muted">
+                {{ t('beds.bed', { bed: guest.bed }) }}. {{ dayText(t, guest.day) }}
+              </div>
+            </div>
+            <a
+              hhButton="secondary"
+              [routerLink]="['/cases/start', guest.guest]"
+              [attr.aria-label]="t('cases.startFor', { name: guest.name })"
+              >{{ t('cases.start') }}</a
+            >
+          </div>
+        }
+        @if (more()) {
+          <div class="actions">
+            <button type="button" hhButton="secondary" (click)="showAll()">
+              {{ t('cases.showAll') }}
+            </button>
+          </div>
+        }
+      </section>
+    }
+  } @else {
+    <hh-not-loaded
+      what="page"
+      [back]="false"
+      [heading]="t('cases.heading')"
+      [failed]="page.failed()"
+      (again)="page.open()"
+    />
+  }
+</ng-container>

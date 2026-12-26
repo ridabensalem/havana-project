@@ -17,9 +17,9 @@ export function isNoAnswer(error: unknown): boolean {
 export const after = <T>(time: number, value: T) =>
   new Promise<T>((resolve) => setTimeout(resolve, time, value));
 
-export function inTime<T>(work: Promise<T>): Promise<T> {
+export function inTime<T>(work: Promise<T>, within = NO_ANSWER_AFTER): Promise<T> {
   const late = new Promise<never>((_, reject) => {
-    const timer = setTimeout(() => reject(new Error('No answer in time')), NO_ANSWER_AFTER);
+    const timer = setTimeout(() => reject(new Error('No answer in time')), within);
     const stop = () => clearTimeout(timer);
     work.then(stop, stop);
   });

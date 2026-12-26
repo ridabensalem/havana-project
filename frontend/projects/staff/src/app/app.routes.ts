@@ -26,6 +26,71 @@ const READY: Partial<Record<string, Routes>> = {
       loadComponent: () => import('./arrivals/arrivals').then((m) => m.ArrivalsPage),
     },
   ],
+  cases: [
+    {
+      path: '',
+      resolve: { demo: isDraftInDemo },
+      loadComponent: () => import('./cases/case-list').then((m) => m.CaseList),
+    },
+    {
+      path: 'open',
+      title: title('cases.openAnother'),
+      resolve: { demo: isDraftInDemo },
+      loadComponent: () => import('./cases/open-another').then((m) => m.OpenAnother),
+    },
+    {
+      path: 'start/:guest',
+      title: title('cases.start'),
+      loadComponent: () => import('./cases/start-plan').then((m) => m.StartPlan),
+    },
+    {
+      path: ':id',
+      title: title('cases.plan'),
+      resolve: { demo: isDraftInDemo },
+      loadComponent: () => import('./cases/case-plan').then((m) => m.CasePlanPage),
+    },
+    {
+      path: ':id/change',
+      title: title('cases.changePlan'),
+      loadComponent: () => import('./cases/change-plan').then((m) => m.ChangePlanPage),
+    },
+    {
+      path: ':id/papers',
+      title: title('cases.papers'),
+      resolve: { demo: isDraftInDemo },
+      loadComponent: () => import('./cases/papers').then((m) => m.PapersPage),
+    },
+    {
+      path: ':id/notes/new',
+      title: title('cases.addNote'),
+      resolve: { demo: isDraftInDemo },
+      loadComponent: () => import('./cases/add-note').then((m) => m.AddNote),
+    },
+    {
+      path: ':id/notes/:note',
+      title: title('cases.changeNote'),
+      resolve: { demo: isDraftInDemo },
+      loadComponent: () => import('./cases/change-note').then((m) => m.ChangeNotePage),
+    },
+    {
+      path: ':id/referrals/new',
+      title: title('cases.makeReferral'),
+      loadComponent: () => import('./cases/make-referral').then((m) => m.MakeReferral),
+    },
+    {
+      path: ':id/referrals/:referral',
+      title: title('cases.referral'),
+      resolve: { demo: isDraftInDemo },
+      loadComponent: () => import('./cases/referral').then((m) => m.ReferralPage),
+    },
+  ],
+  reminders: [
+    {
+      path: '',
+      resolve: { demo: isDraftInDemo },
+      loadComponent: () => import('./cases/reminders').then((m) => m.RemindersPage),
+    },
+  ],
   'guests/new': [
     {
       path: '',

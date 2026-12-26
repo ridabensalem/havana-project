@@ -52,6 +52,34 @@ export class TextInput {
   readonly typed = output<string>();
 }
 
+/** `<textarea hhTextArea rows="4"></textarea>`, for longer texts. */
+@Component({
+  selector: 'textarea[hhTextArea]',
+  template: '',
+  styles: `
+    :host {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--line-input);
+      border-radius: var(--radius-control);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-weight: 400;
+      font-size: 16px;
+      line-height: 1.45;
+      resize: vertical;
+    }
+  `,
+  host: { '(input)': 'typed.emit(element.value)' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class TextArea {
+  protected readonly element = inject<ElementRef<HTMLTextAreaElement>>(ElementRef).nativeElement;
+  readonly typed = output<string>();
+}
+
 /** `<input type="checkbox" hhCheckbox [size]="24" />` */
 @Component({
   selector: 'input[hhCheckbox]',

@@ -179,5 +179,6 @@ def save_step(
             staff_id=actor.staff_id,
             guest_id=guest_id,
             household_id=household_id,
+            reason=step,
         )
     return _steps(site, direction, [who_id])[who_id]

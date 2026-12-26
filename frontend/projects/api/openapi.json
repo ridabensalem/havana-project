@@ -295,6 +295,613 @@
                 }
             }
         },
+        "/api/v1/case-notices": {
+            "get": {
+                "operationId": "caseNotices",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Who opened a case with a reason, until I have seen it",
+                "tags": [
+                    "cases"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Notices"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/case-notices/{access_id}/seen": {
+            "post": {
+                "operationId": "seeCaseNotice",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "I have seen this notice. Others still see it",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "access_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "cases"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/cases": {
+            "get": {
+                "operationId": "myCases",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "The cases of my teams, and guests here who have no plan yet",
+                "tags": [
+                    "cases"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MyCases"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "startCase",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Start a plan for a guest who stays here, and join its team",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "cases"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StartCase"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Saved"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/cases/{case_ref}": {
+            "get": {
+                "operationId": "casePlan",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "The plan, the notes and who opened the record",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "case_ref",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "cases"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CasePlan"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "put": {
+                "operationId": "changePlan",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Save the goals and the open steps. Steps that are done stay",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "case_ref",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "cases"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChangePlan"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Saved"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/cases/{case_ref}/close-access": {
+            "post": {
+                "operationId": "closeAccess",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Stop reading a case before the hour is over",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "case_ref",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "cases"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/cases/{case_ref}/notes": {
+            "post": {
+                "operationId": "addNote",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Add a private note",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "case_ref",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "cases"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/WriteNote"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Saved"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/cases/{case_ref}/papers": {
+            "get": {
+                "operationId": "papers",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Which identity papers are saved. Never the pictures",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "case_ref",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "cases"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Papers"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "addPaper",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Keep a copy of a paper, encrypted with its own key",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "case_ref",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "cases"
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AddPaper"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Saved"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/cases/{case_ref}/referrals": {
+            "get": {
+                "operationId": "referrals",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "The referrals of a case",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "case_ref",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "cases"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Referrals"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "makeReferral",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Save what a partner may know. Staff print it, nothing is sent",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "case_ref",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "cases"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MakeReferral"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Saved"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/cases/{case_ref}/team": {
+            "post": {
+                "operationId": "joinCase",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Add a case worker of this shelter to the team",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "case_ref",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "cases"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Join"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/cases/{case_ref}/team/{staff_id}": {
+            "delete": {
+                "operationId": "leaveCase",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Remove someone from the team. The last one cannot leave",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "case_ref",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "staff_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "cases"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/cases/start/{guest_id}": {
+            "get": {
+                "operationId": "caseToStart",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "A guest without a plan, and who can join the team",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "guest_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "cases"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ToStart"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/cold-plans/current": {
             "get": {
                 "operationId": "currentColdPlan",
@@ -392,6 +999,54 @@
                 "responses": {
                     "204": {
                         "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/emergency-access": {
+            "post": {
+                "operationId": "openWithReason",
+                "description": "The case has no address here, because someone outside the team does not know it.",
+                "summary": "Read a case of another team for one hour. The manager and the team are told",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "cases"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Emergency"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EmergencyOpened"
+                                }
+                            }
+                        },
+                        "description": ""
                     }
                 }
             }
@@ -566,6 +1221,277 @@
                 "responses": {
                     "204": {
                         "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/notes/{note_id}": {
+            "get": {
+                "operationId": "note",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "One note with its older versions",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "note_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "cases"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NoteVersions"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "put": {
+                "operationId": "changeNote",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Save a new version of my note. The old one is kept",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "note_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "cases"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChangeNote"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Saved"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/papers/{paper_id}": {
+            "get": {
+                "operationId": "openPaper",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Open one paper. This is recorded",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "paper_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "cases"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "deletePaper",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Delete the copy for good",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "paper_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "cases"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/referrals/{referral_id}": {
+            "get": {
+                "operationId": "referral",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "One referral, as it can be printed",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "referral_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "cases"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Referral"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "answerReferral",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Save what the partner answered",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "referral_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "cases"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedAnswer"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Saved"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/reminders": {
+            "get": {
+                "operationId": "reminders",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Steps with a date and referrals without an answer, from my cases",
+                "tags": [
+                    "cases"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Reminders"
+                                }
+                            }
+                        },
+                        "description": ""
                     }
                 }
             }
@@ -901,10 +1827,77 @@
                     }
                 }
             }
+        },
+        "/api/v1/tasks/{task_id}": {
+            "patch": {
+                "operationId": "tickStep",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Tick or clear one step. Repeating it does no harm",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "task_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "cases"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedTick"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StepShown"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
         }
     },
     "components": {
         "schemas": {
+            "AddPaper": {
+                "type": "object",
+                "properties": {
+                    "kind": {
+                        "$ref": "#/components/schemas/PaperKind"
+                    },
+                    "file": {
+                        "type": "string",
+                        "format": "binary"
+                    },
+                    "agreed": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "agreed",
+                    "file",
+                    "kind"
+                ]
+            },
             "Allocation": {
                 "type": "object",
                 "properties": {
@@ -1228,6 +2221,207 @@
                     "timezone"
                 ]
             },
+            "CaseArea": {
+                "enum": [
+                    "papers",
+                    "health",
+                    "income",
+                    "family",
+                    "housing"
+                ],
+                "type": "string",
+                "description": "* `papers` - Papers\n* `health` - Health\n* `income` - Income\n* `family` - Family\n* `housing` - Housing"
+            },
+            "CaseNote": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "by": {
+                        "type": "string"
+                    },
+                    "mine": {
+                        "type": "boolean"
+                    },
+                    "written_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "version": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "by",
+                    "id",
+                    "mine",
+                    "text",
+                    "version",
+                    "written_at"
+                ]
+            },
+            "CasePlan": {
+                "type": "object",
+                "description": "For the case team, and for one hour for someone who wrote a reason.",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "guest": {
+                        "type": "string"
+                    },
+                    "speaks": {
+                        "type": "string"
+                    },
+                    "site": {
+                        "$ref": "#/components/schemas/CaseSite"
+                    },
+                    "now": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "stay": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Stay"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "day": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "stage": {
+                        "$ref": "#/components/schemas/CaseStage"
+                    },
+                    "version": {
+                        "type": "integer"
+                    },
+                    "goals": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/GoalShown"
+                        }
+                    },
+                    "team": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TeamMember"
+                        }
+                    },
+                    "colleagues": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Colleague"
+                        }
+                    },
+                    "notes": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CaseNote"
+                        }
+                    },
+                    "opened_by": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OpenedBy"
+                        }
+                    },
+                    "reading_until": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "colleagues",
+                    "day",
+                    "goals",
+                    "guest",
+                    "id",
+                    "notes",
+                    "now",
+                    "opened_by",
+                    "reading_until",
+                    "site",
+                    "speaks",
+                    "stage",
+                    "stay",
+                    "team",
+                    "version"
+                ]
+            },
+            "CaseSite": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "timezone": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "name",
+                    "timezone"
+                ]
+            },
+            "CaseStage": {
+                "enum": [
+                    "plan_made",
+                    "home_found",
+                    "application_accepted",
+                    "moved_in",
+                    "still_home"
+                ],
+                "type": "string",
+                "description": "* `plan_made` - Plan Made\n* `home_found` - Home Found\n* `application_accepted` - Application Accepted\n* `moved_in` - Moved In\n* `still_home` - Still Home"
+            },
+            "ChangeNote": {
+                "type": "object",
+                "properties": {
+                    "text": {
+                        "type": "string",
+                        "maxLength": 5000
+                    },
+                    "version": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "text",
+                    "version"
+                ]
+            },
+            "ChangePlan": {
+                "type": "object",
+                "properties": {
+                    "version": {
+                        "type": "integer"
+                    },
+                    "stage": {
+                        "$ref": "#/components/schemas/CaseStage"
+                    },
+                    "goals": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/GoalSaved"
+                        }
+                    }
+                },
+                "required": [
+                    "goals",
+                    "stage",
+                    "version"
+                ]
+            },
             "CheckIn": {
                 "type": "object",
                 "properties": {
@@ -1271,6 +2465,22 @@
                     "lowest_at",
                     "lowest_temperature",
                     "opened_at"
+                ]
+            },
+            "Colleague": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name"
                 ]
             },
             "ConsentAnswer": {
@@ -1534,6 +2744,41 @@
                     "site"
                 ]
             },
+            "Emergency": {
+                "type": "object",
+                "properties": {
+                    "who": {
+                        "type": "string",
+                        "maxLength": 80
+                    },
+                    "reason": {
+                        "type": "string",
+                        "maxLength": 500,
+                        "minLength": 10
+                    }
+                },
+                "required": [
+                    "reason",
+                    "who"
+                ]
+            },
+            "EmergencyOpened": {
+                "type": "object",
+                "properties": {
+                    "case": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true
+                    },
+                    "found": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "case",
+                    "found"
+                ]
+            },
             "FamilyMember": {
                 "type": "object",
                 "description": "Someone who is here already, or a nickname.",
@@ -1561,6 +2806,87 @@
                 },
                 "required": [
                     "lands_on"
+                ]
+            },
+            "GoalSaved": {
+                "type": "object",
+                "properties": {
+                    "area": {
+                        "$ref": "#/components/schemas/CaseArea"
+                    },
+                    "text": {
+                        "type": "string",
+                        "maxLength": 200
+                    },
+                    "steps": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/StepSaved"
+                        }
+                    }
+                },
+                "required": [
+                    "area",
+                    "text"
+                ]
+            },
+            "GoalShown": {
+                "type": "object",
+                "properties": {
+                    "area": {
+                        "$ref": "#/components/schemas/CaseArea"
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "steps": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/StepShown"
+                        }
+                    }
+                },
+                "required": [
+                    "area",
+                    "steps",
+                    "text"
+                ]
+            },
+            "Heading": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "guest": {
+                        "type": "string"
+                    },
+                    "bed": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "site": {
+                        "$ref": "#/components/schemas/CaseSite"
+                    },
+                    "now": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "team": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "bed",
+                    "guest",
+                    "id",
+                    "now",
+                    "site",
+                    "team"
                 ]
             },
             "Health": {
@@ -1650,6 +2976,18 @@
                     "bed"
                 ]
             },
+            "Join": {
+                "type": "object",
+                "properties": {
+                    "staff": {
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "staff"
+                ]
+            },
             "LastStay": {
                 "type": "object",
                 "properties": {
@@ -1664,6 +3002,36 @@
                 "required": [
                     "on",
                     "site"
+                ]
+            },
+            "MakeReferral": {
+                "type": "object",
+                "properties": {
+                    "to": {
+                        "type": "string",
+                        "maxLength": 120
+                    },
+                    "area": {
+                        "$ref": "#/components/schemas/CaseArea"
+                    },
+                    "text": {
+                        "type": "string",
+                        "maxLength": 2000
+                    },
+                    "remind_on": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "agreed": {
+                        "type": "boolean",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "area",
+                    "text",
+                    "to"
                 ]
             },
             "Match": {
@@ -1781,6 +3149,78 @@
                     "bed"
                 ]
             },
+            "MyCase": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "guest": {
+                        "type": "string"
+                    },
+                    "bed": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "day": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "team": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "next": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/StepShown"
+                            }
+                        ],
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "bed",
+                    "day",
+                    "guest",
+                    "id",
+                    "next",
+                    "team"
+                ]
+            },
+            "MyCases": {
+                "type": "object",
+                "properties": {
+                    "site": {
+                        "$ref": "#/components/schemas/CaseSite"
+                    },
+                    "now": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "cases": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MyCase"
+                        }
+                    },
+                    "without_plan": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/WithoutPlan"
+                        }
+                    }
+                },
+                "required": [
+                    "cases",
+                    "now",
+                    "site",
+                    "without_plan"
+                ]
+            },
             "Need": {
                 "enum": [
                     "lower_bunk",
@@ -1793,10 +3233,146 @@
                 "type": "string",
                 "description": "* `lower_bunk` - Lower Bunk\n* `step_free` - Step Free\n* `quiet_spot` - Quiet Spot\n* `medicine_fridge` - Medicine Fridge\n* `pet` - Pet\n* `interpreter` - Interpreter"
             },
+            "NoteVersions": {
+                "type": "object",
+                "properties": {
+                    "case": {
+                        "$ref": "#/components/schemas/Heading"
+                    },
+                    "by": {
+                        "type": "string"
+                    },
+                    "mine": {
+                        "type": "boolean"
+                    },
+                    "written_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "version": {
+                        "type": "integer"
+                    },
+                    "older": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OlderVersion"
+                        }
+                    }
+                },
+                "required": [
+                    "by",
+                    "case",
+                    "mine",
+                    "older",
+                    "text",
+                    "version",
+                    "written_at"
+                ]
+            },
+            "Notice": {
+                "type": "object",
+                "description": "The manager learns who, when and why, and nothing from the case.",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "staff": {
+                        "type": "string"
+                    },
+                    "guest": {
+                        "type": "string"
+                    },
+                    "at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "timezone": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "at",
+                    "guest",
+                    "id",
+                    "reason",
+                    "staff",
+                    "timezone"
+                ]
+            },
+            "Notices": {
+                "type": "object",
+                "properties": {
+                    "notices": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Notice"
+                        }
+                    }
+                },
+                "required": [
+                    "notices"
+                ]
+            },
             "NullEnum": {
                 "enum": [
                     null
                 ]
+            },
+            "OlderVersion": {
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "type": "integer"
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "saved_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "number",
+                    "saved_at",
+                    "text"
+                ]
+            },
+            "OpenedBy": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "how": {
+                        "$ref": "#/components/schemas/OpenedHow"
+                    },
+                    "at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "at",
+                    "how",
+                    "name"
+                ]
+            },
+            "OpenedHow": {
+                "enum": [
+                    "team",
+                    "with_reason",
+                    "bed_details"
+                ],
+                "type": "string",
+                "description": "* `team` - team\n* `with_reason` - with_reason\n* `bed_details` - bed_details"
             },
             "OtherShelter": {
                 "type": "object",
@@ -1844,6 +3420,69 @@
                     }
                 }
             },
+            "PaperKind": {
+                "enum": [
+                    "identity_card",
+                    "passport",
+                    "birth_certificate",
+                    "letter",
+                    "other"
+                ],
+                "type": "string",
+                "description": "* `identity_card` - Identity Card\n* `passport` - Passport\n* `birth_certificate` - Birth Certificate\n* `letter` - Letter\n* `other` - Other"
+            },
+            "PaperShown": {
+                "type": "object",
+                "description": "Never the picture itself. Opening one is a call of its own, and is recorded.",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/PaperKind"
+                    },
+                    "by": {
+                        "type": "string"
+                    },
+                    "added_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "added_at",
+                    "by",
+                    "id",
+                    "kind"
+                ]
+            },
+            "Papers": {
+                "type": "object",
+                "properties": {
+                    "case": {
+                        "$ref": "#/components/schemas/Heading"
+                    },
+                    "papers": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PaperShown"
+                        }
+                    }
+                },
+                "required": [
+                    "case",
+                    "papers"
+                ]
+            },
+            "PatchedAnswer": {
+                "type": "object",
+                "properties": {
+                    "answer": {
+                        "$ref": "#/components/schemas/ReferralAnswer"
+                    }
+                }
+            },
             "PatchedStep": {
                 "type": "object",
                 "properties": {
@@ -1858,6 +3497,14 @@
                         "type": "string",
                         "maxLength": 40
                     },
+                    "done": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "PatchedTick": {
+                "type": "object",
+                "properties": {
                     "done": {
                         "type": "boolean"
                     }
@@ -1893,6 +3540,105 @@
                 "required": [
                     "code",
                     "value"
+                ]
+            },
+            "Referral": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "to": {
+                        "type": "string"
+                    },
+                    "made_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "answer": {
+                        "$ref": "#/components/schemas/ReferralAnswer"
+                    },
+                    "case": {
+                        "$ref": "#/components/schemas/Heading"
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "by": {
+                        "type": "string"
+                    },
+                    "phone": {
+                        "type": "string"
+                    },
+                    "remind_on": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "answer",
+                    "by",
+                    "case",
+                    "id",
+                    "made_at",
+                    "phone",
+                    "remind_on",
+                    "text",
+                    "to"
+                ]
+            },
+            "ReferralAnswer": {
+                "enum": [
+                    "none",
+                    "yes",
+                    "no"
+                ],
+                "type": "string",
+                "description": "* `none` - None\n* `yes` - Yes\n* `no` - No"
+            },
+            "ReferralListed": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "to": {
+                        "type": "string"
+                    },
+                    "made_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "answer": {
+                        "$ref": "#/components/schemas/ReferralAnswer"
+                    }
+                },
+                "required": [
+                    "answer",
+                    "id",
+                    "made_at",
+                    "to"
+                ]
+            },
+            "Referrals": {
+                "type": "object",
+                "properties": {
+                    "case": {
+                        "$ref": "#/components/schemas/Heading"
+                    },
+                    "referrals": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ReferralListed"
+                        }
+                    }
+                },
+                "required": [
+                    "case",
+                    "referrals"
                 ]
             },
             "Registered": {
@@ -2016,6 +3762,80 @@
                     "site"
                 ]
             },
+            "Reminder": {
+                "type": "object",
+                "properties": {
+                    "kind": {
+                        "$ref": "#/components/schemas/ReminderKind"
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "area": {
+                        "$ref": "#/components/schemas/CaseArea"
+                    },
+                    "due": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "case": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "guest": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "area",
+                    "case",
+                    "due",
+                    "guest",
+                    "id",
+                    "kind",
+                    "text"
+                ]
+            },
+            "ReminderKind": {
+                "enum": [
+                    "step",
+                    "referral"
+                ],
+                "type": "string",
+                "description": "* `step` - step\n* `referral` - referral"
+            },
+            "Reminders": {
+                "type": "object",
+                "properties": {
+                    "site": {
+                        "$ref": "#/components/schemas/CaseSite"
+                    },
+                    "now": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "today": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "reminders": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Reminder"
+                        }
+                    }
+                },
+                "required": [
+                    "now",
+                    "reminders",
+                    "site",
+                    "today"
+                ]
+            },
             "Role": {
                 "enum": [
                     "intake_worker",
@@ -2039,6 +3859,18 @@
                 ],
                 "type": "string",
                 "description": "* `men` - Men\n* `women` - Women\n* `family` - Family\n* `step_free` - Step Free"
+            },
+            "Saved": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "id"
+                ]
             },
             "Session": {
                 "type": "object",
@@ -2075,6 +3907,103 @@
                 "required": [
                     "name",
                     "slug"
+                ]
+            },
+            "StartCase": {
+                "type": "object",
+                "properties": {
+                    "guest": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "goals": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/GoalSaved"
+                        }
+                    },
+                    "team": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "maxItems": 20
+                    }
+                },
+                "required": [
+                    "guest"
+                ]
+            },
+            "Stay": {
+                "type": "object",
+                "properties": {
+                    "bed": {
+                        "type": "string"
+                    },
+                    "since": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "until": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "bed",
+                    "since",
+                    "until"
+                ]
+            },
+            "StepSaved": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "text": {
+                        "type": "string",
+                        "maxLength": 200
+                    },
+                    "due": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "text"
+                ]
+            },
+            "StepShown": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "due": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "done_on": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "done_on",
+                    "due",
+                    "id",
+                    "text"
                 ]
             },
             "Steps": {
@@ -2165,6 +4094,66 @@
                     "suggestions"
                 ]
             },
+            "TeamMember": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "short": {
+                        "type": "string"
+                    },
+                    "me": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "me",
+                    "name",
+                    "short"
+                ]
+            },
+            "ToStart": {
+                "type": "object",
+                "description": "No more than staff need to start a plan.",
+                "properties": {
+                    "guest": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "bed": {
+                        "type": "string"
+                    },
+                    "day": {
+                        "type": "integer"
+                    },
+                    "site": {
+                        "$ref": "#/components/schemas/CaseSite"
+                    },
+                    "colleagues": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Colleague"
+                        }
+                    }
+                },
+                "required": [
+                    "bed",
+                    "colleagues",
+                    "day",
+                    "guest",
+                    "name",
+                    "site"
+                ]
+            },
             "Waiting": {
                 "type": "object",
                 "properties": {
@@ -2251,6 +4240,43 @@
                 ],
                 "type": "string",
                 "description": "* `guest` - guest\n* `household` - household"
+            },
+            "WithoutPlan": {
+                "type": "object",
+                "description": "No more than staff need to start a plan.",
+                "properties": {
+                    "guest": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "bed": {
+                        "type": "string"
+                    },
+                    "day": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "bed",
+                    "day",
+                    "guest",
+                    "name"
+                ]
+            },
+            "WriteNote": {
+                "type": "object",
+                "properties": {
+                    "text": {
+                        "type": "string",
+                        "maxLength": 5000
+                    }
+                },
+                "required": [
+                    "text"
+                ]
             }
         },
         "securitySchemes": {

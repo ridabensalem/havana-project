@@ -11,6 +11,8 @@ from dataclasses import dataclass, field
 
 from django.db import connection, transaction
 
+from modules.core import clock
+
 
 @dataclass(frozen=True)
 class Scope:
@@ -38,6 +40,7 @@ class Context:
             "app.organisations": "{" + ",".join(self.organisations) + "}",
             "app.sites": "{" + ",".join(self.sites) + "}",
             "app.roles": json.dumps(roles),
+            "app.now": clock.now().isoformat(),
             "app.system": "on" if self.is_system else "",
         }
 

@@ -1,0 +1,149 @@
+<ng-container *transloco="let t">
+  @if (page.data(); as data) {
+    <hh-case-heading
+      [back]="{ to: '/cases/' + ref, label: data.case.guest }"
+      [heading]="t('cases.papers')"
+      [text]="placeText(t, data.case.bed, data.case.site.name)"
+    />
+    <div class="columns">
+      <div class="wide">
+        <section hhCard>
+          <h2 hhSectionHeading tabindex="-1">{{ t('cases.savedPapers') }}</h2>
+          @for (paper of data.papers; track paper.id) {
+            <div class="row">
+              <div>
+                <strong>{{ t(nameOf(paper)) }}</strong>
+                <div class="muted">
+                  {{
+                    deleting() === paper.id
+                      ? t('cases.deleteHint')
+                      : t('cases.addedBy', {
+                          name: paper.by,
+                          day: formats().dayOfMonth(paper.added_at),
+                        })
+                  }}
+                </div>
+              </div>
+              <div class="actions">
+                @if (deleting() === paper.id) {
+                  <button type="button" hhButton="secondary" data-field="keep" (click)="ask(null)">
+                    {{ t('cases.keepPaper') }}
+                  </button>
+                  <button
+                    type="button"
+                    hhButton="secondary"
+                    [attr.aria-disabled]="sending.busy() || null"
+                    (click)="remove(paper)"
+                  >
+                    {{ t('cases.deleteForGood') }}
+                  </button>
+                } @else {
+                  <a
+                    hhButton="secondary"
+                    target="_blank"
+                    rel="noopener"
+                    [href]="addressOf(paper)"
+                    [attr.aria-label]="t('cases.openPaper', { what: t(nameOf(paper)) })"
+                    >{{ t('cases.open') }}</a
+                  >
+                  <button
+                    type="button"
+                    hhButton="secondary"
+                    [attr.aria-label]="t('cases.deletePaper', { what: t(nameOf(paper)) })"
+                    (click)="ask(paper)"
+                  >
+                    {{ t('cases.delete') }}
+                  </button>
+                }
+              </div>
+            </div>
+          } @empty {
+            <p class="small">{{ t('cases.noneYet') }}</p>
+          }
+        </section>
+
+        <section hhCard [attr.inert]="sending.busy() ? '' : null">
+          <h2 hhSectionHeading>{{ t('cases.addPaper') }}</h2>
+          <div class="group" role="group" [attr.aria-label]="t('cases.whatIsIt')">
+            <span>{{ t('cases.whatIsIt') }}</span>
+            <div class="chips">
+              @for (item of kinds; track item) {
+                <button
+                  type="button"
+                  hhChip
+                  [attr.data-field]="$first ? 'kind' : null"
+                  [pressed]="kind() === item"
+                  (click)="kind.set(item)"
+                >
+                  {{ t('cases.paper.' + item) }}
+                </button>
+              }
+            </div>
+          </div>
+          <label hhField
+            >{{ t('cases.file')
+            }}<input
+              #file
+              type="file"
+              data-field="file"
+              accept="image/jpeg,image/png,application/pdf"
+          /></label>
+          <label class="tick">
+            <input
+              hhCheckbox
+              type="checkbox"
+              data-field="agreed"
+              [checked]="agreed()"
+              (change)="agreed.set(!agreed())"
+            />
+            <span class="text"
+              ><strong>{{ t('cases.agreesCopy', { name: data.case.guest }) }}</strong></span
+            >
+            <!-- Keeps the text as wide as beside a date. -->
+            <span class="date"></span>
+          </label>
+          @if (wrong(); as what) {
+            <hh-message kind="problem" icon="warning">{{
+              t('cases.paperWrong.' + what, { name: data.case.guest })
+            }}</hh-message>
+          } @else if (sending.problem()) {
+            <hh-message kind="problem" icon="warning">{{ t('cases.paperRefused') }}</hh-message>
+          }
+          @if (sending.unanswered()) {
+            <hh-uncertain [heading]="t('cases.notSavedYet')">{{
+              t('cases.notSavedHint')
+            }}</hh-uncertain>
+          }
+          <div class="actions">
+            <button
+              type="button"
+              hhButton="primary"
+              [attr.aria-disabled]="sending.busy() || null"
+              (click)="save(file)"
+            >
+              {{ t('cases.savePaper') }}
+            </button>
+          </div>
+        </section>
+      </div>
+      <aside>
+        <section hhCard>
+          <div class="with-icon">
+            <svg hhIcon="lock"></svg>
+            <h2 hhSectionHeading>{{ t('cases.whoCanOpen') }}</h2>
+          </div>
+          <p class="small">
+            {{ t('cases.whoCanOpenHint', { names: formats().list(data.case.team) }) }}
+          </p>
+        </section>
+      </aside>
+    </div>
+  } @else {
+    <hh-not-loaded
+      what="page"
+      [heading]="t('cases.papers')"
+      [failed]="page.failed()"
+      (again)="page.open()"
+    />
+  }
+</ng-container>

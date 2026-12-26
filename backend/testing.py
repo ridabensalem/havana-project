@@ -9,7 +9,7 @@ from django.test import Client
 
 from modules.access.models import Organisation, Role, RoleAssignment, Site
 from modules.access.sessions import TWO_STEPS_DONE
-from modules.core import rls
+from modules.core import clock, rls
 
 LONG_AGO = datetime(2020, 1, 1, tzinfo=UTC)
 PASSWORD = "an-invented-long-password"
@@ -68,6 +68,21 @@ class World:
                 WaitlistEntry.objects.create(
                     site=site, guest=guest, fits=list(fits), source="at_door", since=LONG_AGO
                 )
+        return guest
+
+    def stay(self, nickname, bed):
+        """A guest who sleeps in this bed since now."""
+        from django.db.backends.postgresql.psycopg_any import DateTimeTZRange
+
+        from modules.beds.models import Allocation
+
+        with rls.system():
+            site = bed.room.site
+        guest = self.guest(nickname, site=site, waiting=False)
+        with rls.system():
+            Allocation.objects.create(
+                bed=bed, guest=guest, kind="stay", period=DateTimeTZRange(clock.now(), None)
+            )
         return guest
 
     def allocations(self, **filters):

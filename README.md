@@ -8,7 +8,7 @@ A management system for homeless shelters:
 
 This is a portfolio project. **All people and data are invented.** Never add real guest records.
 
-It is being built step by step from [docs/PROMPTS.md](docs/PROMPTS.md). **Done so far: steps 1 to 7.** That is the first phase: a guest can be registered, get a bed, check in and check out.
+It is being built step by step from [docs/PROMPTS.md](docs/PROMPTS.md). **Done so far: steps 1 to 8.** A guest can be registered, get a bed, check in and check out, and make a plan with a case worker.
 
 ## What works now
 
@@ -18,6 +18,8 @@ It is being built step by step from [docs/PROMPTS.md](docs/PROMPTS.md). **Done s
 | **Sign in** with a password and a code, or try the demo as one of four people. Each sees the menu of their role. | **Live bed board.** Open it in two browsers, hold a bed in one, and watch the other. 200 requests for one bed give it to exactly one guest. |
 | ![Form for a new guest with a possible earlier record and suggested beds](docs/screenshots/new-guest.png) | ![Arrivals page with the steps for checking in a guest](docs/screenshots/arrivals.png) |
 | **New guest** with a nickname only, or with consent, family, a check for earlier records and suggested beds. [Open the example](http://localhost:8080/staff/guests/new?draft=demo). | **Arrivals and departures** with steps that are saved as they are ticked, so another worker can continue. |
+| ![Case plan with goals, steps, private notes and who opened the record](docs/screenshots/case-plan.png) | ![Bed board with a notice that someone opened a case, and why](docs/screenshots/manager-told.png) |
+| **Case plans** with goals, reminders, referrals, private notes and encrypted identity papers. Only the case team can open one. | **Emergency access.** Anyone else needs a written reason and gets one hour. The manager and the team are told. |
 
 The other pages behind the menu are not built yet. The outreach app and the public site are still blank.
 
@@ -52,7 +54,7 @@ docker compose exec api python manage.py create_staff name@example.org "Invented
 
 Then sign in at http://localhost:8080/staff/ and follow the steps with an authenticator app. `docker compose exec api python manage.py create_staff --help` lists the roles.
 
-If you copied `.env` before step 3, add `TWO_STEP_KEY` from `.env.example`.
+If you copied `.env` before step 3, add `TWO_STEP_KEY` from `.env.example`. Before step 8, also add `PAPERS_KEY`.
 
 ## Work on it
 
@@ -77,6 +79,7 @@ docker compose up --build                    changed dependencies
 ```
 docker compose exec api pytest                                  all backend tests
 docker compose exec api pytest -k test_proof_1_last_bed         200 requests for the last bed
+docker compose exec -e TEST_PART=_2 api pytest tests            a second run at the same time, with its own database
 docker compose exec api ruff check .
 docker compose exec api ruff format --check .
 docker compose exec api mypy .
@@ -85,7 +88,7 @@ cd frontend && npm test
 cd frontend && npm run lint
 cd frontend && npm run api       writes the API client again
 cd frontend && npm run e2e       browser tests: keyboard, accessibility, real sign-in, live beds, new guest, arrivals,
-                                 and one guest from registration to check out
+                                 cases, and one guest from registration to check out
 cd design/check && npm run check -- sign-in      compares a screen with the design
 ```
 

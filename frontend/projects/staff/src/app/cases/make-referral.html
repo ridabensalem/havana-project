@@ -1,0 +1,128 @@
+<ng-container *transloco="let t">
+  @if (page.data(); as data) {
+    <hh-case-heading
+      [back]="{ to: '/cases/' + ref, label: data.case.guest }"
+      [heading]="t('cases.makeReferral')"
+      [text]="placeText(t, data.case.bed, data.case.site.name)"
+    />
+    <div class="columns">
+      <div class="wide">
+        <section hhCard [attr.inert]="sending.busy() ? '' : null">
+          <label hhField
+            >{{ t('cases.whereTo')
+            }}<input
+              hhInput
+              type="text"
+              autocomplete="off"
+              maxlength="120"
+              data-field="to"
+              [placeholder]="t('cases.whereToExample')"
+              [attr.aria-invalid]="wrong() === 'to' || null"
+              [value]="to()"
+              (typed)="to.set($event)"
+          /></label>
+          <div class="group" role="group" [attr.aria-label]="t('cases.whichPart')">
+            <span>{{ t('cases.whichPart') }}</span>
+            <div class="chips">
+              @for (item of areas; track item) {
+                <button
+                  type="button"
+                  hhChip
+                  [attr.data-field]="$first ? 'area' : null"
+                  [pressed]="area() === item"
+                  (click)="area.set(item)"
+                >
+                  {{ t('cases.area.' + item) }}
+                </button>
+              }
+            </div>
+          </div>
+          <label hhField
+            >{{ t('cases.whatToKnow')
+            }}<textarea
+              hhTextArea
+              rows="4"
+              maxlength="2000"
+              data-field="text"
+              [attr.aria-invalid]="wrong() === 'text' || null"
+              [value]="text()"
+              (typed)="text.set($event)"
+            ></textarea>
+          </label>
+          <p class="small">{{ t('cases.onlyWhatTheyNeed') }}</p>
+          <label hhField
+            >{{ t('cases.remindOn')
+            }}<input hhInput type="date" [value]="remindOn()" (typed)="remindOn.set($event)"
+          /></label>
+          <label class="tick">
+            <input
+              hhCheckbox
+              type="checkbox"
+              data-field="agreed"
+              [checked]="agreed()"
+              (change)="agreed.set(!agreed())"
+            />
+            <span class="text"
+              ><strong>{{ t('cases.agreesShare', { name: data.case.guest }) }}</strong
+              ><br /><span class="muted">{{
+                t('cases.readItFirst', { name: data.case.guest })
+              }}</span></span
+            >
+            <!-- Keeps the text as wide as beside a date. -->
+            <span class="date"></span>
+          </label>
+          @if (wrong(); as what) {
+            <hh-message kind="problem" icon="warning">{{
+              t('cases.referralWrong.' + what, { name: data.case.guest })
+            }}</hh-message>
+          } @else if (sending.problem(); as code) {
+            <hh-message kind="problem" icon="warning">{{ t(problemKey(code)) }}</hh-message>
+          }
+          @if (sending.unanswered()) {
+            <hh-uncertain [heading]="t('cases.notSavedYet')">{{
+              t('cases.notSavedHint')
+            }}</hh-uncertain>
+          }
+          <div class="actions">
+            <button
+              type="button"
+              hhButton="primary"
+              [attr.aria-disabled]="sending.busy() || null"
+              (click)="save()"
+            >
+              {{ t('cases.saveReferral') }}
+            </button>
+            <a hhButton="secondary" [routerLink]="['/cases', ref]">{{ t('cases.cancel') }}</a>
+          </div>
+        </section>
+      </div>
+      <aside>
+        <section hhCard>
+          <h2 hhSectionHeading>{{ t('cases.whatTheyGet') }}</h2>
+          <p class="small">{{ t('cases.whatTheyGetHint', { name: data.case.guest }) }}</p>
+          <p class="small">{{ t('cases.notSent') }}</p>
+        </section>
+        <section hhCard>
+          <h2 hhSectionHeading>{{ t('cases.earlierReferrals') }}</h2>
+          @for (item of data.referrals; track item.id) {
+            <div class="note">
+              <a [routerLink]="['/cases', ref, 'referrals', item.id]">{{ item.to }}</a>
+              <div class="muted">
+                {{ formats().dayOfMonth(item.made_at) }}. {{ t('cases.answer.' + item.answer) }}
+              </div>
+            </div>
+          } @empty {
+            <p class="small">{{ t('cases.noneYet') }}</p>
+          }
+        </section>
+      </aside>
+    </div>
+  } @else {
+    <hh-not-loaded
+      what="page"
+      [heading]="t('cases.makeReferral')"
+      [failed]="page.failed()"
+      (again)="page.open()"
+    />
+  }
+</ng-container>
