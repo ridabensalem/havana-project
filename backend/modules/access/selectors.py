@@ -1,12 +1,14 @@
-from collections.abc import Collection, Iterable
+from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, time, timedelta
+from typing import Any
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from django.db.models import Q, QuerySet
 
 from modules.access.actors import Actor, HeldRole, SiteName
-from modules.access.models import AuditEvent, Role, RoleAssignment, Site, StaffUser
+from modules.access.models import AuditEvent, Organisation, Role, RoleAssignment, Site, StaffUser
 from modules.core import clock, rls
 
 SHOWN_AT_MOST = 6
@@ -28,8 +30,20 @@ def other_sites(site_id: str) -> list[SiteName]:
     """The other sites of the same organisation. Staff cannot read these rows themselves."""
     with rls.system():
         organisation = Site.objects.values("organisation_id").filter(pk=site_id)
-        sites = Site.objects.filter(organisation_id__in=organisation).exclude(pk=site_id)
+        sites = Site.objects.filter(organisation_id__in=organisation, closed_at=None).exclude(
+            pk=site_id
+        )
         return [_site_name(site) for site in sites.order_by("name")]
+
+
+def organisations() -> dict[str, tuple[SiteName, ...]]:
+    """Every organisation with its shelters. For background jobs, which act as the system."""
+    found: dict[str, tuple[SiteName, ...]] = {
+        str(pk): () for pk in Organisation.objects.values_list("pk", flat=True)
+    }
+    for site in Site.objects.filter(closed_at=None).order_by("name"):
+        found[str(site.organisation_id)] += (_site_name(site),)
+    return found
 
 
 def load_actor(user: StaffUser) -> Actor:
@@ -43,7 +57,8 @@ def load_actor(user: StaffUser) -> Actor:
         )
         sites = list(
             Site.objects.filter(
-                organisation_id__in={item.organisation_id for item in assignments}
+                organisation_id__in={item.organisation_id for item in assignments},
+                closed_at=None,
             ).order_by("name")
         )
     held = tuple(
@@ -65,7 +80,46 @@ def load_actor(user: StaffUser) -> Actor:
 
 def audit_events() -> QuerySet[AuditEvent]:
     """Row-level security keeps this inside the auditor's own organisation."""
-    return AuditEvent.objects.select_related("staff", "site")
+    return AuditEvent.objects.select_related("staff", "site", "about")
+
+
+def _audited(actor: Actor) -> tuple[SiteName, ...]:
+    return next((held.sites for held in actor.held if held.role == Role.AUDITOR), ())
+
+
+def _zone(actor: Actor) -> str:
+    sites = _audited(actor)
+    return sites[0].timezone if sites else "UTC"
+
+
+def filtered_events(actor: Actor, query: Mapping[str, Any]) -> QuerySet[AuditEvent]:
+    found, zone = audit_events(), ZoneInfo(_zone(actor))
+    if action := query.get("action"):
+        found = found.filter(Q(action=action) | Q(action__startswith=f"{action}:"))
+    if site := query.get("site"):
+        found = found.filter(site__slug=site)
+    if staff := query.get("staff"):
+        found = found.filter(staff_id=staff)
+    if since := query.get("since"):
+        found = found.filter(at__gte=datetime.combine(since, time(), zone))
+    if until := query.get("until"):
+        found = found.filter(at__lt=datetime.combine(until + timedelta(days=1), time(), zone))
+    return found
+
+
+def audit_filters(actor: Actor) -> dict[str, Any]:
+    """Only what is in the trail, so that every choice can find something."""
+    actions = audit_events().order_by().values_list("action", flat=True).distinct()
+    staff = StaffUser.objects.filter(
+        pk__in=audit_events().order_by().values("staff_id").distinct()
+    ).order_by("name", "pk")
+    return {
+        "now": clock.now(),
+        "timezone": _zone(actor),
+        "actions": sorted({action.partition(":")[0] for action in actions}),
+        "sites": _audited(actor),
+        "staff": list(staff.values("id", "name")),
+    }
 
 
 def staff_names(ids: Iterable[UUID]) -> dict[UUID, str]:

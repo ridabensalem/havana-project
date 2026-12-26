@@ -6,7 +6,13 @@ from typing import Any
 
 from django.utils.text import slugify
 
-from modules.core.demo import demo_id
+from modules.core.demo import (
+    LINDEN_GUESTS,
+    OLD_GUESTS,
+    PAST_GUESTS,
+    ROWAN_GUESTS,
+    demo_id,
+)
 from modules.guests.consent import Purpose, Recipient, end_date
 from modules.guests.models import Consent, FoodNeed, Guest, Household
 
@@ -67,6 +73,20 @@ def seed(data: dict[str, Any]) -> None:
             adults=adults,
             children=children,
         )
+
+    Guest.objects.bulk_create(
+        Guest(id=demo_id("guest", name), organisation_id=organisation, nickname=name)
+        for name in (*PAST_GUESTS, *LINDEN_GUESTS, *ROWAN_GUESTS)
+    )
+    Guest.objects.bulk_create(
+        Guest(
+            id=demo_id("guest", name),
+            organisation_id=organisation,
+            nickname=name,
+            created_at=datetime.fromisoformat(f"{day}T18:00:00Z"),
+        )
+        for name, day in OLD_GUESTS.items()
+    )
 
     draft = data["drafts"]["new_guest"]
     # The design says that some guests in Room 1 speak this. It does not say who.

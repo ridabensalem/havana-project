@@ -73,7 +73,7 @@ def end_stay(guest_id: Id, today: date) -> None:
         Consent.objects.filter(guest_id=guest_id, agreed=True, ends_on=None).update(ends_on=today)
 
 
-def _count_members(household_ids: Iterable[UUID | None]) -> None:
+def count_members(household_ids: Iterable[UUID | None]) -> None:
     """Members can change by linking two records. The kitchen cooks for this number."""
     for household_id in {item for item in household_ids if item}:
         members = Guest.objects.filter(household_id=household_id, merged_into=None)
@@ -103,7 +103,7 @@ def link_family(organisation_id: Id, guest_ids: list[UUID]) -> None:
         )
         Household.objects.select_for_update().get(pk=household_id)
         Guest.objects.filter(pk__in=guest_ids).update(household_id=household_id)
-        _count_members([household_id])
+        count_members([household_id])
 
 
 def _links() -> Iterable[Any]:
@@ -167,7 +167,7 @@ def merge(*, kept_id: Id, merged_id: Id, site_id: Id, staff_id: Id | None) -> UU
             alias = GuestAlias.objects.create(guest=kept, nickname=kept.nickname).pk
         Guest.objects.filter(pk=kept.pk).update(**changes)
         Guest.objects.filter(pk=merged.pk).update(merged_into=kept)
-        _count_members([kept.household_id, merged.household_id])
+        count_members([kept.household_id, merged.household_id])
         done = Merge.objects.create(
             kept=kept,
             merged=merged,
@@ -211,7 +211,7 @@ def undo_merge(merge_id: Id, *, site_ids: Iterable[str]) -> Merge | None:
         GuestAlias.objects.filter(pk=found.moved["alias"]).delete()
         merged = Guest.objects.filter(pk=found.merged_id)
         merged.update(merged_into=None)
-        _count_members([household_id, kept.household_id, merged.get().household_id])
+        count_members([household_id, kept.household_id, merged.get().household_id])
         found.undone_at = clock.now()
         found.save(update_fields=["undone_at"])
         return found

@@ -1,9 +1,10 @@
 """The invented beds, stays and waiting list in design/demo-data.json."""
 
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from django.db.backends.postgresql.psycopg_any import DateTimeTZRange
+from django.utils.text import slugify
 
 from modules.beds.models import (
     Allocation,
@@ -14,13 +15,14 @@ from modules.beds.models import (
     Destination,
     Direction,
     Kind,
+    NightCount,
     Room,
     RoomKind,
     WaitlistEntry,
 )
 from modules.beds.services import BEDS_CHANGED, HOLD_FOR
 from modules.core import clock, live
-from modules.core.demo import demo_id
+from modules.core.demo import LINDEN_GUESTS, PAST_GUESTS, ROWAN_GUESTS, demo_id
 
 
 def _sites(data: dict[str, Any]) -> list[Any]:
@@ -28,13 +30,17 @@ def _sites(data: dict[str, Any]) -> list[Any]:
 
 
 def clear(data: dict[str, Any]) -> None:
-    """Runs before the guests are replaced, because allocations point at them."""
-    sites = _sites(data)
-    Checklist.objects.filter(site_id__in=sites).delete()
-    Allocation.objects.filter(bed__room__site_id__in=sites).delete()
-    WaitlistEntry.objects.filter(site_id__in=sites).delete()
-    Bed.objects.filter(room__site_id__in=sites).delete()
-    Room.objects.filter(site_id__in=sites).delete()
+    """Runs before the guests are replaced, because allocations point at them.
+
+    Also clears shelters that visitors of the demo added.
+    """
+    ours = demo_id("organisation", slugify(data["organisation"]))
+    Checklist.objects.filter(site__organisation_id=ours).delete()
+    Allocation.objects.filter(bed__room__site__organisation_id=ours).delete()
+    WaitlistEntry.objects.filter(site__organisation_id=ours).delete()
+    Bed.objects.filter(room__site__organisation_id=ours).delete()
+    Room.objects.filter(site__organisation_id=ours).delete()
+    NightCount.objects.filter(site__organisation_id=ours).delete()
 
 
 def _room(slug: str, name: str, kind: str) -> Room:
@@ -95,6 +101,119 @@ def _seed_arrivals(arrivals: dict[str, Any]) -> None:
         )
 
 
+def _day(day: int, hour: int) -> datetime:
+    """A day of December. The evening of the demo is the 25th."""
+    return clock.DEMO_EVENING.replace(day=day, hour=hour, minute=0)
+
+
+def _stay(slug: str, label: str, name: str, first: int, last: int | None) -> None:
+    """From the evening of the first day until the morning after the last night."""
+    until = None if last is None else _day(last + 1, 8)
+    Allocation.objects.create(
+        id=demo_id("allocation", f"{slug}/{name}/{first}"),
+        bed_id=demo_id("bed", f"{slug}/{label}"),
+        guest_id=demo_id("guest", name),
+        kind=Kind.STAY,
+        period=DateTimeTZRange(_day(first, 18), until),
+    )
+
+
+def _waited(slug: str, who: dict[str, Any], arrived: datetime, minutes: int) -> None:
+    WaitlistEntry.objects.create(
+        id=demo_id("waited", f"{slug}/{next(iter(who.values()))}"),
+        site_id=demo_id("site", slug),
+        fits=[],
+        since=arrived - timedelta(minutes=minutes),
+        closed_at=arrived,
+        **who,
+    )
+
+
+def _seed_other_shelters() -> None:
+    """The design only says how many beds are free here. Linden House 04 suits Sami."""
+    linden = [("Room 1", RoomKind.MEN, range(1, 9)), ("Room 2", RoomKind.WOMEN, range(9, 17))]
+    rowan = [("Room 1", RoomKind.WOMEN, range(1, 4)), ("Room 2", RoomKind.WOMEN, range(4, 7))]
+    for slug, rooms in (("linden-house", linden), ("rowan-house", rowan)):
+        for name, kind, numbers in rooms:
+            room = _room(slug, name, kind)
+            for number in numbers:
+                _bed(slug, room, f"{number:02}")
+    came = [18] * 9 + [19, 21, 23]
+    for place, (name, day) in enumerate(zip(LINDEN_GUESTS, came, strict=True)):
+        _stay("linden-house", f"{place + 5:02}", name, day, None)
+        minutes = 25 + (2 * place - 11)
+        _waited("linden-house", {"guest_id": demo_id("guest", name)}, _day(day, 18), minutes)
+    for place, name in enumerate(ROWAN_GUESTS):
+        _stay("rowan-house", f"{place + 3:02}", name, 17, None)
+
+
+def _seed_past() -> None:
+    """The week before tonight, as the reports show it. Older nights are only numbers."""
+    slug = "harbour-street"
+    here = [
+        row
+        for row in Allocation.objects.filter(
+            bed__room__site_id=demo_id("site", slug), kind=Kind.STAY
+        ).order_by("bed__label")
+    ]
+    came: dict[Any, datetime] = {}
+    who: dict[Any, dict[str, Any]] = {}
+    for row in here:
+        came[row.who_id] = row.period.lower
+        who[row.who_id] = (
+            {"guest_id": row.guest_id} if row.guest_id else {"household_id": row.household_id}
+        )
+    # Four stay until this morning. The others leave before those who are here now arrive.
+    for name, label in zip(PAST_GUESTS[:4], ("1-07", "1-11", "2-04", "4-01"), strict=True):
+        _stay(slug, label, name, 17, 24)
+    old = [row.bed.label for row in here if row.bed.label not in ("1-08", "2-02")]
+    runs = [[(18, 23)]] * 14 + [[(19, 20), (22, 23)], [(20, 20), (22, 23)], [(20, 20), (23, 23)]]
+    for name, label, nights in zip(PAST_GUESTS[4:], old, runs, strict=False):
+        for first, last in nights:
+            _stay(slug, label, name, first, last)
+    _stay(slug, "1-08", PAST_GUESTS[21], 21, 23)
+    for name in PAST_GUESTS[4:18]:
+        guest = demo_id("guest", name)
+        came[guest], who[guest] = _day(18, 18), {"guest_id": guest}
+    for place, (person, arrived) in enumerate(came.items()):
+        _waited(slug, who[person], arrived, 12 + (place * 7 % 31) * 2)
+
+    counts = []
+    for back in range(8, 91):
+        night = (clock.DEMO_EVENING - timedelta(days=back)).date()
+        for name, beds, waits in (
+            ("harbour-street", 16 + (back * 5 % 7) - back // 30, [38, 44, 51]),
+            ("linden-house", 9 + back * 3 % 4, [21, 29]),
+            ("rowan-house", 3 + back % 2, []),
+        ):
+            counts.append(
+                NightCount(
+                    id=demo_id("night", f"{name}/{night}"),
+                    site_id=demo_id("site", name),
+                    night=night,
+                    beds=beds,
+                    people=beds,
+                    waits=waits,
+                )
+            )
+    NightCount.objects.bulk_create(counts)
+
+
+def _seed_old_records() -> None:
+    """One who left two years ago, and one whose case closed a year ago."""
+    for name, left in (
+        ("Quill", datetime(2024, 11, 21, 8, tzinfo=UTC)),
+        ("Rune", datetime(2025, 9, 20, 8, tzinfo=UTC)),
+    ):
+        Allocation.objects.create(
+            id=demo_id("allocation", name),
+            bed_id=demo_id("bed", "harbour-street/1-01"),
+            guest_id=demo_id("guest", name),
+            kind=Kind.STAY,
+            period=DateTimeTZRange(left - timedelta(hours=14), left),
+        )
+
+
 def seed(data: dict[str, Any]) -> None:
     harbour = data["harbour_street"]
     # The design gives one arrival date. The others only need to be before tonight.
@@ -140,13 +259,9 @@ def seed(data: dict[str, Any]) -> None:
             coming_by_van=entry.get("coming_by") == "van",
             **{f"{who}_id": demo_id(who, entry[who])},
         )
-    # The design only says how many beds are free here. Linden House 04 suits Sami.
-    kinds = {"linden-house": RoomKind.MEN, "rowan-house": RoomKind.WOMEN}
-    for site in data["sites"]:
-        if "free_beds" in site:
-            room = _room(site["slug"], "Room 1", kinds[site["slug"]])
-            for number in range(1, site["free_beds"] + 1):
-                _bed(site["slug"], room, f"{number:02}")
+    _seed_other_shelters()
+    _seed_past()
+    _seed_old_records()
     _seed_arrivals(data["arrivals"])
     _seed_draft(data["drafts"]["new_guest"])
     for site_id in _sites(data):

@@ -37,6 +37,13 @@ class Source(models.TextChoices):
     WAITING_LIST = "waiting_list"
 
 
+class ClosedReason(models.TextChoices):
+    REPAIR = "repair"
+    PESTS = "pests"
+    STAFF = "staff"
+    OTHER = "other"
+
+
 class Direction(models.TextChoices):
     IN = "in"
     OUT = "out"
@@ -229,3 +236,26 @@ def _who(guest_id: UUID | None, household_id: UUID | None) -> UUID:
     who = guest_id or household_id
     assert who  # noqa: S101 The database guarantees one of the two.
     return who
+
+
+class NightCount(models.Model):
+    """What one night looked like, in numbers and without anybody in it.
+
+    Written before the guests of that night are deleted, so that the reports stay right.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    site = models.ForeignKey("access.Site", on_delete=models.PROTECT, related_name="+")
+    night = models.DateField()
+    beds = models.PositiveIntegerField()
+    people = models.PositiveIntegerField()
+    # Minutes from asking for a bed to getting one, for each guest who got one that day.
+    waits = ArrayField(models.PositiveIntegerField(), default=list)
+
+    class Meta:
+        constraints: ClassVar = [
+            models.UniqueConstraint(fields=["site", "night"], name="one_count_per_night")
+        ]
+
+    def __str__(self) -> str:
+        return str(self.id)

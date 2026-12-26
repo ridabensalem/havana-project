@@ -31,6 +31,8 @@ class StaffView(APIView):
         user = request.user
         if not isinstance(user, StaffUser):
             raise ApiError("not_authenticated", "Sign in first.", status=401)
+        if user.first_password_until:
+            raise ApiError("new_password_needed", "Choose your own password first.", status=403)
         if not sessions.two_steps_done(request._request, user):
             raise ApiError("two_steps_needed", "Set up your phone first.", status=403)
         actor = load_actor(user)

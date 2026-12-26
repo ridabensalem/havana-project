@@ -55,6 +55,7 @@ backend/
     cases/                  C1-C3   case, goal, task, note, document, referral, home, application, tenancy, visit
     outreach/               O1-O3   contact, cold_plan, trip, sync_action
     kitchen/                M1-M2   meal_plan, item, batch, stock_movement
+    records/                how long records stay, a copy for a guest, deleting on request
     volunteers/             V1-V2   volunteer, skill, shift, signup
     donations/              D1-D2   donation, receipt, need, pledge
     reports/                R1-R2   read-only queries across modules

@@ -12,9 +12,14 @@ const DRAWINGS = {
     circles: [{ cx: 7, cy: 10.5, r: 1.6 }],
   },
   box: { path: 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8' },
+  chart: { path: 'M4 20V4M4 20h16M8.5 16v-4M13 16V8M17.5 16v-6' },
   check: { path: 'M5 12.5l4.5 4.5L19 7.5' },
   clock: { path: 'M12 7v5l3.5 2', circles: [{ cx: 12, cy: 12, r: 8.5 }] },
   door: { path: 'M6 21V4h9v17M3 21h18M12 12.5v.5' },
+  eye: {
+    path: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z',
+    circles: [{ cx: 12, cy: 12, r: 3 }],
+  },
   home: { path: 'M4 11l8-7 8 7v9H4zM10 20v-5h4v5' },
   lock: { path: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3' },
   offline: {

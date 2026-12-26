@@ -1,6 +1,8 @@
 import os
 from typing import Any
 
+from celery.schedules import crontab
+
 
 def env(name: str, default: str | None = None) -> str:
     value = os.environ.get(name, default)
@@ -44,6 +46,7 @@ DEMO_SEEDERS = [
     "modules.kitchen.demo.seed",
     "modules.volunteers.demo.seed",
     "modules.donations.demo.seed",
+    "modules.records.demo.seed",
 ]
 
 INSTALLED_APPS = [
@@ -67,6 +70,7 @@ INSTALLED_APPS = [
     "modules.kitchen",
     "modules.volunteers",
     "modules.donations",
+    "modules.records",
     "modules.reports",
 ]
 
@@ -204,6 +208,8 @@ SPECTACULAR_SETTINGS = {
         "CaseStage": "modules.cases.models.Stage",
         "CaseArea": "modules.cases.models.Area",
         "ReferralAnswer": "modules.cases.models.Answer",
+        "ClosedReason": "modules.beds.models.ClosedReason",
+        "GivenRole": "modules.access.admin_views.GIVEN_BY_ADMINS",
         "PaperKind": "modules.cases.models.PaperKind",
         "OpenedHow": "modules.cases.serializers.HOW",
         "ReminderKind": "modules.cases.serializers.REMINDER_KINDS",
@@ -238,6 +244,11 @@ CELERY_BEAT_SCHEDULE = {
         "task": "modules.volunteers.tasks.forget_old_volunteers",
         "schedule": 60 * 60.0,
         "options": {"expires": 60 * 60},
+    },
+    "delete-old-records": {
+        "task": "modules.records.tasks.delete_old_records",
+        "schedule": crontab(minute=0),
+        "options": {"expires": 50 * 60},
     },
     "forget-old-events": {
         "task": "modules.core.tasks.forget_old_events",

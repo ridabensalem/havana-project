@@ -94,7 +94,9 @@ def change_plan(actor: Actor, case: Case, form: Mapping[str, Any]) -> None:
     if case.version != form["version"]:
         raise ApiError("changed_meanwhile", "This changed. Look again.", status=409)
     case.stage, case.version = Stage(form["stage"]), case.version + 1
-    case.save(update_fields=["stage", "version"])
+    is_done = case.stage == Stage.STILL_HOME
+    case.closed_at = (case.closed_at or clock.now()) if is_done else None
+    case.save(update_fields=["stage", "version", "closed_at"])
     _save_goals(case, form["goals"])
     _log("plan_changed", actor, case)
 

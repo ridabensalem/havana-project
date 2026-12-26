@@ -58,8 +58,13 @@ describe('Staff app', () => {
     ['intake_worker', '/beds', ['Beds', 'New guest', 'Arrivals']],
     ['case_worker', '/cases', ['My cases', 'Homes', 'Reminders']],
     ['kitchen_lead', '/kitchen', ['Kitchen', 'Deliveries']],
-    ['shelter_manager', '/tonight', ['Tonight', 'Beds', 'Arrivals', 'Kitchen', 'Volunteers']],
-    ['auditor', '/welcome', []],
+    [
+      'shelter_manager',
+      '/tonight',
+      ['Tonight', 'Beds', 'Arrivals', 'Kitchen', 'Volunteers', 'Reports', 'Guest’s data'],
+    ],
+    ['organisation_admin', '/reports', ['Reports', 'Staff', 'Shelters', 'Keeping records']],
+    ['auditor', '/audit', ['Audit trail', 'Reports']],
   ])('shows %s only their own pages and opens the first', async (role, first, pages) => {
     await open('/', person(role));
     expect(url()).toBe(first);

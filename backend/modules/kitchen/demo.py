@@ -122,6 +122,20 @@ def seed(data: dict[str, Any]) -> None:
 
     _socks(staff)
 
+    # What was cooked on top of one portion for each guest, from 18 to 24 December.
+    spare = {"harbour-street": [8] * 7, "linden-house": [1, 2, 2, 1, 2, 2, 2]}
+    MealPlan.objects.bulk_create(
+        MealPlan(
+            id=demo_id("dinner", f"{slug}/{day}"),
+            site_id=demo_id("site", slug),
+            date=date(2026, 12, day),
+            cook=Cook.OUR_KITCHEN,
+            spare=number,
+        )
+        for slug, numbers in spare.items()
+        for day, number in enumerate(numbers, start=18)
+    )
+
     for day in kitchen["week"]:
         cook, name = Cook.SPONSOR, day["cook"] or ""
         if name in ("", "Our kitchen"):

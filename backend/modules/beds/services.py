@@ -316,7 +316,7 @@ def move(actor: Actor, kind: Kind, allocation_id: UUID, *, bed_id: UUID) -> Allo
 def mark_ready(actor: Actor, bed_id: UUID) -> None:
     bed = _lock_beds(actor, [bed_id])[bed_id]
     if bed.state == BedState.CLOSED:
-        raise ApiError("bed_closed", "A manager must reopen this bed first.", status=409)
+        raise ApiError("bed_closed", "An admin must open this bed first.", status=409)
     if bed.state == BedState.CLEANING:
         bed.state = BedState.READY
         bed.save(update_fields=["state"])

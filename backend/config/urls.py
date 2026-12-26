@@ -21,6 +21,8 @@ urlpatterns = [
     path("api/v1/", include("modules.outreach.urls")),
     path("api/v1/", include("modules.volunteers.urls")),
     path("api/v1/", include("modules.donations.urls")),
+    path("api/v1/", include("modules.records.urls")),
+    path("api/v1/", include("modules.reports.urls")),
     path("api/v1/schema/", ApiDescriptionView.as_view()),
     path("_allauth/browser/v1/", include(sign_in_urlpatterns)),
 ]

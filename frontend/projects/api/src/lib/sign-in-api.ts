@@ -1,12 +1,15 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { codeOf, isNoAnswer } from './answers';
 
 const BASE = '/_allauth/browser/v1';
 
 export type SignInProblem = 'wrong' | 'too_many' | 'offline' | 'start_again';
 export type PasswordAnswer = 'signed_in' | 'needs_code' | SignInProblem;
 export type CodeAnswer = 'signed_in' | SignInProblem;
+
+export type OwnPasswordAnswer = 'done' | 'weak' | 'same' | 'over' | 'offline' | 'start_again';
 
 export interface PhoneSetUp {
   secret: string;
@@ -65,6 +68,20 @@ export class SignInApi {
       ),
     );
     return answer.data.unused_codes ?? [];
+  }
+
+  /** Instead of the first password that an admin gave. */
+  async chooseOwnPassword(password: string): Promise<OwnPasswordAnswer> {
+    try {
+      await firstValueFrom(this.http.post(`${BASE}/account/own-password`, { password }));
+      return 'done';
+    } catch (error) {
+      if (isNoAnswer(error)) return 'offline';
+      const code = codeOf(error);
+      if (code === 'weak_password') return 'weak';
+      if (code === 'same_password') return 'same';
+      return code === 'first_password_over' ? 'over' : 'start_again';
+    }
   }
 
   async signOut(): Promise<void> {

@@ -6,11 +6,14 @@ request leaves no key behind and may be tried again.
 
 import hashlib
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from datetime import timedelta
 from typing import Any
+from uuid import UUID
 
 from django.db import IntegrityError, transaction
+from django.db.models import TextField
+from django.db.models.functions import Cast
 from drf_spectacular.utils import OpenApiParameter
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -28,6 +31,18 @@ KEY_HEADER = OpenApiParameter(
     required=True,
     description="A new random value for each action. Send the same one when you try again.",
 )
+
+
+def forget_old() -> None:
+    """Every night. An answer may name a guest, so it may not stay longer than needed."""
+    AnsweredRequest.objects.filter(created_at__lt=clock.now() - KEEP_FOR).delete()
+
+
+def forget_about(ids: Iterable[UUID]) -> None:
+    """Saved answers that name one of these ids. Call it as the system."""
+    text = AnsweredRequest.objects.annotate(text=Cast("body", TextField()))
+    for item in ids:
+        text.filter(text__contains=str(item)).delete()
 
 
 def once(request: Request, work: Callable[[], dict[str, Any]], *, status: int = 201) -> Response:

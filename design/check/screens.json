@@ -130,6 +130,24 @@
     { "id": "public-no-connection", "route": "/?draft=demo&state=no-connection", "persona": null, "at": ["console", "phone"], "states": { "start": [] } },
     { "id": "volunteers", "route": "/staff/volunteers", "persona": "helena", "at": ["console", "phone"], "states": { "start": [] } },
     { "id": "volunteers-none", "route": "/staff/volunteers?draft=demo&state=none", "persona": "helena", "at": ["console", "phone"], "states": { "start": [] } },
-    { "id": "publish-shift", "route": "/staff/volunteers/new", "persona": "helena", "at": ["console", "phone"], "states": { "start": [] } }
+    { "id": "publish-shift", "route": "/staff/volunteers/new", "persona": "helena", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "reports", "route": "/staff/reports", "persona": "ivo", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "reports-manager", "route": "/staff/reports", "persona": "helena", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "people", "route": "/staff/people?draft=demo", "persona": "vera", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "person-add", "route": "/staff/people/new?draft=demo", "persona": "vera", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "person-added", "route": "/staff/people/new?draft=demo&state=added", "persona": "vera", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "person", "route": "/staff/people/730f35e8-4c33-56e2-bfff-235927e10700?draft=demo", "persona": "vera", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "person-new-phone", "route": "/staff/people/730f35e8-4c33-56e2-bfff-235927e10700?draft=demo&state=phone", "persona": "vera", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "person-end", "route": "/staff/people/730f35e8-4c33-56e2-bfff-235927e10700?draft=demo&state=end", "persona": "vera", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "shelters", "route": "/staff/shelters", "persona": "vera", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "shelter-add", "route": "/staff/shelters/new", "persona": "vera", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "shelter", "route": "/staff/shelters/harbour-street", "persona": "vera", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "shelter-close-bed", "route": "/staff/shelters/harbour-street?draft=demo&state=close-bed", "persona": "vera", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "audit", "route": "/staff/audit?draft=demo", "persona": "ivo", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "audit-none", "route": "/staff/audit?draft=demo&state=none", "persona": "ivo", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "keeping", "route": "/staff/keeping", "persona": "vera", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "guest-data", "route": "/staff/guest-data?draft=demo", "persona": "helena", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "guest-data-delete", "route": "/staff/guest-data?draft=demo&state=delete", "persona": "helena", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "sign-in-new-password", "route": "/staff/sign-in/new-password?draft=demo", "persona": null, "at": ["console", "phone"], "states": { "start": [] } }
   ]
 }

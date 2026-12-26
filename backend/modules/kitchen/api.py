@@ -4,6 +4,6 @@ The only file of this module that other modules may import.
 """
 
 from modules.kitchen.models import Unit
-from modules.kitchen.selectors import Wanted, wanted
+from modules.kitchen.selectors import Wanted, spare_portions, wanted
 
-__all__ = ["Unit", "Wanted", "wanted"]
+__all__ = ["Unit", "Wanted", "spare_portions", "wanted"]

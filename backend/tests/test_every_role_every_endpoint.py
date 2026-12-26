@@ -13,8 +13,8 @@ from django.core.management import call_command
 from django.test import Client
 from django.urls import URLResolver, get_resolver
 
-from modules.access.models import Role
-from modules.core import clock
+from modules.access.models import PhoneNotice, Role, RoleAssignment
+from modules.core import clock, rls
 from modules.core.policies import Policy
 from testing import send, signed_in
 
@@ -24,6 +24,7 @@ BED_STAFF = {Role.INTAKE_WORKER, Role.SHELTER_MANAGER}
 INTAKE = {Role.INTAKE_WORKER}
 CASES = {Role.CASE_WORKER}
 MANAGER = {Role.SHELTER_MANAGER}
+ADMIN = {Role.ORGANISATION_ADMIN}
 KITCHEN = {Role.KITCHEN_LEAD, Role.SHELTER_MANAGER}
 
 TABLE = {
@@ -35,6 +36,29 @@ TABLE = {
     ("GET", "me"): ALL_STAFF,
     ("PUT", "session"): ALL_STAFF,
     ("GET", "audit-events"): {Role.AUDITOR},
+    ("GET", "audit-filters"): {Role.AUDITOR},
+    ("GET", "people"): ADMIN,
+    ("POST", "people"): ADMIN,
+    ("GET", "people/<uuid:staff_id>"): ADMIN,
+    ("POST", "people/<uuid:staff_id>/roles"): ADMIN,
+    ("POST", "people/<uuid:staff_id>/remove-phone"): ADMIN,
+    ("POST", "people/<uuid:staff_id>/end"): ADMIN,
+    ("POST", "roles/<uuid:role_id>/end"): ADMIN,
+    ("GET", "phone-notices"): MANAGER,
+    ("POST", "phone-notices/<uuid:notice_id>/seen"): MANAGER,
+    ("GET", "shelters"): ADMIN,
+    ("POST", "shelters"): ADMIN,
+    ("GET", "shelters/<slug:slug>"): ADMIN,
+    ("POST", "shelters/<slug:slug>/rooms"): ADMIN,
+    ("POST", "rooms/<uuid:room_id>/beds"): ADMIN,
+    ("POST", "beds/<uuid:bed_id>/close"): ADMIN,
+    ("POST", "beds/<uuid:bed_id>/open"): ADMIN,
+    ("GET", "keeping"): ADMIN,
+    ("PUT", "keeping"): ADMIN,
+    ("POST", "sites/<slug:slug>/guest-data"): MANAGER,
+    ("POST", "sites/<slug:slug>/guest-data/<uuid:who_id>/copy"): MANAGER,
+    ("POST", "sites/<slug:slug>/guest-data/<uuid:who_id>/delete"): MANAGER,
+    ("GET", "reports"): MANAGER | ADMIN | {Role.AUDITOR},
     ("GET", "sites/<slug:slug>/board"): BED_STAFF,
     ("GET", "sites/<slug:slug>/arrivals"): BED_STAFF,
     ("GET", "sites/<slug:slug>/bed-suggestions/<uuid:who_id>"): BED_STAFF,
@@ -209,10 +233,55 @@ def shift_example(world, route):
     return address.replace("<uuid:signup_id>", row["people"][0]["id"]), {}
 
 
+def admin_example(world, method, route):
+    """Staff, shelters and keeping records."""
+    helper = world.staff(Role.INTAKE_WORKER)
+    bed = world.bed("1-01")
+    with rls.system():
+        room, role = bed.room_id, RoleAssignment.objects.get(staff=helper).pk
+    address = route
+    for name, value in {
+        "<uuid:staff_id>": helper.pk,
+        "<uuid:role_id>": role,
+        "<uuid:room_id>": room,
+        "<uuid:bed_id>": bed.pk,
+        "<slug:slug>": "here",
+    }.items():
+        address = address.replace(name, str(value))
+    job = {"role": "case_worker", "site": "here", "until": None}
+    bodies = {
+        "people": {**job, "name": "New", "email": "new@example.org"},
+        "roles": job,
+        "remove-phone": {"how": "I met them"},
+        "shelters": {"name": "New", "protected": False, "timezone": None, "minutes_by_van": None},
+        "rooms": {"name": "Room 9", "kind": "men", "beds": 2},
+        "beds": {"label": "9-01"},
+        "close": {"reason": "repair"},
+        "keeping": {"guests": 24, "cases": 12, "never_stayed": 3},
+    }
+    return address, bodies.get(route.rpartition("/")[2], {})
+
+
+def notice_example(world, route):
+    helper = world.staff(Role.INTAKE_WORKER)
+    admin = signed_in(world.staff(Role.ORGANISATION_ADMIN))
+    send(admin, "POST", f"people/{helper.pk}/remove-phone", {"how": "I met them"})
+    with rls.system():
+        return route.replace("<uuid:notice_id>", str(PhoneNotice.objects.get().pk)), {}
+
+
 def example(world, method, route, user=None):
     """A real address and body, so that a role that is allowed gets a real answer."""
     if route.startswith("public/"):
         return public_example(route)
+    if TABLE[method, route] == ADMIN:
+        return admin_example(world, method, route)
+    if route.startswith("phone-notices"):
+        return notice_example(world, route)
+    if "guest-data" in route:
+        who = str(world.guest("Invented").pk)
+        address = route.replace("<slug:slug>", "here").replace("<uuid:who_id>", who)
+        return address, {"text": "Inv", "name": "Invented", "asked": True}
     if TABLE[method, route] == MANAGER:
         return shift_example(world, route)
     if TABLE[method, route] == KITCHEN:

@@ -58,6 +58,8 @@ export class SignIn {
     { id: 'amira', label: 'demoRole.caseWorker', icon: 'plan' },
     { id: 'tomas', label: 'demoRole.kitchenLead', icon: 'pot' },
     { id: 'helena', label: 'demoRole.shelterManager', icon: 'snow' },
+    { id: 'vera', label: 'demoRole.admin', icon: 'home' },
+    { id: 'ivo', label: 'demoRole.auditor', icon: 'eye' },
   ];
 
   protected readonly form = inject(NonNullableFormBuilder).group({

@@ -5,6 +5,14 @@ The only file of this module that other modules may import.
 
 from modules.guests.consent import OPTIONS, Purpose, Recipient, end_date
 from modules.guests.duplicates import Person
+from modules.guests.forgetting import (
+    answers,
+    forget,
+    name_of,
+    search,
+    with_members,
+    written_down_before,
+)
 from modules.guests.models import FoodNeed, Need
 from modules.guests.selectors import (
     Facts,
@@ -45,6 +53,7 @@ __all__ = [
     "Purpose",
     "Recipient",
     "answer_food_needs",
+    "answers",
     "complete_guest",
     "count_food_needs",
     "create_guest",
@@ -52,6 +61,7 @@ __all__ = [
     "end_stay",
     "facts",
     "food_answers",
+    "forget",
     "household_exists",
     "households",
     "known_guest",
@@ -60,9 +70,13 @@ __all__ = [
     "lock_guest",
     "lock_guests",
     "merge",
+    "name_of",
     "nicknames",
     "save_consents",
+    "search",
     "similar_guests",
     "spoken",
     "who_shares",
+    "with_members",
+    "written_down_before",
 ]

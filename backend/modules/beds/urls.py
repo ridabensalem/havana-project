@@ -1,6 +1,6 @@
 from django.urls import path
 
-from modules.beds import arrivals_views, registration_views, views
+from modules.beds import arrivals_views, registration_views, shelters_views, views
 
 urlpatterns = [
     path("live", views.LiveView.as_view()),
@@ -13,6 +13,12 @@ urlpatterns = [
     path("bed-holds/<uuid:allocation_id>", views.HoldView.as_view()),
     path("bed-holds/<uuid:allocation_id>/move", views.MoveHoldView.as_view()),
     path("beds/<uuid:bed_id>/ready", views.ReadyView.as_view()),
+    path("beds/<uuid:bed_id>/close", shelters_views.CloseBedView.as_view()),
+    path("beds/<uuid:bed_id>/open", shelters_views.OpenBedView.as_view()),
+    path("rooms/<uuid:room_id>/beds", shelters_views.AddBedView.as_view()),
+    path("shelters", shelters_views.SheltersView.as_view()),
+    path("shelters/<slug:slug>", shelters_views.ShelterView.as_view()),
+    path("shelters/<slug:slug>/rooms", shelters_views.AddRoomView.as_view()),
     path("consent-options", registration_views.ConsentOptionsView.as_view()),
     path("guests", registration_views.GuestsView.as_view()),
     path("guests/duplicate-check", registration_views.DuplicateCheckView.as_view()),

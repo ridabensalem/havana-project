@@ -26,6 +26,13 @@ class StaffUser(AbstractBaseUser):
     email = models.EmailField(unique=True)
     name = models.CharField(max_length=120)
     is_active = models.BooleanField(default=True)
+    ended_at = models.DateTimeField(null=True, blank=True)
+    # Set while someone still uses the password that an admin gave them. It opens nothing
+    # except the page where they choose their own.
+    first_password_until = models.DateTimeField(null=True, blank=True)
+    # The Idempotency-Key that made this account. A repeat gives a new first password,
+    # because the first one is never stored.
+    made_with = models.CharField(max_length=140, unique=True, null=True, blank=True)
 
     USERNAME_FIELD = "email"
     EMAIL_FIELD = "email"
@@ -82,6 +89,8 @@ class Site(models.Model):
     timezone = models.CharField(max_length=60, default="UTC")
     # From the other shelters. Empty if nobody measured it.
     minutes_by_van = models.PositiveSmallIntegerField(null=True, blank=True)
+    # A shelter that is gone. Audit events still name it.
+    closed_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         constraints: ClassVar = [
@@ -129,6 +138,10 @@ class AuditEvent(models.Model):
     organisation = models.ForeignKey(Organisation, on_delete=models.PROTECT)
     site = models.ForeignKey(Site, on_delete=models.PROTECT, null=True, blank=True)
     staff = models.ForeignKey(StaffUser, on_delete=models.PROTECT, null=True, blank=True)
+    # The person whose account or role changed.
+    about = models.ForeignKey(
+        StaffUser, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
     guest_id = models.UUIDField(null=True, blank=True)
     household_id = models.UUIDField(null=True, blank=True)
     reason = models.TextField(blank=True)
@@ -138,6 +151,21 @@ class AuditEvent(models.Model):
             models.Index(fields=["organisation", "-at", "-id"], name="audit_newest_first"),
             models.Index(fields=["guest_id", "-at"], name="audit_of_a_guest"),
         ]
+
+    def __str__(self) -> str:
+        return str(self.id)
+
+
+class PhoneNotice(models.Model):
+    """Tells the managers of a shelter that an admin removed someone's phone, and why."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    site = models.ForeignKey(Site, on_delete=models.PROTECT)
+    person = models.ForeignKey(StaffUser, on_delete=models.PROTECT, related_name="+")
+    removed_by = models.ForeignKey(StaffUser, on_delete=models.PROTECT, related_name="+")
+    how = models.CharField(max_length=300)
+    at = models.DateTimeField()
+    seen_at = models.DateTimeField(null=True, blank=True)
 
     def __str__(self) -> str:
         return str(self.id)

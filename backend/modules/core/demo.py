@@ -12,6 +12,16 @@ from django.utils.module_loading import import_string
 from modules.core import rls
 from modules.core.models import AnsweredRequest, OutboxEvent
 
+# Guests whom the design does not name. They make the past week and the old records.
+PAST_GUESTS = (
+    "Ash Cedar Fern Hazel Heron Juniper Lark Moss Oak Olive Pike Reed Robin Sage Sorrel Swift "
+    "Tansy Teal Thorn Vale Willow Yew"
+).split()
+LINDEN_GUESTS = "Aster Basil Clover Coral Dune Ember Finch Flint Grove Indigo Jade Kestrel".split()
+ROWAN_GUESTS = "Iris Marigold Poppy Violet".split()
+# Two whose time is over tonight, and one whose closed case is.
+OLD_GUESTS = {"Quill": "2024-11-20", "Briar": "2026-09-10", "Rune": "2025-09-01"}
+
 
 @cache
 def data() -> dict[str, Any]:

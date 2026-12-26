@@ -10,17 +10,27 @@ import { RequestBuilder } from '../../request-builder';
 import { PaginatedAuditEventList } from '../../models/paginated-audit-event-list';
 
 export interface AuditEvents$Params {
+  action?: string;
 
 /**
  * The pagination cursor value.
  */
   cursor?: string;
+  since?: string;
+  site?: string;
+  staff?: string;
+  until?: string;
 }
 
 export function auditEvents(http: HttpClient, rootUrl: string, params?: AuditEvents$Params, context?: HttpContext): Observable<StrictHttpResponse<PaginatedAuditEventList>> {
   const rb = new RequestBuilder(rootUrl, auditEvents.PATH, 'get');
   if (params) {
+    rb.query('action', params.action, {});
     rb.query('cursor', params.cursor, {});
+    rb.query('since', params.since, {});
+    rb.query('site', params.site, {});
+    rb.query('staff', params.staff, {});
+    rb.query('until', params.until, {});
   }
 
   return http.request(

@@ -108,12 +108,54 @@
                 "summary": "Who did what, newest first",
                 "parameters": [
                     {
+                        "in": "query",
+                        "name": "action",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 60,
+                            "minLength": 1
+                        }
+                    },
+                    {
                         "name": "cursor",
                         "required": false,
                         "in": "query",
                         "description": "The pagination cursor value.",
                         "schema": {
                             "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "since",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "site",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 50,
+                            "minLength": 1
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "staff",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "until",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
                         }
                     }
                 ],
@@ -131,6 +173,33 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/PaginatedAuditEventList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/audit-filters": {
+            "get": {
+                "operationId": "auditFilters",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "What the audit trail can be filtered by",
+                "tags": [
+                    "access"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuditFilters"
                                 }
                             }
                         },
@@ -308,6 +377,78 @@
                             }
                         },
                         "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/beds/{bed_id}/close": {
+            "post": {
+                "operationId": "closeBed",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Nobody can get this bed. Refused while a guest has it",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "bed_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CloseBed"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/beds/{bed_id}/open": {
+            "post": {
+                "operationId": "openBed",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Open a closed bed",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "bed_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
                     }
                 }
             }
@@ -1246,6 +1387,68 @@
                 }
             }
         },
+        "/api/v1/keeping": {
+            "get": {
+                "operationId": "keeping",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "How long records are kept, and what the next clean-up deletes",
+                "tags": [
+                    "admin"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Keeping"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "put": {
+                "operationId": "saveKeeping",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Change how many months records are kept",
+                "tags": [
+                    "admin"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/KeepingForm"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Keeping"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/me": {
             "get": {
                 "operationId": "me",
@@ -1452,6 +1655,304 @@
                 ],
                 "tags": [
                     "cases"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/people": {
+            "get": {
+                "operationId": "people",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Everyone with an account in the organisation",
+                "tags": [
+                    "admin"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/People"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "addPerson",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Make an account with a first password, which is shown only here",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AddPerson"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FirstPassword"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/people/{staff_id}": {
+            "get": {
+                "operationId": "person",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "One person, their roles and the last changes",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "staff_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StaffPerson"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/people/{staff_id}/end": {
+            "post": {
+                "operationId": "endAccount",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "End an account and sign the person out",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "staff_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/people/{staff_id}/remove-phone": {
+            "post": {
+                "operationId": "removePhone",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Remove a lost phone and give a new first password",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "staff_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RemovePhone"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FirstPassword"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/people/{staff_id}/roles": {
+            "post": {
+                "operationId": "giveRole",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Give someone another role",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "staff_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GiveRole"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/phone-notices": {
+            "get": {
+                "operationId": "phoneNotices",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Phones that an admin removed, for the manager of the shelter",
+                "tags": [
+                    "admin"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PhoneNotices"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/phone-notices/{notice_id}/seen": {
+            "post": {
+                "operationId": "sawPhoneNotice",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Take a notice off the page",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "notice_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "admin"
                 ],
                 "security": [
                     {
@@ -1854,6 +2355,137 @@
                 }
             }
         },
+        "/api/v1/reports": {
+            "get": {
+                "operationId": "reports",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Beds, dinners and waiting time by shelter. Small numbers are hidden",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "nights",
+                        "schema": {
+                            "enum": [
+                                7,
+                                30,
+                                90
+                            ],
+                            "type": "integer",
+                            "default": 7
+                        },
+                        "description": "* `7` - 7\n* `30` - 30\n* `90` - 90"
+                    }
+                ],
+                "tags": [
+                    "reports"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Report"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/roles/{role_id}/end": {
+            "post": {
+                "operationId": "endRole",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "End a role now",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "role_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/rooms/{room_id}/beds": {
+            "post": {
+                "operationId": "addBed",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Add a bed to a room",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "room_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AddBed"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Made"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/session": {
             "put": {
                 "operationId": "setSharedComputer",
@@ -1897,6 +2529,172 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Settings"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/shelters": {
+            "get": {
+                "operationId": "shelters",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "The shelters of the organisation. There is no address, because we store none",
+                "tags": [
+                    "admin"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Shelters"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "addShelter",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Add a shelter",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AddShelter"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ShelterAdded"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/shelters/{slug}": {
+            "get": {
+                "operationId": "shelter",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Rooms and beds. It does not say whether a guest has a bed",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Shelter"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/shelters/{slug}/rooms": {
+            "post": {
+                "operationId": "addRoom",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Add a room with beds",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AddRoom"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Made"
                                 }
                             }
                         },
@@ -2206,6 +3004,148 @@
                             }
                         },
                         "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/sites/{slug}/guest-data": {
+            "post": {
+                "operationId": "findGuest",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Find a guest by name. A name never goes into an address, so this is a POST",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "guest data"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FindGuest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FoundGuests"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/sites/{slug}/guest-data/{who_id}/copy": {
+            "post": {
+                "operationId": "copyGuestData",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Everything this shelter may know about a guest, for that guest. It is recorded",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "who_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "guest data"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GuestCopy"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/sites/{slug}/guest-data/{who_id}/delete": {
+            "post": {
+                "operationId": "deleteGuest",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Delete everything about a guest who asked for it",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "who_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "guest data"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DeleteGuest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
                     }
                 }
             }
@@ -2652,6 +3592,39 @@
     },
     "components": {
         "schemas": {
+            "AccountChange": {
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string"
+                    },
+                    "by": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "action",
+                    "at",
+                    "by"
+                ]
+            },
+            "AddBed": {
+                "type": "object",
+                "properties": {
+                    "label": {
+                        "type": "string",
+                        "maxLength": 20
+                    }
+                },
+                "required": [
+                    "label"
+                ]
+            },
             "AddPaper": {
                 "type": "object",
                 "properties": {
@@ -2670,6 +3643,92 @@
                     "agreed",
                     "file",
                     "kind"
+                ]
+            },
+            "AddPerson": {
+                "type": "object",
+                "properties": {
+                    "role": {
+                        "$ref": "#/components/schemas/GivenRole"
+                    },
+                    "site": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 50
+                    },
+                    "until": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 120
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 254
+                    }
+                },
+                "required": [
+                    "email",
+                    "name",
+                    "role",
+                    "site",
+                    "until"
+                ]
+            },
+            "AddRoom": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 60
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/RoomKind"
+                    },
+                    "beds": {
+                        "type": "integer",
+                        "maximum": 60,
+                        "minimum": 1
+                    }
+                },
+                "required": [
+                    "beds",
+                    "kind",
+                    "name"
+                ]
+            },
+            "AddShelter": {
+                "type": "object",
+                "description": "There is no field for an address, on purpose.",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 80
+                    },
+                    "protected": {
+                        "type": "boolean"
+                    },
+                    "timezone": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 50
+                    },
+                    "minutes_by_van": {
+                        "type": "integer",
+                        "maximum": 600,
+                        "minimum": 0,
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "minutes_by_van",
+                    "name",
+                    "protected",
+                    "timezone"
                 ]
             },
             "Allocation": {
@@ -2835,6 +3894,7 @@
             },
             "AuditEvent": {
                 "type": "object",
+                "description": "No id leads from here to a guest. The code is only for comparing lines.",
                 "properties": {
                     "id": {
                         "type": "string",
@@ -2853,19 +3913,18 @@
                         "type": "string",
                         "nullable": true
                     },
+                    "about": {
+                        "type": "string",
+                        "nullable": true
+                    },
                     "site": {
                         "type": "string",
                         "nullable": true
                     },
-                    "guest_id": {
+                    "guest": {
                         "type": "string",
-                        "format": "uuid",
-                        "nullable": true
-                    },
-                    "household_id": {
-                        "type": "string",
-                        "format": "uuid",
-                        "nullable": true
+                        "nullable": true,
+                        "readOnly": true
                     },
                     "reason": {
                         "type": "string"
@@ -2874,7 +3933,61 @@
                 "required": [
                     "action",
                     "at",
+                    "guest",
                     "id"
+                ]
+            },
+            "AuditFilters": {
+                "type": "object",
+                "properties": {
+                    "now": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "timezone": {
+                        "type": "string"
+                    },
+                    "actions": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "sites": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SiteName"
+                        }
+                    },
+                    "staff": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AuditStaff"
+                        }
+                    }
+                },
+                "required": [
+                    "actions",
+                    "now",
+                    "sites",
+                    "staff",
+                    "timezone"
+                ]
+            },
+            "AuditStaff": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name"
                 ]
             },
             "BedAllocation": {
@@ -3260,6 +4373,27 @@
                     "destination"
                 ]
             },
+            "CloseBed": {
+                "type": "object",
+                "properties": {
+                    "reason": {
+                        "$ref": "#/components/schemas/ClosedReason"
+                    }
+                },
+                "required": [
+                    "reason"
+                ]
+            },
+            "ClosedReason": {
+                "enum": [
+                    "repair",
+                    "pests",
+                    "staff",
+                    "other"
+                ],
+                "type": "string",
+                "description": "* `repair` - Repair\n* `pests` - Pests\n* `staff` - Staff\n* `other` - Other"
+            },
             "ColdPlan": {
                 "type": "object",
                 "properties": {
@@ -3378,6 +4512,203 @@
                 ],
                 "type": "string",
                 "description": "* `our_kitchen` - Our Kitchen\n* `sponsor` - Sponsor\n* `nobody` - Nobody"
+            },
+            "CopiedConsent": {
+                "type": "object",
+                "properties": {
+                    "purpose": {
+                        "$ref": "#/components/schemas/ConsentPurpose"
+                    },
+                    "recipient": {
+                        "$ref": "#/components/schemas/ConsentRecipient"
+                    },
+                    "agreed": {
+                        "type": "boolean"
+                    },
+                    "answered_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "ends_on": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "agreed",
+                    "answered_at",
+                    "ends_on",
+                    "purpose",
+                    "recipient"
+                ]
+            },
+            "CopiedGoal": {
+                "type": "object",
+                "properties": {
+                    "area": {
+                        "$ref": "#/components/schemas/CaseArea"
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "steps": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CopiedStep"
+                        }
+                    }
+                },
+                "required": [
+                    "area",
+                    "steps",
+                    "text"
+                ]
+            },
+            "CopiedPerson": {
+                "type": "object",
+                "properties": {
+                    "nickname": {
+                        "type": "string"
+                    },
+                    "legal_name": {
+                        "type": "string"
+                    },
+                    "earlier_names": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "birth_year": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "birth_year_about": {
+                        "type": "boolean"
+                    },
+                    "speaks": {
+                        "type": "string"
+                    },
+                    "is_child": {
+                        "type": "boolean"
+                    },
+                    "needs": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Need"
+                        }
+                    },
+                    "food_needs": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FoodNeed"
+                        }
+                    },
+                    "written_down_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "consents": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CopiedConsent"
+                        }
+                    }
+                },
+                "required": [
+                    "birth_year",
+                    "birth_year_about",
+                    "consents",
+                    "earlier_names",
+                    "food_needs",
+                    "is_child",
+                    "legal_name",
+                    "needs",
+                    "nickname",
+                    "speaks",
+                    "written_down_at"
+                ]
+            },
+            "CopiedPlan": {
+                "type": "object",
+                "properties": {
+                    "site": {
+                        "type": "string"
+                    },
+                    "started_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "stage": {
+                        "$ref": "#/components/schemas/CaseStage"
+                    },
+                    "goals": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CopiedGoal"
+                        }
+                    }
+                },
+                "required": [
+                    "goals",
+                    "site",
+                    "stage",
+                    "started_at"
+                ]
+            },
+            "CopiedStay": {
+                "type": "object",
+                "properties": {
+                    "site": {
+                        "type": "string"
+                    },
+                    "bed": {
+                        "type": "string"
+                    },
+                    "since": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "until": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "going_to": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "bed",
+                    "going_to",
+                    "since",
+                    "site",
+                    "until"
+                ]
+            },
+            "CopiedStep": {
+                "type": "object",
+                "properties": {
+                    "text": {
+                        "type": "string"
+                    },
+                    "due": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "done_on": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "done_on",
+                    "due",
+                    "text"
+                ]
             },
             "CountReason": {
                 "enum": [
@@ -3529,6 +4860,22 @@
                     "menu",
                     "spare",
                     "sponsor"
+                ]
+            },
+            "DeleteGuest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 80
+                    },
+                    "asked": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "asked",
+                    "name"
                 ]
             },
             "Delivered": {
@@ -3864,6 +5211,18 @@
                     }
                 }
             },
+            "FindGuest": {
+                "type": "object",
+                "properties": {
+                    "text": {
+                        "type": "string",
+                        "maxLength": 80
+                    }
+                },
+                "required": [
+                    "text"
+                ]
+            },
             "FirstPage": {
                 "type": "object",
                 "properties": {
@@ -3873,6 +5232,26 @@
                 },
                 "required": [
                     "lands_on"
+                ]
+            },
+            "FirstPassword": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "first_password": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "first_password",
+                    "id",
+                    "name"
                 ]
             },
             "FoodAnswers": {
@@ -3925,6 +5304,61 @@
                     "few_guests"
                 ]
             },
+            "FoundGuest": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "is_family": {
+                        "type": "boolean"
+                    },
+                    "bed": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "since": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "last_night": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "bed",
+                    "id",
+                    "is_family",
+                    "last_night",
+                    "name",
+                    "since"
+                ]
+            },
+            "FoundGuests": {
+                "type": "object",
+                "properties": {
+                    "found": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FoundGuest"
+                        }
+                    },
+                    "more": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "found",
+                    "more"
+                ]
+            },
             "GiveBack": {
                 "type": "object",
                 "description": "In the body and not in the address, so that it is never in a log.",
@@ -3943,6 +5377,42 @@
                     "key",
                     "shift"
                 ]
+            },
+            "GiveRole": {
+                "type": "object",
+                "properties": {
+                    "role": {
+                        "$ref": "#/components/schemas/GivenRole"
+                    },
+                    "site": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 50
+                    },
+                    "until": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "role",
+                    "site",
+                    "until"
+                ]
+            },
+            "GivenRole": {
+                "enum": [
+                    "intake_worker",
+                    "case_worker",
+                    "outreach_worker",
+                    "kitchen_lead",
+                    "shelter_manager",
+                    "organisation_admin",
+                    "auditor"
+                ],
+                "type": "string",
+                "description": "* `intake_worker` - Intake Worker\n* `case_worker` - Case Worker\n* `outreach_worker` - Outreach Worker\n* `kitchen_lead` - Kitchen Lead\n* `shelter_manager` - Shelter Manager\n* `organisation_admin` - Organisation Admin\n* `auditor` - Auditor"
             },
             "GoalSaved": {
                 "type": "object",
@@ -3986,6 +5456,47 @@
                     "area",
                     "steps",
                     "text"
+                ]
+            },
+            "GuestCopy": {
+                "type": "object",
+                "properties": {
+                    "made_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "timezone": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "people": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CopiedPerson"
+                        }
+                    },
+                    "stays": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CopiedStay"
+                        }
+                    },
+                    "plans": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CopiedPlan"
+                        }
+                    }
+                },
+                "required": [
+                    "made_at",
+                    "name",
+                    "people",
+                    "plans",
+                    "stays",
+                    "timezone"
                 ]
             },
             "Heading": {
@@ -4124,6 +5635,78 @@
                     "staff"
                 ]
             },
+            "Keeping": {
+                "type": "object",
+                "properties": {
+                    "guests": {
+                        "type": "integer",
+                        "maximum": 120,
+                        "minimum": 1
+                    },
+                    "cases": {
+                        "type": "integer",
+                        "maximum": 120,
+                        "minimum": 1
+                    },
+                    "never_stayed": {
+                        "type": "integer",
+                        "maximum": 120,
+                        "minimum": 1
+                    },
+                    "now": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "timezone": {
+                        "type": "string"
+                    },
+                    "next_run": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "next_guests": {
+                        "type": "integer"
+                    },
+                    "next_cases": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "cases",
+                    "guests",
+                    "never_stayed",
+                    "next_cases",
+                    "next_guests",
+                    "next_run",
+                    "now",
+                    "timezone"
+                ]
+            },
+            "KeepingForm": {
+                "type": "object",
+                "properties": {
+                    "guests": {
+                        "type": "integer",
+                        "maximum": 120,
+                        "minimum": 1
+                    },
+                    "cases": {
+                        "type": "integer",
+                        "maximum": 120,
+                        "minimum": 1
+                    },
+                    "never_stayed": {
+                        "type": "integer",
+                        "maximum": 120,
+                        "minimum": 1
+                    }
+                },
+                "required": [
+                    "cases",
+                    "guests",
+                    "never_stayed"
+                ]
+            },
             "Kitchen": {
                 "type": "object",
                 "properties": {
@@ -4232,6 +5815,18 @@
                 },
                 "required": [
                     "link"
+                ]
+            },
+            "Made": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "id"
                 ]
             },
             "MakePromise": {
@@ -4983,6 +6578,36 @@
                     }
                 }
             },
+            "People": {
+                "type": "object",
+                "properties": {
+                    "now": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "timezone": {
+                        "type": "string"
+                    },
+                    "sites": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SiteName"
+                        }
+                    },
+                    "people": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PersonRow"
+                        }
+                    }
+                },
+                "required": [
+                    "now",
+                    "people",
+                    "sites",
+                    "timezone"
+                ]
+            },
             "PersonOnShift": {
                 "type": "object",
                 "properties": {
@@ -5007,6 +6632,82 @@
                     "id",
                     "name",
                     "skill_seen"
+                ]
+            },
+            "PersonRow": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "ended_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "roles": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RoleRow"
+                        }
+                    }
+                },
+                "required": [
+                    "email",
+                    "ended_at",
+                    "id",
+                    "name",
+                    "roles"
+                ]
+            },
+            "PhoneNotice": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "by": {
+                        "type": "string"
+                    },
+                    "how": {
+                        "type": "string"
+                    },
+                    "at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "at",
+                    "by",
+                    "how",
+                    "id",
+                    "name"
+                ]
+            },
+            "PhoneNotices": {
+                "type": "object",
+                "properties": {
+                    "notices": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PhoneNotice"
+                        }
+                    }
+                },
+                "required": [
+                    "notices"
                 ]
             },
             "Place": {
@@ -5568,6 +7269,148 @@
                     "today"
                 ]
             },
+            "RemovePhone": {
+                "type": "object",
+                "properties": {
+                    "how": {
+                        "type": "string",
+                        "maxLength": 300
+                    }
+                },
+                "required": [
+                    "how"
+                ]
+            },
+            "Report": {
+                "type": "object",
+                "properties": {
+                    "now": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "nights": {
+                        "type": "integer"
+                    },
+                    "shelters": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ReportShelter"
+                        }
+                    }
+                },
+                "required": [
+                    "nights",
+                    "now",
+                    "shelters"
+                ]
+            },
+            "ReportColumn": {
+                "type": "object",
+                "description": "One night, or the average night of one week. Empty numbers are hidden, not zero.",
+                "properties": {
+                    "first": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "last": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "beds": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "dinners": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "beds",
+                    "dinners",
+                    "first",
+                    "last"
+                ]
+            },
+            "ReportShelter": {
+                "type": "object",
+                "properties": {
+                    "slug": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "protected": {
+                        "type": "boolean"
+                    },
+                    "beds": {
+                        "type": "integer"
+                    },
+                    "first": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "last": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "no_numbers": {
+                        "type": "boolean"
+                    },
+                    "percent": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "dinners": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "columns": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ReportColumn"
+                        }
+                    },
+                    "wait": {
+                        "$ref": "#/components/schemas/ReportWait"
+                    }
+                },
+                "required": [
+                    "beds",
+                    "columns",
+                    "dinners",
+                    "first",
+                    "last",
+                    "name",
+                    "no_numbers",
+                    "percent",
+                    "protected",
+                    "slug",
+                    "wait"
+                ]
+            },
+            "ReportWait": {
+                "type": "object",
+                "properties": {
+                    "few_guests": {
+                        "type": "boolean"
+                    },
+                    "guests": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "minutes": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "few_guests",
+                    "guests",
+                    "minutes"
+                ]
+            },
             "Role": {
                 "enum": [
                     "intake_worker",
@@ -5581,6 +7424,38 @@
                 ],
                 "type": "string",
                 "description": "* `intake_worker` - Intake Worker\n* `case_worker` - Case Worker\n* `outreach_worker` - Outreach Worker\n* `kitchen_lead` - Kitchen Lead\n* `volunteer` - Volunteer\n* `shelter_manager` - Shelter Manager\n* `organisation_admin` - Organisation Admin\n* `auditor` - Auditor"
+            },
+            "RoleRow": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "role": {
+                        "$ref": "#/components/schemas/Role"
+                    },
+                    "site": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "starts_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "ends_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "ends_at",
+                    "id",
+                    "role",
+                    "site",
+                    "starts_at"
+                ]
             },
             "RoomKind": {
                 "enum": [
@@ -5648,6 +7523,156 @@
                 },
                 "required": [
                     "demo"
+                ]
+            },
+            "Shelter": {
+                "type": "object",
+                "properties": {
+                    "slug": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "protected": {
+                        "type": "boolean"
+                    },
+                    "rooms": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ShelterRoom"
+                        }
+                    }
+                },
+                "required": [
+                    "name",
+                    "protected",
+                    "rooms",
+                    "slug"
+                ]
+            },
+            "ShelterAdded": {
+                "type": "object",
+                "properties": {
+                    "slug": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "slug"
+                ]
+            },
+            "ShelterBed": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "closed_reason": {
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/ClosedReason"
+                            },
+                            {
+                                "$ref": "#/components/schemas/NullEnum"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "closed_reason",
+                    "id",
+                    "label"
+                ]
+            },
+            "ShelterRoom": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/RoomKind"
+                    },
+                    "beds": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ShelterBed"
+                        }
+                    },
+                    "next_label": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "beds",
+                    "id",
+                    "kind",
+                    "name",
+                    "next_label"
+                ]
+            },
+            "ShelterRow": {
+                "type": "object",
+                "properties": {
+                    "slug": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "protected": {
+                        "type": "boolean"
+                    },
+                    "rooms": {
+                        "type": "integer"
+                    },
+                    "beds": {
+                        "type": "integer"
+                    },
+                    "closed": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "beds",
+                    "closed",
+                    "name",
+                    "protected",
+                    "rooms",
+                    "slug"
+                ]
+            },
+            "Shelters": {
+                "type": "object",
+                "properties": {
+                    "now": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "timezone": {
+                        "type": "string"
+                    },
+                    "shelters": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ShelterRow"
+                        }
+                    }
+                },
+                "required": [
+                    "now",
+                    "shelters",
+                    "timezone"
                 ]
             },
             "ShiftCancelled": {
@@ -5814,6 +7839,70 @@
                 ],
                 "type": "string",
                 "description": "* `food_hygiene` - Food Hygiene\n* `driving` - Driving"
+            },
+            "StaffPerson": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "ended_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "roles": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RoleRow"
+                        }
+                    },
+                    "now": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "timezone": {
+                        "type": "string"
+                    },
+                    "sites": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SiteName"
+                        }
+                    },
+                    "is_you": {
+                        "type": "boolean"
+                    },
+                    "has_phone": {
+                        "type": "boolean"
+                    },
+                    "changes": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AccountChange"
+                        }
+                    }
+                },
+                "required": [
+                    "changes",
+                    "email",
+                    "ended_at",
+                    "has_phone",
+                    "id",
+                    "is_you",
+                    "name",
+                    "now",
+                    "roles",
+                    "sites",
+                    "timezone"
+                ]
             },
             "StartCase": {
                 "type": "object",

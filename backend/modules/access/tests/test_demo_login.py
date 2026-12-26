@@ -1,7 +1,10 @@
+from uuid import uuid4
+
 import pytest
 from django.core.management import call_command
 
-from modules.access.models import Role, RoleAssignment, Site
+from modules.access.models import Role, RoleAssignment, Site, StaffUser
+from modules.access.services import create_staff
 from modules.core import rls
 
 LOGIN = "/api/v1/demo/login"
@@ -59,7 +62,7 @@ def test_reset_restores_the_same_data_and_can_run_twice(demo, client):
     with rls.system():
         assert Site.objects.get(slug="harbour-street").name == "Harbour Street"
         assert Site.objects.get(slug="rowan-house").protected
-        assert RoleAssignment.objects.count() == before == 6
+        assert RoleAssignment.objects.count() == before == 9
         assert not RoleAssignment.objects.filter(role=Role.VOLUNTEER).exists()
 
 
@@ -73,3 +76,34 @@ def test_a_demo_visitor_cannot_add_a_phone_to_a_persona(demo, client):
     client.post(LOGIN, {"persona": "dana"}, content_type="application/json")
     answer = client.get("/_allauth/browser/v1/account/authenticators/totp")
     assert answer.status_code == 401
+
+
+def test_reset_ends_what_visitors_added_and_keeps_accounts_from_the_command(demo, client):
+    """The README tells people to make their own account. The API resets the demo when it starts."""
+    create_staff(
+        email="own@example.org",
+        name="Invented",
+        password="an-invented-long-password",
+        role=Role.INTAKE_WORKER,
+        organisation="havana-home-residence",
+        site="harbour-street",
+    )
+    client.post(LOGIN, {"persona": "vera"}, content_type="application/json")
+    body = {"name": "Visitor", "email": "visitor@example.org", "role": "auditor"}
+    added = client.post(
+        "/api/v1/people",
+        {**body, "site": None, "until": None},
+        content_type="application/json",
+        headers={"idempotency-key": str(uuid4())},
+    )
+    assert added.status_code == 201
+    assert client.post("/api/v1/demo/reset").status_code == 204
+
+    assert not StaffUser.objects.filter(email="visitor@example.org").exists()
+    assert not StaffUser.objects.get(pk=added.json()["id"]).is_active
+    own = StaffUser.objects.get(email="own@example.org")
+    assert own.is_active
+    assert own.has_usable_password()
+    with rls.system():
+        assert own.assignments.filter(ends_at=None).count() == 1
+        assert not RoleAssignment.objects.filter(staff_id=added.json()["id"]).exists()

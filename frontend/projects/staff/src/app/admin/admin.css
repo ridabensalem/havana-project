@@ -1,0 +1,94 @@
+/* On top of cases.css. */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+
+.job {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
+
+.secret {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-weight: 700;
+}
+
+.short {
+  max-width: 260px;
+}
+
+.password {
+  padding: 14px 18px;
+  border-radius: var(--radius-control);
+  background: var(--surface-soft);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+
+.change {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.months {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.months input {
+  width: 84px;
+}
+
+.beds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.beds button {
+  min-height: 48px;
+  padding: 4px 14px;
+  border: 2px solid var(--line-button);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.25;
+  text-align: start;
+  cursor: pointer;
+}
+
+.beds .closed {
+  border-color: var(--text-soft);
+  background: var(--surface-soft);
+}
+
+.beds [aria-pressed='true'] {
+  border-color: var(--action);
+  background: var(--action-soft);
+}
+
+.beds span {
+  font-size: 14px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}

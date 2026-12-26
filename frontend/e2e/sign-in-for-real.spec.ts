@@ -100,7 +100,13 @@ for (const [button, address, menu] of [
   ['Intake worker', '/staff/beds', ['Beds', 'New guest', 'Arrivals']],
   ['Case worker', '/staff/cases/rosa', ['My cases', 'Homes', 'Reminders']],
   ['Kitchen lead', '/staff/kitchen', ['Kitchen', 'Deliveries']],
-  ['Shelter manager', '/staff/tonight', ['Tonight', 'Beds', 'Arrivals', 'Kitchen', 'Volunteers']],
+  [
+    'Shelter manager',
+    '/staff/tonight',
+    ['Tonight', 'Beds', 'Arrivals', 'Kitchen', 'Volunteers', 'Reports', 'Guest’s data'],
+  ],
+  ['Admin', '/staff/people', ['Reports', 'Staff', 'Shelters', 'Keeping records']],
+  ['Auditor', '/staff/audit', ['Audit trail', 'Reports']],
 ] as const) {
   test(`"Try the demo as ${button}" opens ${address}, by keyboard`, async ({ page }) => {
     await page.goto('/staff/');

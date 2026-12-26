@@ -22,7 +22,9 @@ def test_reset_does_not_exist_outside_demo_mode(client, settings, method):
     assert response.json()["code"] == "not_found"
 
 
-def test_reset_can_only_be_called_so_often(client, settings):
+def test_reset_can_only_be_called_so_often(client, settings, monkeypatch):
+    # Loading the data 130 times can take longer than the minute that the limit counts.
+    monkeypatch.setattr("modules.core.demo.reset", lambda: None)
     settings.DEMO_MODE = True
     codes = {client.post(URL).status_code for _ in range(130)}
     assert codes == {204, 429}

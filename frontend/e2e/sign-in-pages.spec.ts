@@ -9,6 +9,7 @@ const PAGES = {
   'code-wrong': '/staff/sign-in/code?draft=demo&state=wrong',
   'recovery-code': '/staff/sign-in/code?draft=demo&state=recovery',
   'set-up': '/staff/sign-in/set-up?draft=demo',
+  'new-password': '/staff/sign-in/new-password?draft=demo',
   'save-codes': '/staff/sign-in/recovery-codes?draft=demo',
   'not-ready': 'Kitchen lead',
 };

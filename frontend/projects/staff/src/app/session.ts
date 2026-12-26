@@ -65,6 +65,7 @@ export class Session {
       return true;
     } catch (error) {
       const code = error instanceof HttpErrorResponse ? codeOf(error) : '';
+      if (code === 'new_password_needed') return this.router.parseUrl('/sign-in/new-password');
       if (code === 'two_steps_needed') return this.router.parseUrl('/sign-in/set-up');
       if (code === 'no_role') this.notice = 'no-role';
       return this.router.parseUrl('/sign-in');

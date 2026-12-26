@@ -20,9 +20,9 @@ from modules.core.demo import demo_id
 
 def clear(data: dict[str, Any]) -> None:
     """Before guests and staff, because cases point at them. Also cases that visitors added."""
-    sites = [demo_id("site", site["slug"]) for site in data["sites"]]
-    EmergencyAccess.objects.filter(site_id__in=sites).delete()
-    Case.objects.filter(site_id__in=sites).delete()
+    organisation = demo_id("organisation", slugify(data["organisation"]))
+    EmergencyAccess.objects.filter(case__organisation_id=organisation).delete()
+    Case.objects.filter(organisation_id=organisation).delete()
 
 
 def _on(day: str) -> date:
@@ -30,6 +30,16 @@ def _on(day: str) -> date:
 
 
 def seed(data: dict[str, Any]) -> None:
+    # Closed a year ago. The page about keeping records says that it is deleted tonight.
+    Case.objects.create(
+        id=demo_id("case", "Rune"),
+        organisation_id=demo_id("organisation", slugify(data["organisation"])),
+        site_id=demo_id("site", "harbour-street"),
+        guest_id=demo_id("guest", "Rune"),
+        stage=Stage.STILL_HOME,
+        started_at=datetime(2025, 9, 2, 10, tzinfo=UTC),
+        closed_at=datetime(2025, 12, 10, 10, tzinfo=UTC),
+    )
     rosa = data["case_rosa"]
     started = datetime.combine(_on(rosa["arrived"]), time(19), UTC)
     staff = {

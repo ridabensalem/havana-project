@@ -2,13 +2,14 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { RouterOutlet } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Shell } from 'ui';
+import { PhoneNotices } from './admin/phone-notices';
 import { CaseNotices } from './cases/case-notices';
 import { Session } from './session';
 
 /** The side menu around every page after sign-in. */
 @Component({
   selector: 'hh-layout',
-  imports: [CaseNotices, RouterOutlet, Shell, TranslocoDirective],
+  imports: [CaseNotices, PhoneNotices, RouterOutlet, Shell, TranslocoDirective],
   template: `
     <ng-container *transloco="let t">
       @if (session.me(); as me) {
@@ -21,6 +22,9 @@ import { Session } from './session';
         >
           @if (hasNotices()) {
             <hh-case-notices />
+          }
+          @if (isManager()) {
+            <hh-phone-notices />
           }
           <router-outlet />
         </hh-shell>
@@ -38,6 +42,8 @@ export class Layout {
   protected readonly hasNotices = computed(() =>
     this.session.roles().some((role) => role === 'shelter_manager' || role === 'case_worker'),
   );
+
+  protected readonly isManager = computed(() => this.session.roles().includes('shelter_manager'));
 
   protected menu(t: (key: string) => string) {
     return this.session

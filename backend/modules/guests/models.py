@@ -5,6 +5,7 @@ from django.contrib.postgres.fields import ArrayField
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models
 
+from modules.core import clock
 from modules.guests.consent import Purpose, Recipient
 
 
@@ -35,6 +36,7 @@ class Household(models.Model):
     name = models.CharField(max_length=80)
     adults = models.PositiveSmallIntegerField()
     children = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(default=clock.now)
 
     def __str__(self) -> str:
         return str(self.id)  # Never a name, because this text ends up in logs.
@@ -58,6 +60,7 @@ class Guest(models.Model):
         models.CharField(max_length=20, choices=FoodNeed.choices), default=list, blank=True
     )
     is_child = models.BooleanField(default=False)
+    created_at = models.DateTimeField(default=clock.now)
     household = models.ForeignKey(
         Household, on_delete=models.SET_NULL, null=True, blank=True, related_name="members"
     )

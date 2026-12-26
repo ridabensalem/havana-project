@@ -55,6 +55,8 @@ class Case(Row):
     # Grows with each change of the plan, so that nobody overwrites a colleague.
     version = models.PositiveIntegerField(default=1)
     started_at = models.DateTimeField()
+    # Set while the case is at its last stage, still home. The case is deleted some time later.
+    closed_at = models.DateTimeField(null=True, blank=True)
 
 
 class PartOfCase(Row):

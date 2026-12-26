@@ -129,6 +129,66 @@ const READY: Partial<Record<string, Routes>> = {
       loadComponent: () => import('./volunteers/publish-shift').then((m) => m.PublishShift),
     },
   ],
+  audit: [
+    {
+      path: '',
+      resolve: { demo: isDraftInDemo },
+      loadComponent: () => import('./admin/audit').then((m) => m.AuditPage),
+    },
+  ],
+  reports: [
+    {
+      path: '',
+      loadComponent: () => import('./reports/reports').then((m) => m.ReportsPage),
+    },
+  ],
+  people: [
+    {
+      path: '',
+      resolve: { demo: isDraftInDemo },
+      loadComponent: () => import('./admin/people').then((m) => m.PeoplePage),
+    },
+    {
+      path: 'new',
+      title: title('people.add'),
+      resolve: { demo: isDraftInDemo },
+      loadComponent: () => import('./admin/add-person').then((m) => m.AddPerson),
+    },
+    {
+      path: ':id',
+      resolve: { demo: isDraftInDemo },
+      loadComponent: () => import('./admin/person').then((m) => m.PersonPage),
+    },
+  ],
+  shelters: [
+    {
+      path: '',
+      loadComponent: () => import('./admin/shelters').then((m) => m.SheltersPage),
+    },
+    {
+      path: 'new',
+      title: title('shelters.add'),
+      loadComponent: () => import('./admin/add-shelter').then((m) => m.AddShelter),
+    },
+    {
+      path: ':slug',
+      resolve: { demo: isDraftInDemo },
+      loadComponent: () => import('./admin/shelter').then((m) => m.ShelterPage),
+    },
+  ],
+  keeping: [
+    {
+      path: '',
+      loadComponent: () => import('./admin/keeping').then((m) => m.KeepingPage),
+    },
+  ],
+  'guest-data': [
+    {
+      path: '',
+      resolve: { demo: isDraftInDemo },
+      loadComponent: () => import('./guest-data/guest-data').then((m) => m.GuestDataPage),
+    },
+  ],
   reminders: [
     {
       path: '',
@@ -160,6 +220,11 @@ export const routes: Routes = [
         path: 'code',
         title: title('code.pageTitle'),
         loadComponent: () => import('./sign-in/code').then((m) => m.Code),
+      },
+      {
+        path: 'new-password',
+        title: title('ownPassword.heading'),
+        loadComponent: () => import('./sign-in/own-password').then((m) => m.OwnPassword),
       },
       {
         path: 'set-up',

@@ -52,6 +52,12 @@ def _food_needs(tonight: beds.Tonight, counts: dict[str, int]) -> dict[str, Any]
     return {"few_guests": False, "counts": rows}
 
 
+def spare_portions(site_id: str, first: date, last: date) -> dict[date, int]:
+    """What was cooked on top of one portion for each guest."""
+    plans = MealPlan.objects.filter(site_id=site_id, date__range=(first, last))
+    return dict(plans.values_list("date", "spare"))
+
+
 def amounts(site_id: str) -> QuerySet[Batch, tuple[UUID, Decimal, Decimal | None]]:
     """How much is left of each batch, and how much of it was ever delivered."""
     delivered = Q(movements__kind__in=(MovementKind.DELIVERY, MovementKind.TAKEN_BACK))
