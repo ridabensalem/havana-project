@@ -125,7 +125,8 @@ class TestNothingPrivate:
             assert answer.status_code in (200, 201), (route, answer.content)
             yield route, answer.content.decode()
 
-    def test_no_answer_holds_a_guest_an_id_a_volunteer_or_a_protected_shelter(self, db):
+    def test_no_answer_holds_a_guest_an_id_a_volunteer_or_a_protected_shelter(self, db, settings):
+        settings.DEMO_CLOCK = "frozen"  # The demo shifts have fixed dates, which pass.
         call_command("seed_demo")
         with rls.system():
             private = set(Guest.objects.values_list("nickname", flat=True))
