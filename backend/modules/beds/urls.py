@@ -1,10 +1,13 @@
 from django.urls import path
 
-from modules.beds import registration_views, views
+from modules.beds import arrivals_views, registration_views, views
 
 urlpatterns = [
     path("live", views.LiveView.as_view()),
     path("sites/<slug:slug>/board", views.BoardView.as_view()),
+    path("sites/<slug:slug>/arrivals", arrivals_views.ArrivalsView.as_view()),
+    path("sites/<slug:slug>/bed-suggestions/<uuid:who_id>", arrivals_views.OtherBedsView.as_view()),
+    path("arrivals/<uuid:who_id>/steps", arrivals_views.StepsView.as_view()),
     path("bed-holds", views.HoldsView.as_view()),
     path("bed-holds/<uuid:allocation_id>", views.HoldView.as_view()),
     path("bed-holds/<uuid:allocation_id>/move", views.MoveHoldView.as_view()),

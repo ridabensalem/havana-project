@@ -29,6 +29,9 @@ TABLE = {
     ("PUT", "session"): ALL_STAFF,
     ("GET", "audit-events"): {Role.AUDITOR},
     ("GET", "sites/<slug:slug>/board"): BED_STAFF,
+    ("GET", "sites/<slug:slug>/arrivals"): BED_STAFF,
+    ("GET", "sites/<slug:slug>/bed-suggestions/<uuid:who_id>"): BED_STAFF,
+    ("PATCH", "arrivals/<uuid:who_id>/steps"): BED_STAFF,
     ("GET", "live"): BED_STAFF,
     ("GET", "cold-plans/current"): BED_STAFF | {Role.OUTREACH_WORKER},
     ("GET", "consent-options"): INTAKE,
@@ -58,6 +61,9 @@ def example(world, method, route):
         helper = signed_in(world.staff(Role.INTAKE_WORKER))
         body = {"site": "here", "nickname": "Invented", "same_as": world.guest().pk}
         return f"merges/{send(helper, 'POST', 'guests', body).json()['merge']}", {}
+    if route.startswith("arrivals"):
+        body = {"site": "here", "direction": "in", "step": "bed_shown", "done": True}
+        return f"arrivals/{world.guest().pk}/steps", body
     if route == "live":
         return "live?site=here", {}
     if not route.startswith(("bed", "stays", "sites")):
@@ -76,7 +82,10 @@ def example(world, method, route):
         route.replace("<slug:slug>", "here")
         .replace("<uuid:allocation_id>", held)
         .replace("<uuid:bed_id>", str(bed.pk))
+        .replace("<uuid:who_id>", str(guest.pk))
     )
+    if route.endswith("check-out"):
+        return address, {"destination": "not_said"}
     return address, {"bed": other.pk} if route.endswith("move") else {}
 
 

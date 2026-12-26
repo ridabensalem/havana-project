@@ -87,22 +87,14 @@ export class NewGuest {
 
   constructor() {
     this.store.whenSaved((result, chosen) => this.finish(result, chosen));
-    // The design has no way to choose, so someone with several shelters uses the first.
-    const site =
-      this.session
-        .me()
-        ?.roles.filter((held) => held.role === 'intake_worker')
-        .flatMap((held) => held.sites)[0]?.slug ?? '';
+    const site = this.session.firstSite(['intake_worker']);
     const draft = draftOf(inject(ActivatedRoute).snapshot);
     void this.prepare(site, draft && { state: draft.state });
     markReadyWhen(() => this.prepared());
   }
 
   protected tryAgain(): void {
-    void this.prepare(
-      this.session.me()?.roles.find((held) => held.role === 'intake_worker')?.sites[0]?.slug ?? '',
-      null,
-    );
+    void this.prepare(this.session.firstSite(['intake_worker']), null);
   }
 
   private async prepare(site: string, draft: { state: string | null } | null): Promise<void> {
@@ -163,13 +155,15 @@ export class NewGuest {
               many: chosen.beds.length > 1,
               until: this.formats().time(result.ends_at),
               bed: result.beds[0] ?? '',
+              elsewhere: chosen.elsewhere,
             }
           : null,
       linkedTo: result.merge ? (this.store.same()?.nickname ?? null) : null,
       merge: result.merge,
     });
-    // Step 7 changes this to the arrivals page.
-    void this.router.navigateByUrl('/beds');
+    // Someone with a bed here can check in now. The others are on the bed board.
+    const here = chosen && !chosen.elsewhere;
+    void this.router.navigateByUrl(here ? '/arrivals' : '/beds');
   }
 }
 

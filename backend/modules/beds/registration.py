@@ -15,6 +15,7 @@ from rest_framework.exceptions import ValidationError
 
 from modules.access.api import Actor, SiteName, other_sites, record
 from modules.beds import suggestions
+from modules.beds.arrivals import find_who
 from modules.beds.models import Allocation, Bed, BedState, Kind, RoomKind, Source, WaitlistEntry
 from modules.beds.selectors import active, who_has_a_bed
 from modules.beds.services import HOLD_FOR, RECORD_VIEW_EVERY, hold_for, lock_beds_anywhere
@@ -164,17 +165,17 @@ def _fits(form: Form) -> list[str]:
     return fits
 
 
-def suggest(site: SiteName, form: Form) -> list[tuple[suggestions.Suggestion, SiteName]]:
+def _places(
+    site: SiteName,
+    sites: dict[UUID, SiteName],
+    speaks_text: str,
+    family: set[UUID],
+    before: str | None,
+) -> tuple[list[suggestions.Place], str | None]:
+    """Every bed that is free or being cleaned, and the room where the family sleeps."""
     now = clock.now()
-    linked = _linked(site, form)
-    matches = _matches(site, form)
-    before = next((match.last_site.id for match in matches if match.last_site), None)
-    speaks = {word.casefold(): word for word in guests.spoken(form.get("speaks", ""))}
-    # A protected shelter is never offered. Staff call there instead.
-    others = [item for item in other_sites(site.id) if not item.protected]
-    sites = {UUID(item.id): item for item in [site, *others]}
+    speaks = {word.casefold(): word for word in guests.spoken(speaks_text)}
     with rls.system():
-        have_bed = who_has_a_bed(linked, now)
         occupied = {
             row.bed_id: row
             for row in Allocation.objects.filter(
@@ -189,7 +190,7 @@ def suggest(site: SiteName, form: Form) -> list[tuple[suggestions.Suggestion, Si
         for row in occupied.values():
             if row.guest_id:
                 roommates[row.bed.room_id].append(row.guest_id)
-                if row.guest_id in have_bed:
+                if row.guest_id in family:
                     family_room = str(row.bed.room_id)
         places = []
         shared: dict[UUID, str] = {}
@@ -218,6 +219,20 @@ def suggest(site: SiteName, form: Form) -> list[tuple[suggestions.Suggestion, Si
                     stayed_before=elsewhere and str(bed.room.site_id) == before,
                 )
             )
+    return places, family_room
+
+
+def suggest(site: SiteName, form: Form) -> list[tuple[suggestions.Suggestion, SiteName]]:
+    now = clock.now()
+    linked = _linked(site, form)
+    matches = _matches(site, form)
+    before = next((match.last_site.id for match in matches if match.last_site), None)
+    # A protected shelter is never offered. Staff call there instead.
+    others = [item for item in other_sites(site.id) if not item.protected]
+    sites = {UUID(item.id): item for item in [site, *others]}
+    with rls.system():
+        have_bed = who_has_a_bed(linked, now)
+    places, family_room = _places(site, sites, form.get("speaks", ""), have_bed, before)
     wishes = suggestions.Wishes(
         fits=frozenset(_fits(form)),
         needs=tuple(form.get("needs", [])),
@@ -225,6 +240,29 @@ def suggest(site: SiteName, form: Form) -> list[tuple[suggestions.Suggestion, Si
         family_room=family_room,
     )
     return [(item, sites[UUID(item.beds[0].site)]) for item in suggestions.suggest(places, wishes)]
+
+
+def suggest_for(site: SiteName, who_id: UUID) -> list[suggestions.Suggestion]:
+    """Other beds at this shelter for someone who has a bed here, had one or is expected."""
+    guest_id, _ = find_who(site, who_id)
+    who = Q(guest_id=who_id) | Q(household_id=who_id)
+    entry = WaitlistEntry.objects.filter(who, site_id=site.id).order_by("closed_at").last()
+    last = (
+        Allocation.objects.filter(who, bed__room__site_id=site.id, cancelled_at=None)
+        .select_related("bed__room")
+        .order_by("period")
+        .last()
+    )
+    fits = set(entry.fits) if entry else set()
+    if last:
+        fits.add(last.bed.room.kind)
+    with rls.system():
+        facts = guests.facts(guest_id) if guest_id else guests.Facts()
+        family = who_has_a_bed(facts.family, clock.now())
+    places, family_room = _places(site, {UUID(site.id): site}, facts.speaks, family, None)
+    wishes = suggestions.Wishes(frozenset(fits), facts.needs, family_room=family_room)
+    others = [place for place in places if last is None or place.bed != str(last.bed_id)]
+    return suggestions.suggest(others, wishes)
 
 
 def _wait(site: SiteName, guest_id: UUID, fits: list[str]) -> None:

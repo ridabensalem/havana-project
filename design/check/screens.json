@@ -49,6 +49,17 @@
       "check-out": [{ "button": "^Check out$" }],
       "checked-out": [{ "button": "^Check out$" }, { "button": "^Check out Jory$" }]
     } },
+    { "id": "arrivals-choose-bed", "route": "/staff/arrivals?draft=demo&state=choose-bed", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "arrivals-no-other-bed", "route": "/staff/arrivals?draft=demo&state=no-other-bed", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "arrivals-hold-ended", "route": "/staff/arrivals?draft=demo&state=hold-ended", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "arrivals-bed-taken", "route": "/staff/arrivals?draft=demo&state=bed-taken", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "arrivals-no-connection", "route": "/staff/arrivals?draft=demo&state=no-connection", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "arrivals-not-confirmed", "route": "/staff/arrivals?draft=demo&state=not-confirmed", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "arrivals-check-out-no-plan", "route": "/staff/arrivals?draft=demo&state=check-out-no-plan", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "arrivals-nobody-arriving", "route": "/staff/arrivals?draft=demo&state=nobody-arriving", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "arrivals-nobody-leaving", "route": "/staff/arrivals?draft=demo&state=nobody-leaving", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "arrivals-load-failed", "route": "/staff/arrivals?draft=demo&state=load-failed", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "arrivals-saved", "route": "/staff/arrivals?draft=demo&state=saved", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
     { "id": "case-plan", "route": "/staff/cases/rosa", "persona": "amira", "at": ["console", "phone"], "states": { "start": [] } },
     { "id": "kitchen", "route": "/staff/kitchen", "persona": "tomas", "at": ["console", "phone"], "states": {
       "start": [],

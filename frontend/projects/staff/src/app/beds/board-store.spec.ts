@@ -183,7 +183,7 @@ describe('Bed board store', () => {
       expect(store.connection()).toBe('lost');
       expect(store.selected()?.bed.status).toBe('free');
 
-      void store.refresh();
+      changed();
       await answerBoard(board([bed('1-02')]));
       const second = await next('/bed-holds');
       expect(second.request.headers.get('Idempotency-Key')).toBe(

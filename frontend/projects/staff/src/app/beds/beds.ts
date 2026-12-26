@@ -11,6 +11,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { Button, Card, BedTile, Chip, Icon, markReadyWhen, Message, PageHeading } from 'ui';
 import { Formats } from '../formats';
+import { BED_ROLES } from '../pages';
 import { Session } from '../session';
 import { draftOf } from '../settings';
 import { LastRegistration } from '../guests/just-registered';
@@ -18,8 +19,6 @@ import { SavedLine } from '../guests/saved-line';
 import { BedPanel } from './bed-panel';
 import { BoardStore, Filter } from './board-store';
 import { tileLabel } from './sentences';
-
-const BED_ROLES: readonly string[] = ['intake_worker', 'shelter_manager'];
 
 /** Every bed of one shelter, live. */
 @Component({
@@ -66,11 +65,7 @@ export class Beds {
   protected readonly tileLabel = tileLabel;
 
   constructor() {
-    // The design has no way to choose, so someone with several shelters sees the first.
-    const site = this.session
-      .me()
-      ?.roles.filter((held) => BED_ROLES.includes(held.role))
-      .flatMap((held) => held.sites)[0]?.slug;
+    const site = this.session.firstSite(BED_ROLES);
     const last = inject(LastRegistration);
     inject(DestroyRef).onDestroy(() => {
       last.forget();
@@ -78,12 +73,12 @@ export class Beds {
     const draft = draftOf(inject(ActivatedRoute).snapshot);
     if (draft) {
       void import('./example').then((m) =>
-        m.show(this.store, site ?? '', draft.state, (result) => {
+        m.show(this.store, site, draft.state, (result) => {
           last.tell(result);
         }),
       );
     } else {
-      this.store.open(site ?? '', last.result()?.held?.bed);
+      this.store.open(site, last.result()?.held?.bed);
     }
     markReadyWhen(() => this.store.phase() !== 'loading' || draft?.state === 'loading');
   }

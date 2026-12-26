@@ -6,6 +6,53 @@
         "description": "All data in this project is invented."
     },
     "paths": {
+        "/api/v1/arrivals/{who_id}/steps": {
+            "patch": {
+                "operationId": "saveStep",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Tick or clear one step of a guest or household. Repeating it does no harm",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "who_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "arrivals"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedStep"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Steps"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/audit-events": {
             "get": {
                 "operationId": "auditEvents",
@@ -574,6 +621,97 @@
                 }
             }
         },
+        "/api/v1/sites/{slug}/arrivals": {
+            "get": {
+                "operationId": "arrivals",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Who comes and who leaves today, with the steps that are done",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "query",
+                        "name": "stay",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "tags": [
+                    "arrivals"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Arrivals"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/sites/{slug}/bed-suggestions/{who_id}": {
+            "get": {
+                "operationId": "suggestOtherBeds",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Other beds at this shelter for someone on the list, with reasons",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "who_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "arrivals"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Suggestions"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/sites/{slug}/board": {
             "get": {
                 "operationId": "board",
@@ -678,6 +816,16 @@
                 "tags": [
                     "beds"
                 ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CheckOut"
+                            }
+                        }
+                    },
+                    "required": true
+                },
                 "security": [
                     {
                         "cookieAuth": []
@@ -797,6 +945,90 @@
                 ],
                 "type": "string",
                 "description": "* `hold` - Hold\n* `stay` - Stay"
+            },
+            "Arrival": {
+                "type": "object",
+                "properties": {
+                    "who": {
+                        "$ref": "#/components/schemas/Who"
+                    },
+                    "hold": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true
+                    },
+                    "bed": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Place"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "ends_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "hold_ended": {
+                        "type": "boolean"
+                    },
+                    "by_van": {
+                        "type": "boolean"
+                    },
+                    "expected_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "steps": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "bed",
+                    "by_van",
+                    "ends_at",
+                    "expected_at",
+                    "hold",
+                    "hold_ended",
+                    "steps",
+                    "who"
+                ]
+            },
+            "Arrivals": {
+                "type": "object",
+                "description": "For intake workers and managers. It has guest names.",
+                "properties": {
+                    "site": {
+                        "$ref": "#/components/schemas/BoardSite"
+                    },
+                    "now": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "check_in": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Arrival"
+                        }
+                    },
+                    "check_out": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Departure"
+                        }
+                    }
+                },
+                "required": [
+                    "check_in",
+                    "check_out",
+                    "now",
+                    "site"
+                ]
             },
             "AuditEvent": {
                 "type": "object",
@@ -1008,6 +1240,17 @@
                     "hold"
                 ]
             },
+            "CheckOut": {
+                "type": "object",
+                "properties": {
+                    "destination": {
+                        "$ref": "#/components/schemas/Destination"
+                    }
+                },
+                "required": [
+                    "destination"
+                ]
+            },
             "ColdPlan": {
                 "type": "object",
                 "properties": {
@@ -1161,6 +1404,75 @@
                     "persona"
                 ]
             },
+            "Departure": {
+                "type": "object",
+                "properties": {
+                    "who": {
+                        "$ref": "#/components/schemas/Who"
+                    },
+                    "stay": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "bed": {
+                        "$ref": "#/components/schemas/Place"
+                    },
+                    "since": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "leaves_on": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "going_to": {
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/Destination"
+                            },
+                            {
+                                "$ref": "#/components/schemas/NullEnum"
+                            }
+                        ]
+                    },
+                    "steps": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "bed",
+                    "going_to",
+                    "leaves_on",
+                    "since",
+                    "stay",
+                    "steps",
+                    "who"
+                ]
+            },
+            "Destination": {
+                "enum": [
+                    "own_home",
+                    "family_or_friends",
+                    "another_shelter",
+                    "hospital",
+                    "not_said"
+                ],
+                "type": "string",
+                "description": "* `own_home` - Own Home\n* `family_or_friends` - Family Or Friends\n* `another_shelter` - Another Shelter\n* `hospital` - Hospital\n* `not_said` - Not Said"
+            },
+            "Direction": {
+                "enum": [
+                    "in",
+                    "out"
+                ],
+                "type": "string",
+                "description": "* `in` - In\n* `out` - Out"
+            },
             "Draft": {
                 "type": "object",
                 "description": "What the form knows so far.",
@@ -1310,7 +1622,17 @@
             },
             "Hold": {
                 "type": "object",
+                "description": "Someone who does not take the first suggestion says why.",
                 "properties": {
+                    "first_suggestion": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "why_not_first": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 300
+                    },
                     "bed": {
                         "type": "string",
                         "format": "uuid"
@@ -1439,7 +1761,17 @@
             },
             "Move": {
                 "type": "object",
+                "description": "Someone who does not take the first suggestion says why.",
                 "properties": {
+                    "first_suggestion": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "why_not_first": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 300
+                    },
                     "bed": {
                         "type": "string",
                         "format": "uuid"
@@ -1511,6 +1843,41 @@
                         }
                     }
                 }
+            },
+            "PatchedStep": {
+                "type": "object",
+                "properties": {
+                    "site": {
+                        "type": "string",
+                        "pattern": "^[-a-zA-Z0-9_]+$"
+                    },
+                    "direction": {
+                        "$ref": "#/components/schemas/Direction"
+                    },
+                    "step": {
+                        "type": "string",
+                        "maxLength": 40
+                    },
+                    "done": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "Place": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "label": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "label"
+                ]
             },
             "Reason": {
                 "type": "object",
@@ -1708,6 +2075,20 @@
                 "required": [
                     "name",
                     "slug"
+                ]
+            },
+            "Steps": {
+                "type": "object",
+                "properties": {
+                    "steps": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "steps"
                 ]
             },
             "SuggestedBed": {

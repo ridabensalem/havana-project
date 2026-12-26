@@ -22,6 +22,11 @@ export class Formats {
     return new Intl.DateTimeFormat(this.locale(), options).format(new Date(day));
   }
 
+  /** 25 December, in the shelter's time zone */
+  dayOfMonth(moment: string): string {
+    return this.format(moment, { day: 'numeric', month: 'long' });
+  }
+
   /** a, b and c */
   list(items: readonly string[]): string {
     return new Intl.ListFormat(this.locale(), { type: 'conjunction' }).format(items);

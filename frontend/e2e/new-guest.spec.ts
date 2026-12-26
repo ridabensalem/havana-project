@@ -82,11 +82,11 @@ test.describe('registering a guest', () => {
     );
     await press('Save and hold Bed 1-07');
 
-    await expect(page).toHaveURL(/\/staff\/beds$/);
+    await expect(page).toHaveURL(/\/staff\/arrivals$/);
     const result = page.getByText(/^Sami is registered\. Bed 1-07 is held until \d\d:\d\d\.$/);
     await expect(result).toBeVisible();
     await expect(page.locator('hh-saved-line [role=status]')).toBeFocused();
-    await expect(button(page, '1-07 Sami, held')).toHaveAttribute('aria-pressed', 'true');
+    await expect(button(page, /^Sami .*Bed 1-07/)).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('only a nickname, and then someone still has to ask about the room', async ({ context }) => {
@@ -112,7 +112,7 @@ test.describe('registering a guest', () => {
     await expect(page.getByText('Sami and Samy are two guests again.')).toBeVisible();
     await expect(button(page, 'Undo the link')).toHaveCount(0);
     await expect(page.locator('hh-saved-line [role=status]')).toBeFocused();
-    await expect(button(page, '1-07 Sami, held')).toBeVisible();
+    await expect(button(page, /^Sami .*Bed 1-07/)).toBeVisible();
     // Sami was on the waiting list before, so there is still only one Sami.
     const { waiting } = await board(context);
     expect(waiting.filter((entry) => entry.who.name === 'Sami')).toEqual([]);
@@ -175,7 +175,7 @@ test.describe('registering a guest', () => {
     await button(page, 'Save and hold 3 beds').click();
     await expect(page.getByText(/Room 4, 3 beds are held until/)).toBeVisible();
     for (const name of ['4-01', '4-02', '4-03']) {
-      await expect(button(page, new RegExp(`^${name} \\w+, held$`))).toBeVisible();
+      await expect(button(page, new RegExp(`Bed ${name} Hold ends in`))).toBeVisible();
     }
   });
 

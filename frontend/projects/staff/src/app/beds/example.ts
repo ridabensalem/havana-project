@@ -55,7 +55,7 @@ export async function show(
       if (!sami) break;
       tell({
         name: 'Sami',
-        held: { what: 'Bed 1-07', many: false, until: '18:55', bed: '' },
+        held: { what: 'Bed 1-07', many: false, until: '18:55', bed: '', elsewhere: false },
         linkedTo: 'Samy',
         merge: 'example',
       });

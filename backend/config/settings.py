@@ -153,7 +153,7 @@ REST_FRAMEWORK = {
     "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "EXCEPTION_HANDLER": "modules.core.errors.exception_handler",
-    # A full design check resets the demo 85 times, so the limit leaves room for that.
+    # A full design check resets the demo 107 times, so the limit leaves room for that.
     "DEFAULT_THROTTLE_RATES": {"demo": "120/min"},
     "NUM_PROXIES": 1,
 }
@@ -170,6 +170,8 @@ SPECTACULAR_SETTINGS = {
         "AllocationKind": "modules.beds.models.Kind",
         "WaitingSource": "modules.beds.models.Source",
         "BedStatus": "modules.beds.serializers.STATUSES",
+        "Direction": "modules.beds.models.Direction",
+        "Destination": "modules.beds.models.Destination",
         "Need": "modules.guests.models.Need",
         "ConsentPurpose": "modules.guests.consent.Purpose",
         "ConsentRecipient": "modules.guests.consent.Recipient",

@@ -18,6 +18,7 @@ from modules.beds.serializers import (
     SuggestionsSerializer,
     read,
 )
+from modules.beds.suggestions import Suggestion
 from modules.core import clock
 from modules.core.idempotency import KEY_HEADER, once
 from modules.guests import api as guests
@@ -37,6 +38,18 @@ class IntakeView(StaffView):
         if site is None:
             raise Http404
         return actor, site, form
+
+
+def shown(item: Suggestion, where: SiteName, here: SiteName) -> dict[str, Any]:
+    return {
+        "beds": item.beds,
+        "room": item.beds[0].room_name,
+        "site": where.name,
+        "elsewhere": where.id != here.id,
+        "ready": not any(bed.cleaning for bed in item.beds),
+        "good": item.good,
+        "bad": item.bad,
+    }
 
 
 class ConsentOptionsView(IntakeView):
@@ -106,18 +119,7 @@ class SuggestionsView(IntakeView):
     )
     def post(self, request: Request) -> Response:
         _, site, form = self.form(request, DraftSerializer)
-        found = [
-            {
-                "beds": item.beds,
-                "room": item.beds[0].room_name,
-                "site": where.name,
-                "elsewhere": where.id != site.id,
-                "ready": not any(bed.cleaning for bed in item.beds),
-                "good": item.good,
-                "bad": item.bad,
-            }
-            for item, where in registration.suggest(site, form)
-        ]
+        found = [shown(item, where, site) for item, where in registration.suggest(site, form)]
         return Response(SuggestionsSerializer({"suggestions": found}).data)
 
 

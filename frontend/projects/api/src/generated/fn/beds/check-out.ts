@@ -8,15 +8,18 @@ import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
 import { Allocation } from '../../models/allocation';
+import { CheckOut } from '../../models/check-out';
 
 export interface CheckOut$Params {
   allocation_id: string;
+      body: CheckOut
 }
 
 export function checkOut(http: HttpClient, rootUrl: string, params: CheckOut$Params, context?: HttpContext): Observable<StrictHttpResponse<Allocation>> {
   const rb = new RequestBuilder(rootUrl, checkOut.PATH, 'post');
   if (params) {
     rb.path('allocation_id', params.allocation_id, {});
+    rb.body(params.body, 'application/json');
   }
 
   return http.request(

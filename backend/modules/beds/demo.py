@@ -5,7 +5,19 @@ from typing import Any
 
 from django.db.backends.postgresql.psycopg_any import DateTimeTZRange
 
-from modules.beds.models import Allocation, Bed, BedState, Bunk, Kind, Room, RoomKind, WaitlistEntry
+from modules.beds.models import (
+    Allocation,
+    Bed,
+    BedState,
+    Bunk,
+    Checklist,
+    Destination,
+    Direction,
+    Kind,
+    Room,
+    RoomKind,
+    WaitlistEntry,
+)
 from modules.beds.services import BEDS_CHANGED, HOLD_FOR
 from modules.core import clock, live
 from modules.core.demo import demo_id
@@ -18,6 +30,7 @@ def _sites(data: dict[str, Any]) -> list[Any]:
 def clear(data: dict[str, Any]) -> None:
     """Runs before the guests are replaced, because allocations point at them."""
     sites = _sites(data)
+    Checklist.objects.filter(site_id__in=sites).delete()
     Allocation.objects.filter(bed__room__site_id__in=sites).delete()
     WaitlistEntry.objects.filter(site_id__in=sites).delete()
     Bed.objects.filter(room__site_id__in=sites).delete()
@@ -56,6 +69,30 @@ def _seed_draft(draft: dict[str, Any]) -> None:
         guest_id=demo_id("guest", known["nickname"]),
         period=DateTimeTZRange(left - timedelta(hours=14), left),
     )
+
+
+def _seed_arrivals(arrivals: dict[str, Any]) -> None:
+    site = demo_id("site", "harbour-street")
+    for entry in arrivals["check_in"]:
+        guest = demo_id("guest", entry["guest"])
+        if entry["steps_done"]:
+            Checklist.objects.create(
+                id=demo_id("steps", entry["guest"]),
+                site_id=site,
+                guest_id=guest,
+                direction=Direction.IN,
+                steps=entry["steps_done"],
+                changed_at=clock.now(),
+            )
+        if "expected" in entry:
+            WaitlistEntry.objects.filter(guest_id=guest).update(
+                expected_at=_today(entry["expected"])
+            )
+    going_to = {"Jory": Destination.OWN_HOME, "Ada": Destination.FAMILY_OR_FRIENDS}
+    for entry in arrivals["check_out"]:
+        Allocation.objects.filter(id=demo_id("allocation", entry["bed"])).update(
+            leaves_on=clock.DEMO_EVENING.date(), going_to=going_to[entry["guest"]]
+        )
 
 
 def seed(data: dict[str, Any]) -> None:
@@ -110,6 +147,7 @@ def seed(data: dict[str, Any]) -> None:
             room = _room(site["slug"], "Room 1", kinds[site["slug"]])
             for number in range(1, site["free_beds"] + 1):
                 _bed(site["slug"], room, f"{number:02}")
+    _seed_arrivals(data["arrivals"])
     _seed_draft(data["drafts"]["new_guest"])
     for site_id in _sites(data):
         live.announce(BEDS_CHANGED, site_id)

@@ -7,8 +7,10 @@ from modules.guests.consent import OPTIONS, Purpose, Recipient, end_date
 from modules.guests.duplicates import Person
 from modules.guests.models import Need
 from modules.guests.selectors import (
+    Facts,
     HouseholdName,
     Known,
+    facts,
     household_exists,
     households,
     known_guest,
@@ -30,6 +32,7 @@ from modules.guests.services import (
 
 __all__ = [
     "OPTIONS",
+    "Facts",
     "HouseholdName",
     "Known",
     "Need",
@@ -39,6 +42,7 @@ __all__ = [
     "complete_guest",
     "create_guest",
     "end_date",
+    "facts",
     "household_exists",
     "households",
     "known_guest",

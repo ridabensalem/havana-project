@@ -35,22 +35,16 @@
   } @else if (store.suggestionsFailed()) {
     <p class="small" role="status">{{ t('newGuest.beds.failed') }}</p>
   } @else {
-    @for (item of store.suggestions(); track keyOf(item)) {
-      <button
-        type="button"
-        hhChoice="roomy"
-        [pressed]="item === store.chosen()"
-        (click)="store.choose(item)"
-      >
-        <span class="bed">
-          <span>{{ bedName(t, item) }}</span>
-          <span>{{ item === store.chosen() ? t('newGuest.beds.chosen') : '' }}</span>
-        </span>
-        <span class="good">{{ goodText(t, formats(), item) }}</span>
-        <span class="bad">{{ badText(t, item) }}</span>
-      </button>
-    } @empty {
-      @if (store.suggestions()) {
+    @if (store.suggestions(); as suggestions) {
+      <hh-suggestion-cards
+        [formats]="formats()"
+        [suggestions]="suggestions"
+        [chosen]="store.chosen()"
+        [whyMissing]="store.invalid() === 'why'"
+        [(why)]="store.why"
+        (choose)="store.choose($event)"
+      />
+      @if (!suggestions.length) {
         <div role="status">
           <strong>{{ t('newGuest.beds.none') }}</strong><br />{{
             store.nickname().trim()
@@ -58,37 +52,16 @@
               : t('newGuest.beds.noneHintNoName')
           }}
         </div>
-      } @else {
-        <p class="small" role="status">{{ t('newGuest.beds.looking') }}</p>
       }
+    } @else {
+      <p class="small" role="status">{{ t('newGuest.beds.looking') }}</p>
     }
   }
 
-  @if (store.notFirst()) {
-    <label hhField
-      >{{ t('newGuest.beds.whyNotFirst')
-      }}<input
-        id="why"
-        hhInput
-        type="text"
-        autocomplete="off"
-        maxlength="300"
-        [placeholder]="t('newGuest.beds.fewWords')"
-        [attr.aria-invalid]="store.invalid() === 'why' || null"
-        [value]="store.why()"
-        (typed)="store.why.set($event)"
-      />
-      @if (store.invalid() === 'why') {
-        <span class="wrong">{{ t('newGuest.invalid.why') }}</span>
-      }
-    </label>
-  }
-
   @if (store.unanswered()) {
-    <div class="unanswered" role="status">
-      <strong>{{ t('newGuest.unanswered.title') }}</strong>
-      <span>{{ t('newGuest.unanswered.text') }}</span>
-    </div>
+    <hh-uncertain [heading]="t('newGuest.unanswered.title')">{{
+      t('newGuest.unanswered.text')
+    }}</hh-uncertain>
   }
 
   @if (store.chosen(); as chosen) {

@@ -20,6 +20,7 @@ import {
   Waiting,
 } from 'api';
 import { codeOf, inTime, isNoAnswer } from '../answers';
+import { keyOf } from './words';
 
 export interface Relative {
   /** Someone who is already here, or null for a new guest. */
@@ -52,8 +53,6 @@ export function readBirthYear(text: string): { year: number; about: boolean } | 
   if (year < EARLIEST_YEAR || year > new Date().getFullYear()) return null;
   return { year, about: text.trim() !== String(year) };
 }
-
-export const keyOf = (suggestion: Suggestion) => suggestion.beds.map((bed) => bed.bed).join();
 
 /** What the form for a new guest knows. It is saved only after the server says so. */
 @Injectable()

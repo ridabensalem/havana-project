@@ -32,51 +32,9 @@ p {
   gap: 8px;
 }
 
-.bed {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  font-weight: 700;
-  font-size: 18px;
-}
-
-.good {
-  font-size: 15px;
-}
-
-.bad {
-  color: var(--text-soft);
-  font-size: 15px;
-}
-
-/* Dashed means not certain yet. */
-.unanswered {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 12px 14px;
-  border: 2px dashed var(--lit-frame);
-  border-radius: var(--radius-control);
-}
-
-.unanswered span {
-  color: var(--text-soft);
-  font-size: 14px;
-}
-
 .logged {
   display: flex;
   gap: 8px;
   color: var(--text-muted);
-  font-size: 14px;
-}
-
-input[aria-invalid='true'] {
-  padding: 0 13px;
-  border: 2px solid var(--danger-text);
-}
-
-.wrong {
-  color: var(--danger-text);
   font-size: 14px;
 }

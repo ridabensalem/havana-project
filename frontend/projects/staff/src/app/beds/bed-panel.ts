@@ -1,5 +1,4 @@
 import {
-  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -11,7 +10,8 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Button, Choice, Message, PageHeading } from 'ui';
+import { Button, Choice, Message, PageHeading, Uncertain } from 'ui';
+import { keepPlace, showIfBelow } from '../focus';
 import { Formats } from '../formats';
 import { BoardStore } from './board-store';
 import { insideSentence, roomLine, Translate, whyLine } from './sentences';
@@ -19,7 +19,7 @@ import { insideSentence, roomLine, Translate, whyLine } from './sentences';
 /** The white panel beside the board: one bed, and what staff can do with it now. */
 @Component({
   selector: 'hh-bed-panel',
-  imports: [Button, Choice, Message, PageHeading, RouterLink, TranslocoDirective],
+  imports: [Button, Choice, Message, PageHeading, RouterLink, TranslocoDirective, Uncertain],
   templateUrl: './bed-panel.html',
   styleUrl: './bed-panel.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -68,25 +68,10 @@ export class BedPanel {
   }
 
   showIfBelow(board: HTMLElement): void {
-    afterNextRender(
-      () => {
-        const heading = this.heading()?.nativeElement;
-        if (!heading) return;
-        if (heading.getBoundingClientRect().top < board.getBoundingClientRect().bottom) return;
-        heading.focus({ preventScroll: true });
-        (heading.closest('aside') ?? heading).scrollIntoView({ block: 'start' });
-      },
-      { injector: this.injector },
-    );
+    showIfBelow(this.injector, () => this.heading(), board);
   }
 
-  /** The button that was pressed is often gone. Keyboard users go on from the bed's name. */
   private keepPlace(): void {
-    afterNextRender(
-      () => {
-        if (document.activeElement === document.body) this.heading()?.nativeElement.focus();
-      },
-      { injector: this.injector },
-    );
+    keepPlace(this.injector, () => this.heading());
   }
 }

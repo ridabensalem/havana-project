@@ -53,7 +53,7 @@ def test_every_bed_change_is_announced_once(shelter):
         ("DELETE", None, None),
         ("POST", "bed-holds", shelter.body),
         ("POST", "stays", "hold"),
-        ("POST", "check-out", None),
+        ("POST", "check-out", {"destination": "not_said"}),
         ("POST", f"beds/{shelter.held.pk}/ready", None),
     ]
     for method, path, body in changes:

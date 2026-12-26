@@ -1,0 +1,188 @@
+<ng-container *transloco="let t">
+  @let lists = store.lists();
+  @if (lists && store.connection() === 'lost') {
+    <hh-message kind="connection" icon="offline">
+      {{ t('arrivals.noConnection', { time: formats().time(lists.now) }) }}
+    </hh-message>
+  }
+
+  <header>
+    <div>
+      <h1 hhPageHeading>{{ t('arrivals.heading') }}</h1>
+      <p>
+        @if (lists) {
+          {{
+            t('arrivals.when', {
+              site: lists.site.name,
+              day: formats().day(lists.now),
+              time: formats().time(lists.now),
+            })
+          }}{{ store.connection() === 'checking' ? '. ' + t('beds.checking') : '' }}
+        } @else {
+          {{ t(store.phase() === 'failed' ? 'arrivals.failed' : 'arrivals.loading') }}
+        }
+      </p>
+    </div>
+    <hh-switch
+      [label]="t('arrivals.show')"
+      [options]="[
+        { value: 'in', label: t('arrivals.checkIn') },
+        { value: 'out', label: t('arrivals.checkOut') },
+      ]"
+      [value]="store.direction()"
+      (valueChange)="store.show($event)"
+    />
+  </header>
+  <hh-saved-line />
+
+  @if (store.problem(); as problem) {
+    <hh-message kind="problem" icon="warning">{{
+      t('arrivals.problem.' + problem.code, { name: problem.name })
+    }}</hh-message>
+  }
+
+  <div class="columns">
+    @if (store.selected(); as person) {
+      <section #list class="people" [attr.aria-label]="t('arrivals.guests')">
+        @for (item of store.people(); track item.who.id) {
+          <button
+            type="button"
+            class="person"
+            [attr.aria-pressed]="item === person"
+            (click)="select(item)"
+          >
+            <span>
+              <span class="name">{{ item.who.name }}</span>
+              <span class="note">{{
+                store.isDone(item) ? t('arrivals.done') : noteText(t, formats(), item)
+              }}</span>
+            </span>
+            <span class="bed"
+              >{{ item.bed ? t('beds.bed', { bed: item.bed.label }) : t('arrivals.noBed')
+              }}<span class="time">{{ whenText(t, formats(), item, lists?.now ?? '') }}</span></span
+            >
+          </button>
+        }
+      </section>
+      <section hhCard class="steps" [attr.aria-label]="t('arrivals.steps')">
+        <div class="title">
+          <h2 hhPageHeading #heading tabindex="-1">{{ title(t, person) }}</h2>
+          @if (!store.otherBed()) {
+            <span class="count">{{
+              t('arrivals.count', { n: savedCount(), all: store.steps().length })
+            }}</span>
+          }
+        </div>
+
+        @if (store.otherBed()) {
+          @if (store.unanswered()) {
+            <hh-uncertain [heading]="t('newGuest.unanswered.title')">{{
+              unansweredText(t, person)
+            }}</hh-uncertain>
+          }
+          <hh-other-bed [formats]="formats()" (take)="takeOtherBed()" (back)="closeOtherBed()" />
+        } @else {
+          @if (person.arrival?.hold_ended && !store.isDone(person)) {
+            <hh-uncertain [heading]="t('arrivals.theHoldHasEnded')">{{
+              person.bed
+                ? t('arrivals.stillFree', { bed: person.bed.label, name: nameOf(person) })
+                : t('arrivals.notFree')
+            }}</hh-uncertain>
+          }
+          <div class="list">
+            @for (item of store.steps(); track item.step) {
+              <label>
+                <input
+                  hhCheckbox
+                  type="checkbox"
+                  [size]="26"
+                  [checked]="item.done"
+                  [disabled]="store.isDone(person)"
+                  (change)="store.tick(item.step)"
+                />
+                <span
+                  ><strong>{{ t('arrivals.step.' + item.step + '.what') }}</strong
+                  ><br /><span class="hint">{{
+                    item.unanswered
+                      ? t('arrivals.notSavedYet')
+                      : t('arrivals.step.' + item.step + '.how')
+                  }}</span></span
+                >
+              </label>
+            }
+          </div>
+          @if (person.departure) {
+            <label class="where"
+              >{{ t('arrivals.where')
+              }}<select
+                [attr.aria-invalid]="store.destinationMissing() || null"
+                [disabled]="store.isDone(person)"
+                (change)="chooseDestination($event)"
+              >
+                @if (!person.departure.going_to) {
+                  <option value="" [selected]="!store.destination()">
+                    {{ t('arrivals.chooseAnswer') }}
+                  </option>
+                }
+                @for (option of destinations; track option) {
+                  <option [value]="option" [selected]="option === store.destination()">
+                    {{ t('arrivals.destination.' + option) }}
+                  </option>
+                }
+              </select>
+              @if (store.destinationMissing()) {
+                <span class="wrong">{{ t('arrivals.whereMissing') }}</span>
+              }
+            </label>
+          }
+          @if (store.unanswered()) {
+            <hh-uncertain [heading]="t('newGuest.unanswered.title')">{{
+              unansweredText(t, person)
+            }}</hh-uncertain>
+          }
+          <div class="actions">
+            @if (store.isDone(person)) {
+              <div class="finished" role="status">
+                <span><svg hhIcon="check" [size]="26"></svg>{{ doneText(t, person) }}</span>
+                <a hhButton="secondary" routerLink="/beds">{{ t('arrivals.seeBoard') }}</a>
+              </div>
+            } @else {
+              <button
+                type="button"
+                hhButton="primary"
+                [attr.aria-disabled]="store.blocked() || null"
+                (click)="finish(person)"
+              >
+                {{ person.bed ? title(t, person) : t('arrivals.bedFirst') }}
+              </button>
+              <button
+                type="button"
+                hhButton="secondary"
+                [attr.aria-disabled]="store.blocked() || null"
+                (click)="openOtherBed()"
+              >
+                {{ t('arrivals.chooseOther') }}
+              </button>
+            }
+          </div>
+        }
+      </section>
+    } @else if (store.phase() !== 'loading') {
+      <section hhCard class="steps" [attr.aria-label]="t('arrivals.guests')">
+        <div class="empty" role="status">
+          @if (lists) {
+            <h2 hhSectionHeading>{{ t('arrivals.nobody.' + store.direction() + '.heading') }}</h2>
+            <div>{{ t('arrivals.nobody.' + store.direction() + '.hint') }}</div>
+            <a hhButton="secondary" routerLink="/beds">{{ t('arrivals.seeBoard') }}</a>
+          } @else {
+            <h2 hhSectionHeading>{{ t('arrivals.failed') }}</h2>
+            <div>{{ t('beds.failedHint') }}</div>
+            <button type="button" hhButton="primary" (click)="store.tryAgain()">
+              {{ t('beds.tryAgain') }}
+            </button>
+          }
+        </div>
+      </section>
+    }
+  </div>
+</ng-container>

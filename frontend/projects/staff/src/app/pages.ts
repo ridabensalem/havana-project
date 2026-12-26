@@ -1,6 +1,9 @@
 import { Role } from 'api';
 import { IconName } from 'ui';
 
+/** Who works with beds and sees who sleeps where. */
+export const BED_ROLES: readonly Role[] = ['intake_worker', 'shelter_manager'];
+
 export interface Page {
   path: string;
   /** Translation key of the name in the menu. */
@@ -15,13 +18,13 @@ export interface Page {
  */
 export const PAGES: readonly Page[] = [
   { path: 'tonight', label: 'menu.tonight', icon: 'snow', roles: ['shelter_manager'] },
-  { path: 'beds', label: 'menu.beds', icon: 'bed', roles: ['intake_worker', 'shelter_manager'] },
+  { path: 'beds', label: 'menu.beds', icon: 'bed', roles: BED_ROLES },
   { path: 'guests/new', label: 'menu.newGuest', icon: 'person', roles: ['intake_worker'] },
   {
     path: 'arrivals',
     label: 'menu.arrivals',
     icon: 'door',
-    roles: ['intake_worker', 'shelter_manager'],
+    roles: BED_ROLES,
   },
   { path: 'cases', label: 'menu.cases', icon: 'plan', roles: ['case_worker'] },
   { path: 'homes', label: 'menu.homes', icon: 'home', roles: ['case_worker'] },

@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import {
   Api,
   background,
@@ -10,7 +10,6 @@ import {
   ColdPlan,
   currentColdPlan,
   holdBed,
-  LiveEvents,
   markBedReady,
   releaseBed,
   RoomKind,
@@ -18,9 +17,9 @@ import {
   Who,
 } from 'api';
 import { after, codeOf, inTime, isNoAnswer } from '../answers';
+import { Following } from '../following';
 
 export type Filter = 'all' | BoardBed['status'];
-export type Connection = 'live' | 'checking' | 'lost';
 export type Problem = 'guest_has_bed' | 'bed_not_ready' | 'no_answer' | 'changed';
 
 export interface Place {
@@ -36,8 +35,6 @@ interface Asked {
   unanswered: boolean;
 }
 
-/** How often to look again by itself, in milliseconds. */
-const LOOK_AGAIN: Record<Connection, number> = { live: 60_000, checking: 15_000, lost: 5_000 };
 const PROBLEMS: readonly string[] = ['guest_has_bed', 'bed_not_ready'];
 
 /** If nobody has asked yet which rooms suit someone, staff see them for every free bed. */
@@ -47,7 +44,8 @@ const suits = ({ fits }: Waiting, kind: RoomKind) => !fits.length || fits.includ
 @Injectable()
 export class BoardStore {
   private readonly api = inject(Api);
-  private readonly events = inject(LiveEvents);
+  private readonly following = new Following(() => this.fetch());
+  readonly connection = this.following.connection;
 
   readonly phase = signal<'loading' | 'ready' | 'failed'>('loading');
   readonly board = signal<Board | null>(null);
@@ -55,12 +53,6 @@ export class BoardStore {
   readonly filter = signal<Filter>('all');
   readonly problem = signal<Problem | null>(null);
   readonly busy = signal(false);
-
-  private readonly reachable = signal(true);
-  private readonly followed = signal(true);
-  readonly connection = computed<Connection>(() =>
-    this.reachable() ? (this.followed() ? 'live' : 'checking') : 'lost',
-  );
 
   private readonly selectedId = signal<string | null>(null);
   private readonly chosenId = signal<string | null>(null);
@@ -109,40 +101,13 @@ export class BoardStore {
   });
 
   private site = '';
-  private closed = false;
   private inUse = false;
-  private refreshing: Promise<void> | null = null;
-  private again = false;
-  private timer: ReturnType<typeof setTimeout> | undefined;
-  private stop: (() => void) | undefined;
-
-  constructor() {
-    const online = () => void this.refresh();
-    const offline = () => this.reachable.set(false);
-    globalThis.addEventListener('online', online);
-    globalThis.addEventListener('offline', offline);
-    inject(DestroyRef).onDestroy(() => {
-      this.closed = true;
-      this.stop?.();
-      clearTimeout(this.timer);
-      globalThis.removeEventListener('online', online);
-      globalThis.removeEventListener('offline', offline);
-    });
-  }
 
   /** `selected`: a bed that was just held on another page. */
   open(site: string, selected?: string): void {
     this.site = site;
     if (selected) this.selectedId.set(selected);
-    void this.refresh();
-    this.stop = this.events.follow(
-      site,
-      () => void this.refresh(),
-      (ok) => {
-        this.followed.set(ok);
-        if (!ok) this.lookAgainLater();
-      },
-    );
+    this.following.start(site);
   }
 
   /** One look, without following. */
@@ -167,7 +132,7 @@ export class BoardStore {
     this.board.set(state.board ?? null);
     this.coldPlan.set(state.coldPlan ?? null);
     this.phase.set(state.failed ? 'failed' : state.board ? 'ready' : 'loading');
-    this.reachable.set(!state.offline);
+    this.following.reachable.set(!state.offline);
     this.selectedId.set(state.selected ?? null);
     const bed = this.selected()?.bed.id ?? '';
     if (state.taken) this.lost.set({ bed, who: state.taken });
@@ -196,7 +161,7 @@ export class BoardStore {
 
   tryAgain(): void {
     this.phase.set('loading');
-    void this.refresh();
+    void this.following.refresh();
   }
 
   async hold(): Promise<void> {
@@ -218,28 +183,6 @@ export class BoardStore {
     if (bed) await this.act(() => this.api.invoke(markBedReady, { bed_id: bed.id }));
   }
 
-  /** Fetches the board. A call during another one runs once more afterwards. */
-  refresh(): Promise<void> {
-    if (this.refreshing) {
-      this.again = true;
-      return this.refreshing;
-    }
-    this.refreshing = this.fetch().finally(() => {
-      this.refreshing = null;
-      const again = this.again;
-      this.again = false;
-      if (this.closed) return;
-      if (again) void this.refresh();
-      else this.lookAgainLater();
-    });
-    return this.refreshing;
-  }
-
-  private lookAgainLater(): void {
-    clearTimeout(this.timer);
-    this.timer = setTimeout(() => void this.refresh(), LOOK_AGAIN[this.connection()]);
-  }
-
   private async fetch(): Promise<void> {
     const context = background();
     const plan = this.api.invoke(currentColdPlan, undefined, context).then(
@@ -250,18 +193,18 @@ export class BoardStore {
     try {
       board = await inTime(this.api.invoke(getBoard, { slug: this.site }, context));
     } catch (error) {
-      if (this.closed) return;
+      if (this.following.closed) return;
       const refused = error instanceof HttpErrorResponse && [403, 404].includes(error.status);
       if (refused) this.board.set(null);
       if (refused || !this.board()) this.phase.set('failed');
-      this.reachable.set(refused);
+      this.following.reachable.set(refused);
       return;
     }
     const cold = await Promise.race([plan, after(2_000, this.coldPlan())]);
-    if (this.closed) return;
+    if (this.following.closed) return;
     this.accept(board);
     this.coldPlan.set(cold);
-    this.reachable.set(true);
+    this.following.reachable.set(true);
     this.phase.set('ready');
     if (this.asked()?.unanswered && !this.busy()) void this.ask();
   }
@@ -295,11 +238,10 @@ export class BoardStore {
       await inTime(this.api.invoke(holdBed, { 'Idempotency-Key': asked.key, body }));
       this.asked.set(null);
     } catch (error) {
-      if (this.closed) return;
+      if (this.following.closed) return;
       if (isNoAnswer(error)) {
         this.asked.set({ ...asked, unanswered: true });
-        this.reachable.set(false);
-        this.lookAgainLater();
+        this.following.lose();
         return;
       }
       this.asked.set(null);
@@ -308,7 +250,7 @@ export class BoardStore {
     } finally {
       this.busy.set(false);
     }
-    await this.refresh();
+    await this.following.refresh();
   }
 
   private async act(work: () => Promise<unknown>): Promise<void> {
@@ -320,18 +262,17 @@ export class BoardStore {
     try {
       await inTime(work());
     } catch (error) {
-      if (this.closed) return;
+      if (this.following.closed) return;
       if (isNoAnswer(error)) {
         this.problem.set('no_answer');
-        this.reachable.set(false);
-        this.lookAgainLater();
+        this.following.lose();
         return;
       }
       this.explain(error);
     } finally {
       this.busy.set(false);
     }
-    await this.refresh();
+    await this.following.refresh();
   }
 
   private explain(error: unknown): void {

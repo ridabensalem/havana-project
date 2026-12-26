@@ -5,7 +5,7 @@ import { inTime, isNoAnswer } from '../answers';
 export interface JustRegistered {
   name: string;
   /** What is held, like "Bed 1-07", or null. */
-  held: { what: string; many: boolean; until: string; bed: string } | null;
+  held: { what: string; many: boolean; until: string; bed: string; elsewhere: boolean } | null;
   /** The nickname on the earlier record, if the two were linked. */
   linkedTo: string | null;
   merge: string | null;

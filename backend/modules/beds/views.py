@@ -13,7 +13,7 @@ from rest_framework.renderers import BaseRenderer
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from modules.access.api import HasRole, StaffView, actor_of
+from modules.access.api import Actor, HasRole, StaffView, actor_of
 from modules.beds import selectors, services
 from modules.beds.models import Allocation, Kind
 from modules.beds.selectors import BED_ROLES
@@ -21,6 +21,7 @@ from modules.beds.serializers import (
     AllocationSerializer,
     BoardSerializer,
     CheckInSerializer,
+    CheckOutSerializer,
     HoldSerializer,
     MoveSerializer,
     read,
@@ -31,6 +32,17 @@ from modules.core.idempotency import KEY_HEADER, once
 
 def shown(allocation: Allocation) -> dict[str, Any]:
     return dict(AllocationSerializer(allocation).data)
+
+
+def chosen(actor: Actor, allocation: Allocation, body: dict[str, Any]) -> dict[str, Any]:
+    services.note_choice(
+        actor,
+        allocation.bed_id,
+        allocation,
+        first=body.get("first_suggestion"),
+        why=body["why_not_first"].strip(),
+    )
+    return shown(allocation)
 
 
 class BedView(StaffView):
@@ -49,7 +61,7 @@ class BoardView(BedView):
         site = actor.site(slug, *BED_ROLES)
         if site is None:
             raise Http404
-        services.note_board_view(actor, site)
+        services.note_view(actor, site, "board")
         return Response(BoardSerializer(selectors.board(site)).data)
 
 
@@ -114,17 +126,18 @@ class HoldsView(BedView):
     )
     def post(self, request: Request) -> Response:
         body = read(HoldSerializer, request.data)
-        return once(
-            request,
-            lambda: shown(
-                services.hold(
-                    actor_of(request),
-                    bed_id=body["bed"],
-                    guest_id=body.get("guest"),
-                    household_id=body.get("household"),
-                )
-            ),
-        )
+        actor = actor_of(request)
+
+        def work() -> dict[str, Any]:
+            held = services.hold(
+                actor,
+                bed_id=body["bed"],
+                guest_id=body.get("guest"),
+                household_id=body.get("household"),
+            )
+            return chosen(actor, held, body)
+
+        return once(request, work)
 
 
 class HoldView(BedView):
@@ -147,7 +160,9 @@ class _MoveView(BedView):
         actor = actor_of(request)
         return once(
             request,
-            lambda: shown(services.move(actor, self.kind, allocation_id, bed_id=body["bed"])),
+            lambda: chosen(
+                actor, services.move(actor, self.kind, allocation_id, bed_id=body["bed"]), body
+            ),
         )
 
 
@@ -212,9 +227,11 @@ class CheckOutView(BedView):
     @extend_schema(
         operation_id="checkOut",
         summary="End a stay. The bed goes to cleaning",
-        request=None,
+        request=CheckOutSerializer,
         responses={200: AllocationSerializer},
         tags=["beds"],
     )
     def post(self, request: Request, allocation_id: UUID) -> Response:
-        return Response(shown(services.check_out(actor_of(request), allocation_id)))
+        body = read(CheckOutSerializer, request.data)
+        stay = services.check_out(actor_of(request), allocation_id, destination=body["destination"])
+        return Response(shown(stay))

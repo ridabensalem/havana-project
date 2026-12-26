@@ -73,7 +73,7 @@ def _status(bed: Bed, allocation: Allocation | None) -> str:
     return "free" if bed.state == BedState.READY else bed.state
 
 
-class _Names:
+class Names:
     def __init__(self, rows: Iterable[Allocation | WaitlistEntry]) -> None:
         rows = list(rows)
         self.guests = guests.nicknames(row.guest_id for row in rows if row.guest_id)
@@ -140,7 +140,7 @@ def board(site: SiteName) -> dict[str, Any]:
         item.bed_id: item for item in Allocation.objects.filter(active(now), bed__in=beds)
     }
     waiting = _waiting(site, now)
-    names = _Names([*allocations.values(), *waiting])
+    names = Names([*allocations.values(), *waiting])
     counts: Counter[str] = Counter()
 
     def show(bed: Bed) -> dict[str, Any]:

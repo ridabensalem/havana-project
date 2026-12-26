@@ -112,3 +112,22 @@ def who_shares(ids: Iterable[UUID], purpose: Purpose, today: date) -> set[UUID]:
         for guest_id, answer in newest.items()
         if is_active(agreed=answer.agreed, ends_on=answer.ends_on, today=today, staying=False)
     }
+
+
+@dataclass(frozen=True)
+class Facts:
+    """What matters for a bed."""
+
+    speaks: str = ""
+    needs: tuple[str, ...] = ()
+    family: tuple[UUID, ...] = ()
+
+
+def facts(guest_id: UUID) -> Facts:
+    """Call it as the system. The family may include guests of another shelter."""
+    guest = Guest.objects.get(pk=guest_id)
+    family = Guest.objects.none()
+    if guest.household_id:
+        family = Guest.objects.filter(household_id=guest.household_id, merged_into=None)
+    ids = family.exclude(pk=guest_id).values_list("pk", flat=True)
+    return Facts(speaks=guest.speaks, needs=tuple(guest.needs), family=tuple(ids))

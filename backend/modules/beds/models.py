@@ -1,5 +1,6 @@
 import uuid
 from typing import ClassVar
+from uuid import UUID
 
 from django.contrib.postgres.constraints import ExclusionConstraint
 from django.contrib.postgres.fields import ArrayField, DateTimeRangeField, RangeOperators
@@ -34,6 +35,39 @@ class Source(models.TextChoices):
     AT_DOOR = "at_door"
     OUTREACH = "outreach"
     WAITING_LIST = "waiting_list"
+
+
+class Direction(models.TextChoices):
+    IN = "in"
+    OUT = "out"
+
+
+class Destination(models.TextChoices):
+    OWN_HOME = "own_home"
+    FAMILY_OR_FRIENDS = "family_or_friends"
+    ANOTHER_SHELTER = "another_shelter"
+    HOSPITAL = "hospital"
+    NOT_SAID = "not_said"
+
+
+# In the order of the screen.
+STEPS: dict[Direction, tuple[str, ...]] = {
+    Direction.IN: (
+        "bed_shown",
+        "locker_key_given",
+        "warm_clothes_offered",
+        "food_needs_asked",
+        "house_rules_explained",
+    ),
+    Direction.OUT: (
+        "belongings_collected",
+        "locker_key_returned",
+        "welcome_home_kit_given",
+        "follow_up_visit_agreed",
+    ),
+}
+# With another bed, these must be done again.
+STEPS_ABOUT_THE_BED = {"bed_shown", "locker_key_given", "locker_key_returned"}
 
 
 class Room(models.Model):
@@ -85,6 +119,9 @@ class Allocation(models.Model):
     kind = models.CharField(max_length=10, choices=Kind.choices)
     period = DateTimeRangeField()
     cancelled_at = models.DateTimeField(null=True, blank=True)
+    # The day a guest plans to leave, and where to. Checking out saves the real answer.
+    leaves_on = models.DateField(null=True, blank=True)
+    going_to = models.CharField(max_length=20, choices=Destination.choices, blank=True)
 
     class Meta:
         constraints: ClassVar = [
@@ -120,6 +157,10 @@ class Allocation(models.Model):
     def __str__(self) -> str:
         return str(self.id)
 
+    @property
+    def who_id(self) -> UUID:
+        return _who(self.guest_id, self.household_id)
+
 
 class WaitlistEntry(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -133,6 +174,7 @@ class WaitlistEntry(models.Model):
     source = models.CharField(max_length=20, choices=Source.choices, blank=True)
     since = models.DateTimeField(null=True, blank=True)
     coming_by_van = models.BooleanField(default=False)
+    expected_at = models.DateTimeField(null=True, blank=True)
     closed_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
@@ -146,3 +188,44 @@ class WaitlistEntry(models.Model):
 
     def __str__(self) -> str:
         return str(self.id)
+
+    @property
+    def who_id(self) -> UUID:
+        return _who(self.guest_id, self.household_id)
+
+
+class Checklist(models.Model):
+    """The steps done for one arrival or departure. Saved one by one, for the next worker."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    site = models.ForeignKey("access.Site", on_delete=models.PROTECT)
+    guest = models.ForeignKey("guests.Guest", on_delete=models.CASCADE, null=True, blank=True)
+    household = models.ForeignKey(
+        "guests.Household", on_delete=models.CASCADE, null=True, blank=True
+    )
+    direction = models.CharField(max_length=5, choices=Direction.choices)
+    steps = ArrayField(models.CharField(max_length=40), default=list)
+    changed_at = models.DateTimeField()
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints: ClassVar = [
+            models.CheckConstraint(
+                condition=Q(guest__isnull=False, household__isnull=True)
+                | Q(guest__isnull=True, household__isnull=False),
+                name="steps_of_guest_or_household",
+            )
+        ]
+
+    def __str__(self) -> str:
+        return str(self.id)
+
+    @property
+    def who_id(self) -> UUID:
+        return _who(self.guest_id, self.household_id)
+
+
+def _who(guest_id: UUID | None, household_id: UUID | None) -> UUID:
+    who = guest_id or household_id
+    assert who  # noqa: S101 The database guarantees one of the two.
+    return who

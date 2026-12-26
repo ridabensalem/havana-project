@@ -362,5 +362,137 @@
       "no_answer": "We got no answer. Try again when the connection is back.",
       "refused": "We could not undo the link. Someone may have changed it."
     }
+  },
+  "arrivals": {
+    "heading": "Arrivals and departures",
+    "when": "{{site}}, {{day}}, {{time}}",
+    "loading": "Loading the arrivals",
+    "failed": "We could not load the arrivals",
+    "noConnection": "No connection. You see the arrivals as they were at {{time}}. We keep trying.",
+    "show": "Show",
+    "checkIn": "Check in",
+    "checkOut": "Check out",
+    "guests": "Guests",
+    "steps": "Steps",
+    "atDesk": "At the desk",
+    "byVan": "On the way by van",
+    "stayingSince": "Staying since {{day}}",
+    "done": "Done",
+    "noBed": "No bed yet",
+    "plan": {
+      "own_home": "Moving to a new flat",
+      "family_or_friends": "Staying with family",
+      "another_shelter": "Moving to another shelter",
+      "hospital": "Going to hospital",
+      "not_said": "Leaving"
+    },
+    "holdEnds": "Hold ends in {{n}} min",
+    "holdEnded": "Hold ended",
+    "expected": "Expected {{time}}",
+    "leavesToday": "Leaves today",
+    "planned": "Planned for {{day}}",
+    "noPlan": "No plan to leave",
+    "checkInWho": "Check in {{name}}",
+    "checkOutWho": "Check out {{name}}",
+    "otherBed": "Another bed for {{name}}",
+    "aBed": "A bed for {{name}}",
+    "count": "{{n}} of {{all}} done",
+    "theHoldHasEnded": "The hold has ended",
+    "stillFree": "Someone else can take Bed {{bed}} now. If it is still free, you can check in {{name}}.",
+    "notFree": "Someone else has the bed now. Choose another one.",
+    "step": {
+      "bed_shown": {
+        "what": "Bed shown",
+        "how": "Walk with the guest to the room"
+      },
+      "locker_key_given": {
+        "what": "Locker key given",
+        "how": "The locker has the same number as the bed"
+      },
+      "warm_clothes_offered": {
+        "what": "Coat, socks and blanket offered",
+        "how": "Everyone is asked, nobody has to accept"
+      },
+      "food_needs_asked": {
+        "what": "Food needs asked",
+        "how": "The kitchen sees numbers, never names"
+      },
+      "house_rules_explained": {
+        "what": "House rules explained",
+        "how": "In a language the guest understands"
+      },
+      "belongings_collected": {
+        "what": "Belongings collected",
+        "how": "Check the locker together"
+      },
+      "locker_key_returned": {
+        "what": "Locker key returned",
+        "how": "Hang it on the board"
+      },
+      "welcome_home_kit_given": {
+        "what": "Welcome Home kit given",
+        "how": "Bedding, cooking basics and a named contact"
+      },
+      "follow_up_visit_agreed": {
+        "what": "Follow-up visit agreed",
+        "how": "Only if the guest wants one"
+      }
+    },
+    "notSavedYet": "Not saved yet. We try again when the connection is back.",
+    "where": "Where are they going?",
+    "chooseAnswer": "Choose an answer",
+    "whereMissing": "Choose an answer. They may prefer not to say.",
+    "destination": {
+      "own_home": "A home of their own",
+      "family_or_friends": "Family or friends",
+      "another_shelter": "Another shelter",
+      "hospital": "Hospital",
+      "not_said": "Prefers not to say"
+    },
+    "bedFirst": "Choose a bed first",
+    "chooseOther": "Choose another bed",
+    "seeBoard": "See the bed board",
+    "isCheckedIn": "{{name}} is checked in to bed {{bed}}.",
+    "hasLeft": "{{name}} has left. Bed {{bed}} needs cleaning.",
+    "unanswered": {
+      "check-in": "We asked to check in {{name}}, but got no answer. We ask again when the connection is back. Then you see here if it worked.",
+      "check-out": "We asked to check out {{name}}, but got no answer. We ask again when the connection is back. Then you see here if it worked.",
+      "hold": "We asked for {{bed}} for {{name}}, but got no answer. Do not promise it yet. We ask again when the connection is back.",
+      "move": "We asked to move {{name}} to {{bed}}, but got no answer. Do not move them yet. We ask again when the connection is back."
+    },
+    "other": {
+      "notCheckedIn": "{{name}} is not checked in. The steps you ticked are saved.",
+      "nothingChanged": "Nothing has changed for {{name}}. Choose another bed.",
+      "failed": "We could not look for beds. Go back and try again.",
+      "none": "No other free bed here suits {{name}}",
+      "stillHeld": "Bed {{bed}} is still held for {{name}}.",
+      "stillStays": "{{name}} still has Bed {{bed}}.",
+      "wait": "Look at the other shelters on the bed board, or wait for a bed to be cleaned.",
+      "hold": "Hold {{bed}}",
+      "move": "Move to {{bed}}",
+      "keep": "Keep Bed {{bed}}",
+      "back": "Back to the steps",
+      "cleaning": "This bed is still being cleaned. Choose another bed, or wait until it is ready.",
+      "afterHold": "The new hold lasts 15 minutes. Show the new bed and give its locker key.",
+      "afterMove": "Bed {{bed}} needs cleaning after the move. Give the new locker key."
+    },
+    "nobody": {
+      "in": {
+        "heading": "Nobody is arriving now",
+        "hint": "Hold a bed on the bed board, or register a guest. They appear here by themselves."
+      },
+      "out": {
+        "heading": "Nobody plans to leave today",
+        "hint": "To check out someone else, choose their bed on the bed board."
+      }
+    },
+    "problem": {
+      "already_checked_in": "{{name}} has already checked in.",
+      "hold_released": "The bed for {{name}} was released. Choose another one.",
+      "gone": "{{name}} is not on this list any more. Someone else may have finished.",
+      "no_answer": "Nothing has changed for {{name}}. Try again when the connection is back.",
+      "changed": "This did not work for {{name}}. You now see the newest list.",
+      "not_here": "The guest you chose is not on this list any more. Someone else may have finished. Check the name before you go on."
+    }
   }
 }

@@ -2,7 +2,7 @@ from typing import Any
 
 from rest_framework import serializers
 
-from modules.beds.models import Allocation, Kind, RoomKind, Source
+from modules.beds.models import STEPS, Allocation, Destination, Direction, Kind, RoomKind, Source
 from modules.core import clock
 from modules.guests.api import Need, Purpose, Recipient
 
@@ -14,7 +14,20 @@ FAMILY_AT_MOST = 12
 Plain = serializers.Serializer[Any]
 
 
-class HoldSerializer(Plain):
+class ChosenSerializer(Plain):
+    """Someone who does not take the first suggestion says why."""
+
+    first_suggestion = serializers.UUIDField(required=False)
+    why_not_first = serializers.CharField(max_length=300, allow_blank=True, default="")
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        first = attrs.get("first_suggestion")
+        if first and first != attrs["bed"] and not attrs["why_not_first"].strip():
+            raise serializers.ValidationError({"why_not_first": ["Say why in a few words."]})
+        return attrs
+
+
+class HoldSerializer(ChosenSerializer):
     bed = serializers.UUIDField()
     guest = serializers.UUIDField(required=False)
     household = serializers.UUIDField(required=False)
@@ -22,14 +35,14 @@ class HoldSerializer(Plain):
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         if ("guest" in attrs) == ("household" in attrs):
             raise serializers.ValidationError("Name one guest or one household.")
-        return attrs
+        return super().validate(attrs)
 
 
 class CheckInSerializer(Plain):
     hold = serializers.UUIDField()
 
 
-class MoveSerializer(Plain):
+class MoveSerializer(ChosenSerializer):
     bed = serializers.UUIDField()
 
 
@@ -114,6 +127,67 @@ class BoardSerializer(Plain):
     rooms = BoardRoomSerializer(many=True)
     waiting = WaitingSerializer(many=True)
     other_shelters = OtherShelterSerializer(many=True)
+
+
+class PlaceSerializer(Plain):
+    id = serializers.UUIDField()
+    label = serializers.CharField()  # type: ignore[assignment]
+
+
+class ArrivalSerializer(Plain):
+    who = WhoSerializer()
+    hold = serializers.UUIDField(allow_null=True)
+    # Empty if they have no bed yet, or if someone took it after the hold ended.
+    bed = PlaceSerializer(allow_null=True)
+    ends_at = serializers.DateTimeField(allow_null=True)
+    hold_ended = serializers.BooleanField()
+    by_van = serializers.BooleanField()
+    expected_at = serializers.DateTimeField(allow_null=True)
+    steps = serializers.ListField(child=serializers.CharField())
+
+
+class DepartureSerializer(Plain):
+    who = WhoSerializer()
+    stay = serializers.UUIDField()
+    bed = PlaceSerializer()
+    since = serializers.DateTimeField()
+    leaves_on = serializers.DateField(allow_null=True)
+    going_to = serializers.ChoiceField(choices=Destination.choices, allow_null=True)
+    steps = serializers.ListField(child=serializers.CharField())
+
+
+class ArrivalsSerializer(Plain):
+    """For intake workers and managers. It has guest names."""
+
+    site = BoardSiteSerializer()
+    now = serializers.DateTimeField()
+    check_in = ArrivalSerializer(many=True)
+    check_out = DepartureSerializer(many=True)
+
+
+class ArrivalsQuerySerializer(Plain):
+    # Someone without a plan to leave, chosen on the bed board.
+    stay = serializers.UUIDField(required=False)
+
+
+class StepSerializer(Plain):
+    site = serializers.SlugField()
+    direction = serializers.ChoiceField(choices=Direction.choices)
+    step = serializers.CharField(max_length=40)
+    done = serializers.BooleanField()
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        if attrs["step"] not in STEPS[attrs["direction"]]:
+            raise serializers.ValidationError({"step": ["This list has no such step."]})
+        return attrs
+
+
+class StepsSerializer(Plain):
+    steps = serializers.ListField(child=serializers.CharField())
+
+
+class CheckOutSerializer(Plain):
+    destination = serializers.ChoiceField(choices=Destination.choices)
 
 
 class ConsentAnswerSerializer(Plain):

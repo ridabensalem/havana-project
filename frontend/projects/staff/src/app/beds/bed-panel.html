@@ -34,10 +34,9 @@
       <div>{{ text(t) }}</div>
 
       @if (store.unanswered(); as who) {
-        <div class="unanswered" role="status">
-          <strong>{{ t('beds.waitingAnswer') }}</strong>
-          <span>{{ t('beds.askAgain', { name: insideSentence(who) }) }}</span>
-        </div>
+        <hh-uncertain [heading]="t('beds.waitingAnswer')">{{
+          t('beds.askAgain', { name: insideSentence(who) })
+        }}</hh-uncertain>
       } @else {
         @switch (here.bed.status) {
           @case ('free') {
@@ -71,7 +70,9 @@
           }
           @case ('held') {
             <div class="group">
-              <a hhButton="primary" routerLink="/arrivals">{{ t('beds.checkIn') }}</a>
+              <a hhButton="primary" routerLink="/arrivals" [queryParams]="{ bed: here.bed.id }">{{
+                t('beds.checkIn')
+              }}</a>
               <button
                 type="button"
                 hhButton="secondary"
@@ -84,7 +85,12 @@
           }
           @case ('occupied') {
             <div class="group">
-              <a hhButton="secondary" routerLink="/arrivals">{{ t('beds.checkOut') }}</a>
+              <a
+                hhButton="secondary"
+                routerLink="/arrivals"
+                [queryParams]="{ stay: here.bed.allocation?.id }"
+                >{{ t('beds.checkOut') }}</a
+              >
             </div>
           }
           @case ('cleaning') {

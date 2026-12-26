@@ -1,7 +1,7 @@
 import { ConsentOption, Match, Reason, Suggestion } from 'api';
 import { Translate, whyLine } from '../beds/sentences';
 import { Formats } from '../formats';
-import { Relative } from './new-guest-store';
+import type { Relative } from './new-guest-store';
 
 /** Reasons that read better as a sentence of their own. */
 const OWN_SENTENCE: readonly string[] = ['stayed_before', 'family_together'];
@@ -26,6 +26,8 @@ export function matchText(t: Translate, formats: Formats, match: Match): string 
   if (reasons.length) parts.push(sentence(formats.list(reasons)));
   return parts.join(' ');
 }
+
+export const keyOf = (suggestion: Suggestion) => suggestion.beds.map((bed) => bed.bed).join();
 
 const labels = (suggestion: Suggestion) => suggestion.beds.map((bed) => bed.label);
 

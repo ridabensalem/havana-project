@@ -11,12 +11,20 @@ from uuid import UUID
 from django.core.cache import cache
 from django.db import IntegrityError, transaction
 from django.db.backends.postgresql.psycopg_any import DateTimeTZRange
-from django.db.models import Q
+from django.db.models import Q, QuerySet
 from django.http import Http404
 
 from modules.access.api import Actor, SiteName, record
-from modules.beds.models import Allocation, Bed, BedState, Kind, WaitlistEntry
-from modules.beds.selectors import BED_ROLES, allocations_of, beds_of, other_free_beds
+from modules.beds.models import (
+    STEPS_ABOUT_THE_BED,
+    Allocation,
+    Bed,
+    BedState,
+    Checklist,
+    Kind,
+    WaitlistEntry,
+)
+from modules.beds.selectors import BED_ROLES, active, allocations_of, beds_of, other_free_beds
 from modules.core import clock, live, rls
 from modules.core.errors import ApiError
 from modules.guests import api as guests
@@ -98,7 +106,42 @@ def _allocate(
         raise
     if until:
         live.announce(BEDS_CHANGED, bed.room.site_id, at=until)
+        _forget_bed_steps(allocation)
     return allocation
+
+
+def _checklists(allocation: Allocation) -> QuerySet[Checklist]:
+    who = allocation.who_id
+    return Checklist.objects.filter(Q(guest_id=who) | Q(household_id=who), finished_at=None)
+
+
+def _forget_bed_steps(allocation: Allocation) -> None:
+    """A new bed must be shown again, and has another locker."""
+    for item in _checklists(allocation).filter(steps__overlap=list(STEPS_ABOUT_THE_BED)):
+        item.steps = [step for step in item.steps if step not in STEPS_ABOUT_THE_BED]
+        item.save(update_fields=["steps"])
+
+
+def _finish_steps(allocation: Allocation) -> None:
+    """Both lists, because a tick that arrives late must not count for the next visit."""
+    _checklists(allocation).update(finished_at=clock.now())
+
+
+def note_choice(
+    actor: Actor, bed_id: UUID, who: Allocation, *, first: UUID | None, why: str
+) -> None:
+    """Record why staff did not follow the first suggestion."""
+    if first and first != bed_id:
+        site = beds_of(actor).select_related("room__site").get(pk=bed_id).room.site
+        record(
+            "suggestion_not_followed",
+            organisation_id=site.organisation_id,
+            site_id=site.pk,
+            staff_id=actor.staff_id,
+            guest_id=who.guest_id,
+            household_id=who.household_id,
+            reason=why,
+        )
 
 
 def _end(allocation: Allocation, now: datetime) -> None:
@@ -202,11 +245,16 @@ def check_in(actor: Actor, hold_id: UUID) -> Allocation:
         allocation.period = DateTimeTZRange(now, None)
         allocation.save(update_fields=["kind", "period"])
     else:
+        # Another worker may have checked in this guest a moment ago.
+        in_bed = Q(guest_id=allocation.who_id) | Q(household_id=allocation.who_id)
+        if Allocation.objects.filter(active(now), in_bed, bed=bed, kind=Kind.STAY).exists():
+            raise ApiError("already_checked_in", "This guest has checked in.", status=409)
         allocation = _allocate(bed, Kind.STAY, *who, now)
     with rls.system():  # They may have waited at another shelter.
         WaitlistEntry.objects.filter(
             Q(guest_id=who[0]) if who[0] else Q(household_id=who[1]), closed_at=None
         ).update(closed_at=now)
+    _finish_steps(allocation)
     _record("checked_in", actor, allocation, bed)
     return allocation
 
@@ -221,13 +269,16 @@ def _is_over(allocation: Allocation) -> bool:
     return allocation.cancelled_at is not None or allocation.period.upper is not None
 
 
-def check_out(actor: Actor, stay_id: UUID) -> Allocation:
+def check_out(actor: Actor, stay_id: UUID, *, destination: str) -> Allocation:
     allocation, bed = _lock_allocation(actor, stay_id)
     if allocation.kind != Kind.STAY:
         raise ApiError("not_checked_in", "This guest has not checked in.", status=409)
     if not _is_over(allocation):
+        allocation.going_to = destination
+        allocation.save(update_fields=["going_to"])
         _end(allocation, clock.now())
         _to_cleaning(bed)
+        _finish_steps(allocation)
         _record("checked_out", actor, allocation, bed)
     return allocation
 
@@ -250,6 +301,10 @@ def move(actor: Actor, kind: Kind, allocation_id: UUID, *, bed_id: UUID) -> Allo
     if kind == Kind.STAY:
         _to_cleaning(old_bed)
     allocation = _allocate(new_bed, kind, old.guest_id, old.household_id, now)
+    if kind == Kind.STAY:
+        allocation.leaves_on, allocation.going_to = old.leaves_on, old.going_to
+        allocation.save(update_fields=["leaves_on", "going_to"])
+        _forget_bed_steps(allocation)
     _record("guest_moved", actor, allocation, new_bed)
     return allocation
 
@@ -271,12 +326,12 @@ def mark_ready(actor: Actor, bed_id: UUID) -> None:
         )
 
 
-def note_board_view(actor: Actor, site: SiteName) -> None:
-    """The board refreshes itself, so one record covers a while of watching."""
-    key = f"board-viewed:{actor.staff_id}:{site.id}"
+def note_view(actor: Actor, site: SiteName, what: str) -> None:
+    """These screens refresh themselves, so one record covers a while of watching."""
+    key = f"{what}-viewed:{actor.staff_id}:{site.id}"
     if cache.add(key, 1, timeout=int(RECORD_VIEW_EVERY.total_seconds())):
         record(
-            "board_viewed",
+            f"{what}_viewed",
             organisation_id=site.organisation_id,
             site_id=site.id,
             staff_id=actor.staff_id,

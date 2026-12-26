@@ -9,7 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { CanActivateFn, Router, UrlTree } from '@angular/router';
-import { Api, demoLogin, Me, me, setSharedComputer, SignInApi } from 'api';
+import { Api, demoLogin, Me, me, Role, setSharedComputer, SignInApi } from 'api';
 import { tap } from 'rxjs';
 import { firstPageFor, Page, pagesFor } from './pages';
 
@@ -115,6 +115,12 @@ export class Session {
     this.person.set(null);
     this.notice = notice;
     await this.router.navigateByUrl('/sign-in');
+  }
+
+  /** The design has no way to choose, so someone with several shelters uses the first. */
+  firstSite(roles: readonly Role[]): string {
+    const held = this.me()?.roles.filter((item) => roles.includes(item.role)) ?? [];
+    return held.flatMap((item) => item.sites)[0]?.slug ?? '';
   }
 
   mayOpen(page: Page): boolean {

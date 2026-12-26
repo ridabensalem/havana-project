@@ -5,6 +5,8 @@ from modules.beds.models import Bed, WaitlistEntry
 from modules.core import rls
 from testing import send, signed_in
 
+LEAVING = {"destination": "not_said"}
+
 
 def hold(client, bed, guest, **more):
     return send(client, "POST", "bed-holds", {"bed": bed.pk, "guest": guest.pk}, **more)
@@ -135,7 +137,7 @@ def test_check_out_ends_the_stay_and_sends_the_bed_to_cleaning(world, intake, la
     check_in(intake, held)
     now = later(hours=10)
     for _ in range(2):
-        answer = send(intake, "POST", f"stays/{held.json()['id']}/check-out")
+        answer = send(intake, "POST", f"stays/{held.json()['id']}/check-out", LEAVING)
         assert answer.status_code == 200
     assert world.allocations()[0].period.upper == now
     assert state(bed) == "cleaning"
@@ -149,7 +151,7 @@ def test_everything_works_while_the_demo_clock_stands_still(world, intake, later
     for _ in range(3):
         held = hold(intake, bed, guest)
         assert check_in(intake, held).status_code == 201
-        out = send(intake, "POST", f"stays/{held.json()['id']}/check-out")
+        out = send(intake, "POST", f"stays/{held.json()['id']}/check-out", LEAVING)
         assert out.status_code == 200
         assert send(intake, "POST", f"beds/{bed.pk}/ready").status_code == 204
 
@@ -213,7 +215,7 @@ class TestOtherShelters:
             ("DELETE", f"bed-holds/{held}"),
             ("POST", f"stays/{held}/check-out"),
         ]:
-            assert send(intake, method, path).status_code == 404
+            assert send(intake, method, path, LEAVING).status_code == 404
         assert send(intake, "POST", "stays", {"hold": held}).status_code == 404
 
     def test_a_guest_who_was_never_here_is_not_found(self, world, intake):
