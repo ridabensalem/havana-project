@@ -2,6 +2,7 @@ export * from './lib/bed-tile';
 export * from './lib/button';
 export * from './lib/card';
 export * from './lib/field';
+export * from './lib/formats';
 export * from './lib/headings';
 export * from './lib/house';
 export * from './lib/icon';

@@ -134,7 +134,15 @@
           "options": {
             "browser": "projects/public/src/main.ts",
             "tsConfig": "projects/public/tsconfig.app.json",
-            "styles": ["projects/public/src/styles.css"]
+            "styles": ["projects/public/src/styles.css"],
+            "server": "projects/public/src/main.server.ts",
+            "outputMode": "static",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/public/public"
+              }
+            ]
           },
           "configurations": {
             "production": {

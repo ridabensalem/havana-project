@@ -9,7 +9,8 @@ expect() { # name, wanted, actual
 status() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
 title() { curl -s "$url$1" | sed -n 's:.*<title>\(.*\)</title>.*:\1:p'; }
 
-expect "public app opens" "Havana Home Residence" "$(title /)"
+expect "public app opens" "Havana Home Residence: a warm bed tonight, a home of your own next" "$(title /)"
+expect "the first page has its words without JavaScript" 1 "$(curl -s "$url/" | grep -c 'Do you need a bed tonight?')"
 expect "staff app opens" "Staff console, Havana Home Residence" "$(title /staff/)"
 expect "staff page address opens the staff app" "Staff console, Havana Home Residence" "$(title /staff/sign-in)"
 expect "outreach app opens" "Outreach, Havana Home Residence" "$(title /outreach/)"

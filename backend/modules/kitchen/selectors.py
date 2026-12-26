@@ -4,11 +4,13 @@ from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
+from math import ceil
 from typing import Any
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
 from django.db.models import Q, QuerySet, Sum
+from django.utils.text import slugify
 
 from modules.access.api import SiteName, staff_names
 from modules.beds import api as beds
@@ -117,6 +119,38 @@ def _stock(site: SiteName) -> list[dict[str, Any]]:
         )
     )
     return rows
+
+
+@dataclass(frozen=True)
+class Wanted:
+    """Something that runs low, for the public site. It does not say in which shelter."""
+
+    code: str
+    name: str
+    unit: str
+    missing: int
+
+
+def wanted() -> list[Wanted]:
+    """What to ask the public for, added up over all shelters. Only the system may ask this."""
+    found: dict[str, Wanted] = {}
+    items = Item.objects.exclude(public_place=None).exclude(full_stock=None)
+    for item in items.select_related("site").order_by("public_place", "name", "pk"):
+        now_day = clock.now().astimezone(ZoneInfo(item.site.timezone)).date()
+        good = Q(batch__use_by=None) | Q(batch__use_by__gte=now_day)
+        lines = StockMovement.objects.filter(good, batch__item=item)
+        usable = lines.aggregate(total=Sum("amount"))["total"] or Decimal(0)
+        _, state = status(use_by=None, usable=usable, daily_use=item.daily_use, today=now_day)
+        assert item.full_stock is not None  # noqa: S101 The query above leaves those out.
+        missing = ceil(item.full_stock - usable)
+        if state != StockStatus.RUNNING_LOW or missing <= 0:
+            continue
+        code = slugify(item.name)
+        before = found.get(code)
+        found[code] = Wanted(
+            code, item.name, item.unit, missing + (before.missing if before else 0)
+        )
+    return list(found.values())
 
 
 def _day(plan: MealPlan) -> dict[str, Any]:

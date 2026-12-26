@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Button, Message } from 'ui';
+import { Button, Formats, Message } from 'ui';
 import { Translate } from '../beds/sentences';
-import { Formats } from '../formats';
 import { SuggestionCards } from '../guests/suggestion-cards';
 import { bedName } from '../guests/words';
 import { nameOf } from './arrival-words';

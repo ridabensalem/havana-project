@@ -82,7 +82,8 @@
     "reminders": "Reminders",
     "kitchen": "Kitchen",
     "deliveries": "Deliveries",
-    "welcome": "Welcome"
+    "welcome": "Welcome",
+    "volunteers": "Volunteers"
   },
   "notReady": {
     "heading": "This page is not ready yet",
@@ -793,14 +794,16 @@
         "kg": "kg",
         "litres": "litre",
         "loaves": "loaf",
-        "tins": "tin"
+        "tins": "tin",
+        "pairs": "pair"
       },
       "many": {
         "kg": "kg",
         "litres": "litres",
         "loaves": "loaves",
         "tins": "tins",
-        "pieces": "pieces"
+        "pieces": "pieces",
+        "pairs": "pairs"
       }
     },
     "noStock": "No stock yet",
@@ -894,6 +897,68 @@
       "item_exists": "This item is on the list already. Choose it there.",
       "reason_needed": "Choose what happened.",
       "other": "This did not work. Try again."
+    }
+  },
+  "volunteers": {
+    "heading": "Volunteers and shifts",
+    "failed": "We could not load the shifts",
+    "noConnection": "No connection. You see the shifts as they were at {{time}}. We keep trying.",
+    "publish": "Publish a shift",
+    "published": "{{name}} is on the public site.",
+    "when": "{{day}}, {{from}} to {{to}}. {{skill}}",
+    "taken": "{{taken}} of {{places}} places taken",
+    "nobody": "Nobody yet. It is on the public site.",
+    "skill": {
+      "none": "No experience needed",
+      "food_hygiene": "Food hygiene certificate",
+      "driving": "Driving licence and training"
+    },
+    "notSeen": {
+      "food_hygiene": "Certificate not seen yet",
+      "driving": "Licence not seen yet"
+    },
+    "seen": {
+      "food_hygiene": "Certificate seen",
+      "driving": "Licence seen"
+    },
+    "saw": {
+      "food_hygiene": "I saw the certificate",
+      "driving": "I saw the licence"
+    },
+    "sawOf": {
+      "food_hygiene": "I saw the certificate of {{name}}",
+      "driving": "I saw the licence of {{name}}"
+    },
+    "cancel": "Cancel this shift",
+    "cancelOf": "Cancel this shift: {{name}}",
+    "sure": "Cancel it for everyone?",
+    "yes": "Yes, cancel it",
+    "keep": "Keep it",
+    "cancelled": "{{name}} is cancelled.",
+    "cancelledTold": "{{name}} is cancelled. We send an email to {{people}}.",
+    "cancelledTell": "{{name}} is cancelled. We cannot send emails. Please tell {{people}} yourself.",
+    "none": "No shifts yet",
+    "noneHint": "Publish a shift, and people can take it on the public site.",
+    "protected": "This shelter has a secret address, so it cannot publish shifts.",
+    "what": "What will people do?",
+    "whatExample": "For example: Serve dinner",
+    "day": "Day",
+    "from": "From",
+    "until": "Until",
+    "howMany": "How many people",
+    "need": "What do they need?",
+    "arrive": "What do they do when they arrive?",
+    "arriveExample": "For example: Ring the bell and ask for the kitchen",
+    "publishNow": "Publish the shift",
+    "public": "Everyone can read this",
+    "publicHint": "The shift appears on the public site with the name of your shelter. Never write anything about a guest.",
+    "publicProtected": "A shelter with a secret address cannot publish shifts.",
+    "missing": {
+      "name": "Write what people will do.",
+      "day": "Choose a day.",
+      "passed": "This moment has passed. Choose a later one.",
+      "time": "Write a time, for example 17:00.",
+      "places": "Write a number from 1 to 100."
     }
   }
 }

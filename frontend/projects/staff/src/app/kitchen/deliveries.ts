@@ -10,13 +10,12 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { deliveries, Deliveries, Delivery, takeBackDelivery } from 'api';
+import { Deliveries, deliveries, Delivery, Sending, takeBackDelivery } from 'api';
 import { Button, Card, markReadyWhen, Message, SectionHeading } from 'ui';
 import { casePage } from '../cases/page';
 import { CaseHeading, Nothing } from '../cases/parts';
 import { Fetched } from '../fetched';
 import { keepPlace } from '../focus';
-import { Sending } from '../sending';
 import { KitchenNotLoaded } from './kitchen-not-loaded';
 import { kitchenSite } from './kitchen-tools';
 import { amountText, deliveryText, problemKey } from './kitchen-words';

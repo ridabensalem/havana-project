@@ -7,7 +7,8 @@
  * * `litres` - Litres
  * * `loaves` - Loaves
  * * `tins` - Tins
+ * * `pairs` - Pairs
  * * `pieces` - Pieces
  */
-export type Unit = 'kg' | 'litres' | 'loaves' | 'tins' | 'pieces';
+export type Unit = 'kg' | 'litres' | 'loaves' | 'tins' | 'pairs' | 'pieces';
 

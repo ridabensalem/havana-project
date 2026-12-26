@@ -1,0 +1,156 @@
+<ng-container *transloco="let t">
+  <hh-site-header />
+  <main>
+    <div class="night">
+      <div class="hero">
+        <div class="words">
+          <h1>{{ t('hero.heading') }}</h1>
+          <p>{{ t('hero.text') }}</p>
+          <div class="ways">
+            <a class="lit" routerLink="/" fragment="needs">{{ t('hero.needs') }}</a>
+            <a routerLink="/" fragment="shifts">{{ t('hero.shifts') }}</a>
+          </div>
+        </div>
+        <div class="house"><hh-house [label]="t('hero.house')" [floors]="windows" /></div>
+      </div>
+    </div>
+    <div class="bed">
+      <div>
+        <strong>{{ t('bed.need') }}</strong><span
+          >{{ t('bed.call') }} <strong>{{ phone }}</strong>{{ t('bed.anyHour') }}</span
+        >
+      </div>
+    </div>
+
+    <section id="needs" tabindex="-1" class="needs" [attr.aria-busy]="!needs() && !needsFailed()">
+      <h2>{{ t('needs.heading') }}</h2>
+      <p class="intro">{{ t('needs.intro') }}</p>
+      @if (needsFailed()) {
+        <hh-not-loaded [text]="t('needs.failed')" (again)="loadNeeds()" />
+      } @else if (needs()?.length === 0) {
+        <p class="none">
+          <strong>{{ t('needs.none') }}</strong> {{ t('needs.noneHint') }}
+        </p>
+      } @else {
+        <ul>
+          @for (need of needs(); track need.code) {
+            <li>
+              <strong>{{ need.name }}</strong>
+              <div
+                class="bar"
+                role="img"
+                [attr.aria-label]="
+                  t('needs.share', { promised: need.promised, needed: need.needed })
+                "
+              >
+                <div [style.width.%]="share(need)"></div>
+              </div>
+              <span>{{ neededText(t, need) }}</span>
+              <a
+                hhButton="secondary"
+                [routerLink]="['/give', need.code]"
+                [attr.aria-label]="t('needs.promiseOf', { name: need.name })"
+                >{{ t('needs.promise') }}</a
+              >
+            </li>
+          }
+          @if (!needs()) {
+            @for (place of waiting; track place) {
+              <li class="waiting" aria-hidden="true">
+                <strong>&nbsp;</strong>
+                <div class="bar"></div>
+                <span>&nbsp;</span><span class="button"></span>
+              </li>
+            }
+          }
+        </ul>
+      }
+    </section>
+
+    <section
+      id="shifts"
+      tabindex="-1"
+      class="shifts"
+      [attr.aria-busy]="!shifts() && !shiftsFailed()"
+    >
+      <h2>{{ t('shifts.heading') }}</h2>
+      @if (shiftsFailed()) {
+        <hh-not-loaded [text]="t('shifts.failed')" (again)="loadShifts()" />
+      } @else if (shifts()?.length === 0) {
+        <p class="none">
+          <strong>{{ t('shifts.none') }}</strong> {{ t('shifts.noneHint') }}
+        </p>
+      } @else {
+        <ul>
+          @for (shift of shifts(); track shift.code) {
+            <li>
+              <span class="what"
+                ><strong>{{ shift.name }}</strong
+                ><br />{{ shortWhen(t, shift) }}</span
+              >
+              <span class="more"
+                >{{ t('skill.' + (shift.skill || 'none')) }}<br /><strong>{{
+                  placesLeft(t, shift.places_left)
+                }}</strong></span
+              >
+              <a
+                hhButton="secondary"
+                [routerLink]="['/shifts', shift.code]"
+                [attr.aria-label]="t('shifts.takeWhat', { name: shift.name, day: shortDay(shift) })"
+                >{{ t('shifts.take') }}</a
+              >
+            </li>
+          }
+          @if (!shifts()) {
+            @for (place of waiting.slice(1); track place) {
+              <li class="waiting" aria-hidden="true">
+                <span class="what"><strong>&nbsp;</strong><br />&nbsp;</span>
+                <span class="more">&nbsp;<br />&nbsp;</span><span class="button"></span>
+              </li>
+            }
+          }
+        </ul>
+      }
+    </section>
+
+    <section id="receipt" tabindex="-1" class="receipt">
+      <div>
+        <div class="text">
+          <h2>{{ t('gift.heading') }}</h2>
+          <p>{{ t('gift.text') }}</p>
+        </div>
+        <form (submit)="$event.preventDefault(); showGift()">
+          <label hhField
+            >{{ t('gift.number')
+            }}<input
+              hhInput
+              type="text"
+              autocomplete="off"
+              maxlength="20"
+              [placeholder]="t('gift.example')"
+              [value]="number()"
+              (typed)="number.set($event)"
+          /></label>
+          <button type="submit" hhButton="primary" [attr.aria-disabled]="looking() || null">
+            {{ t('gift.show') }}
+          </button>
+        </form>
+        @if (gift(); as found) {
+          <div class="result" role="status">
+            <h3>{{ t('gift.given', { euros: found.euros, day: giftDate(found) }) }}</h3>
+            <div>{{ t('gift.paidFor') }}</div>
+            <ul>
+              @for (part of found.paid_for; track $index) {
+                <li>{{ t('gift.part', part) }}</li>
+              }
+            </ul>
+            <div>{{ t('gift.dinners', { n: found.dinners }) }}</div>
+          </div>
+        }
+        @if (giftProblem(); as code) {
+          <hh-message kind="problem" icon="warning">{{ t('gift.problem.' + code) }}</hh-message>
+        }
+      </div>
+    </section>
+  </main>
+</ng-container>

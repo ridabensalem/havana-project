@@ -10,6 +10,7 @@ from rest_framework.views import APIView
 from modules.core import demo, selectors
 from modules.core.policies import Public
 from modules.core.serializers import HealthSerializer, SettingsSerializer
+from modules.core.visitors import VisitorForms, VisitorLookups
 
 
 def _state(works: bool) -> str:
@@ -75,4 +76,6 @@ class DemoResetView(DemoView):
     )
     def post(self, request: Request) -> Response:
         demo.reset()
+        for limit in (VisitorForms(), VisitorLookups()):
+            limit.forget(request, self)
         return Response(status=204)

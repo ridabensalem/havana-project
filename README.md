@@ -8,7 +8,7 @@ A management system for homeless shelters:
 
 This is a portfolio project. **All people and data are invented.** Never add real guest records.
 
-It is being built step by step from [docs/PROMPTS.md](docs/PROMPTS.md). **Done so far: steps 1 to 9.** A guest can be registered, get a bed, check in and check out, and make a plan with a case worker. The kitchen knows how much to cook.
+It is being built step by step from [docs/PROMPTS.md](docs/PROMPTS.md). **Done so far: steps 1 to 10.** A guest can be registered, get a bed, check in and check out, and make a plan with a case worker. The kitchen knows how much to cook. Visitors see what is needed, promise something or take a shift.
 
 ## What works now
 
@@ -22,8 +22,10 @@ It is being built step by step from [docs/PROMPTS.md](docs/PROMPTS.md). **Done s
 | **Case plans** with goals, reminders, referrals, private notes and encrypted identity papers. Only the case team can open one. | **Emergency access.** Anyone else needs a written reason and gets one hour. The manager and the team are told. |
 | ![Kitchen with portions, food needs as numbers, stock and the week](docs/screenshots/kitchen.png) | ![Counting stock, with a reason for each difference](docs/screenshots/count-stock.png) |
 | **Kitchen.** Portions follow from the beds. Food needs are numbers only, and with few guests not even those. | **Stock.** A count adds a line with a reason. Old lines can never be changed. |
+| ![Public site with a house at night, some windows lit](docs/screenshots/public-site.png) | ![A manager's list of shifts and who comes](docs/screenshots/volunteers.png) |
+| **Public site.** What runs low in the stock room, evenings that need people, and what a gift paid for. The first page works without JavaScript. | **Volunteers.** They take a shift with a link from an email, without an account. A manager publishes shifts and checks certificates. |
 
-The other pages behind the menu are not built yet. The outreach app and the public site are still blank.
+The other pages behind the menu are not built yet. The outreach app is still blank.
 
 ## Run it
 
@@ -58,6 +60,10 @@ Then sign in at http://localhost:8080/staff/ and follow the steps with an authen
 
 If you copied `.env` before step 3, add `TWO_STEP_KEY` from `.env.example`. Before step 8, also add `PAPERS_KEY`.
 
+### Email
+
+Volunteers get a link by email. The demo sends none and shows the link on the page. For a real installation, set `PUBLIC_URL` and the `EMAIL_` values in `.env`. Without them nobody can take a shift.
+
 ## Work on it
 
 The frontend also needs Node.js 24.15 or newer, or 26.
@@ -90,7 +96,7 @@ cd frontend && npm test
 cd frontend && npm run lint
 cd frontend && npm run api       writes the API client again
 cd frontend && npm run e2e       browser tests: keyboard, accessibility, real sign-in, live beds, new guest, arrivals,
-                                 cases, kitchen, and one guest from registration to check out
+                                 cases, kitchen, public site, and one guest from registration to check out
 cd design/check && npm run check -- sign-in      compares a screen with the design
 ```
 

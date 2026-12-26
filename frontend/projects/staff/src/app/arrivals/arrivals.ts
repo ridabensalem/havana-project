@@ -10,11 +10,12 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { Api, Destination } from 'api';
+import { Api, Destination, draftOf } from 'api';
 import {
   Button,
   Card,
   Checkbox,
+  Formats,
   Icon,
   markReadyWhen,
   Message,
@@ -26,12 +27,10 @@ import {
 import { Translate } from '../beds/sentences';
 import { BED_ROLES } from '../pages';
 import { keepPlace, showIfBelow } from '../focus';
-import { Formats } from '../formats';
 import { LastRegistration } from '../guests/just-registered';
 import { SavedLine } from '../guests/saved-line';
 import { bedName } from '../guests/words';
 import { Session } from '../session';
-import { draftOf } from '../settings';
 import { nameOf, noteText, whenText } from './arrival-words';
 import { ArrivalsStore, Person } from './arrivals-store';
 import { FoodQuestions } from './food-questions';

@@ -11,10 +11,9 @@ import {
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RedirectCommand, ResolveFn, Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { PhoneSetUp, SignInApi } from 'api';
+import { draftOf, PhoneSetUp, SignInApi } from 'api';
 import { Button, Field, markReadyAfterRender, Message, TextInput } from 'ui';
 import { Session } from '../session';
-import { draftOf } from '../settings';
 import { SignInFrame } from './frame';
 
 /** Fetches the key before the page opens, so the page never shows an empty picture. */

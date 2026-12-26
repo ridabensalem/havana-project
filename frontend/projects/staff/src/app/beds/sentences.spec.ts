@@ -1,6 +1,6 @@
+import { Formats } from 'ui';
 import { Waiting } from 'api';
 import english from '../../i18n/en.json';
-import { Formats } from '../formats';
 import { insideSentence, Translate, whyLine } from './sentences';
 
 const t: Translate = (key, values = {}) => {

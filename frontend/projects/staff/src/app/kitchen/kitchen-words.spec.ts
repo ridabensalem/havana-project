@@ -1,5 +1,5 @@
+import { Formats } from 'ui';
 import { Delivery } from 'api';
-import { Formats } from '../formats';
 import { amountText, deliveryText, lastsText, problemKey, toAmount } from './kitchen-words';
 
 const t = (key: string, values?: object) => key + (values ? ' ' + JSON.stringify(values) : '');

@@ -1,8 +1,7 @@
 import { HttpErrorResponse, HttpContext } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { background, LiveEvents } from 'api';
+import { background, LiveEvents, Sending } from 'api';
 import { Fetched } from './fetched';
-import { Sending } from './sending';
 
 const settle = () => vi.advanceTimersByTimeAsync(0);
 const refusal = (status: number, code = '') =>

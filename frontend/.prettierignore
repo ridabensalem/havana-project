@@ -6,3 +6,5 @@ projects/api/src/generated
 e2e/results
 projects/ui/src/styles/tokens.css
 projects/ui/src/styles/fonts
+# Prettier removes a space that Caddy needs in its template words.
+projects/public/src/index.html

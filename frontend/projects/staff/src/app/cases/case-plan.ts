@@ -1,10 +1,9 @@
 import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Api, casePlan, CasePlan, closeAccess, StepShown, tickStep } from 'api';
+import { Api, CasePlan, casePlan, closeAccess, Sending, StepShown, tickStep } from 'api';
 import { Button, Card, Checkbox, Icon, markReadyWhen, Message, SectionHeading } from 'ui';
 import { Fetched } from '../fetched';
-import { Sending } from '../sending';
 import {
   aboutText,
   AREA_ICONS,

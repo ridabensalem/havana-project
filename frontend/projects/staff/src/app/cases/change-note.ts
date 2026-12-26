@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Api, changeNote, note, NoteVersions } from 'api';
+import { Api, changeNote, note, NoteVersions, Sending } from 'api';
 import {
   Button,
   Card,
@@ -21,7 +21,6 @@ import {
   Uncertain,
 } from 'ui';
 import { Fetched } from '../fetched';
-import { Sending } from '../sending';
 import { problemKey } from './case-words';
 import { casePage } from './page';
 import { CaseHeading, NotLoaded } from './parts';

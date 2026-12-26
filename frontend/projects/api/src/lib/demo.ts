@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { ActivatedRouteSnapshot, ResolveFn } from '@angular/router';
-import { Api, settings } from 'api';
+import { Api } from '../generated/api';
+import { settings } from '../generated/functions';
 
 /** Read before a sign-in page opens. The answer also brings the CSRF cookie. */
 export const isDemo: ResolveFn<boolean> = async () => {

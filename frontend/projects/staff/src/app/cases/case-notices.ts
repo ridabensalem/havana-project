@@ -1,13 +1,19 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { Api, background, caseNotices, Notice, seeCaseNotice, settings } from 'api';
+import {
+  Api,
+  background,
+  caseNotices,
+  inTime,
+  Notice,
+  seeCaseNotice,
+  Sending,
+  settings,
+} from 'api';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
-import { Button } from 'ui';
-import { inTime } from '../answers';
-import { Formats } from '../formats';
-import { Sending } from '../sending';
+import { Button, Formats } from 'ui';
 
 const LOOK_EVERY = 15_000;
 

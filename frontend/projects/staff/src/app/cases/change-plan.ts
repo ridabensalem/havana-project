@@ -13,17 +13,17 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import {
   Api,
   CaseArea,
+  CasePlan,
   casePlan,
   CaseStage,
   changePlan,
   Colleague,
   joinCase,
   leaveCase,
-  CasePlan,
+  Sending,
 } from 'api';
 import { Button, Card, Chip, markReadyWhen, Message, SectionHeading, Uncertain } from 'ui';
 import { Fetched } from '../fetched';
-import { Sending } from '../sending';
 import { CaseTeam, Member } from './case-team';
 import { problemKey, STAGES } from './case-words';
 import { casePage } from './page';

@@ -1,5 +1,5 @@
+import { Formats } from 'ui';
 import { BoardBed, BoardRoom, Waiting, Who } from 'api';
-import { Formats } from '../formats';
 
 export type Translate = (key: string, values?: Record<string, unknown>) => string;
 

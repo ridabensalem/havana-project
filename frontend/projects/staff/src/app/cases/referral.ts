@@ -1,10 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { answerReferral, Api, referral, ReferralAnswer, Referral } from 'api';
+import { answerReferral, Api, Referral, referral, ReferralAnswer, Sending } from 'api';
 import { Button, Card, Chip, markReadyWhen, Message, SectionHeading, Uncertain } from 'ui';
 import { Fetched } from '../fetched';
-import { Sending } from '../sending';
 import { problemKey } from './case-words';
 import { casePage } from './page';
 import { CaseHeading, NotLoaded } from './parts';

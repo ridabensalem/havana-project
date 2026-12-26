@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, signal } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { addPaper, Api, deletePaper, PaperKind, papers, PaperShown, Papers } from 'api';
+import { addPaper, Api, deletePaper, PaperKind, Papers, papers, PaperShown, Sending } from 'api';
 import {
   Button,
   Card,
@@ -14,7 +14,6 @@ import {
   Uncertain,
 } from 'ui';
 import { Fetched } from '../fetched';
-import { Sending } from '../sending';
 import { placeText } from './case-words';
 import { casePage } from './page';
 import { CaseHeading, NotLoaded } from './parts';

@@ -1,3 +1,4 @@
+import { draftOf } from 'api';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -9,11 +10,19 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { Button, Card, BedTile, Chip, Icon, markReadyWhen, Message, PageHeading } from 'ui';
-import { Formats } from '../formats';
+import {
+  BedTile,
+  Button,
+  Card,
+  Chip,
+  Formats,
+  Icon,
+  markReadyWhen,
+  Message,
+  PageHeading,
+} from 'ui';
 import { BED_ROLES } from '../pages';
 import { Session } from '../session';
-import { draftOf } from '../settings';
 import { LastRegistration } from '../guests/just-registered';
 import { SavedLine } from '../guests/saved-line';
 import { BedPanel } from './bed-panel';

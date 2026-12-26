@@ -9,20 +9,22 @@ import {
   background,
   checkIn,
   checkOut,
+  codeOf,
   Departure,
   Destination,
   FoodAnswers,
   holdBed,
+  inTime,
+  isNoAnswer,
   moveHold,
   moveStay,
   Place,
   saveFoodNeeds,
   saveStep,
-  suggestOtherBeds,
   Suggestion,
+  suggestOtherBeds,
   Who,
 } from 'api';
-import { codeOf, inTime, isNoAnswer } from '../answers';
 import { Following } from '../following';
 import { keyOf } from '../guests/words';
 

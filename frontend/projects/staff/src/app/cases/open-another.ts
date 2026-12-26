@@ -8,9 +8,8 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Api, openWithReason } from 'api';
+import { Api, openWithReason, Sending } from 'api';
 import { Button, Card, Field, markReadyWhen, Message, TextArea, TextInput, Uncertain } from 'ui';
-import { Sending } from '../sending';
 import { casePage } from './page';
 import { CaseHeading, Nothing } from './parts';
 

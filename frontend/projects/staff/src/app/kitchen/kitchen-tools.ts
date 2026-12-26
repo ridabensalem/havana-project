@@ -1,9 +1,9 @@
+import { Formats } from 'ui';
 import { inject, Injectable, Signal, signal } from '@angular/core';
 import { Api, kitchen, Kitchen, Role } from 'api';
 import { Translate } from '../beds/sentences';
 import { casePage } from '../cases/page';
 import { Fetched } from '../fetched';
-import { Formats } from '../formats';
 import { Session } from '../session';
 
 const KITCHEN_ROLES: readonly Role[] = ['kitchen_lead', 'shelter_manager'];

@@ -113,6 +113,23 @@
       "start": [],
       "saved": [{ "button": "^حفظ على هذا الهاتف$" }]
     } },
-    { "id": "public-site", "route": "/", "persona": null, "at": ["console", "phone"], "states": { "start": [] } }
+    { "id": "public-site", "route": "/", "persona": null, "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "take-shift", "route": "/shifts/serve-dinner-26-dec", "persona": null, "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "take-shift-certificate", "route": "/shifts/cook-for-the-shared-table-27-dec?draft=demo&state=filled", "persona": null, "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "take-shift-email", "route": "/shifts/serve-dinner-26-dec?draft=demo&state=email", "persona": null, "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "take-shift-full", "route": "/shifts/cook-for-the-shared-table-27-dec?draft=demo&state=full", "persona": null, "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "my-shifts", "route": "/my-shifts?draft=demo&state=taken", "persona": null, "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "my-shifts-clash", "route": "/my-shifts?draft=demo&state=clash", "persona": null, "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "my-shifts-cancel", "route": "/my-shifts?draft=demo&state=cancel", "persona": null, "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "my-shifts-old-link", "route": "/my-shifts", "persona": null, "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "promise", "route": "/give/blankets?draft=demo&state=filled", "persona": null, "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "promise-done", "route": "/give/blankets?draft=demo&state=done", "persona": null, "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "gift-shown", "route": "/?draft=demo&state=gift", "persona": null, "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "gift-not-found", "route": "/?draft=demo&state=no-gift", "persona": null, "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "public-nothing-needed", "route": "/?draft=demo&state=nothing-needed", "persona": null, "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "public-no-connection", "route": "/?draft=demo&state=no-connection", "persona": null, "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "volunteers", "route": "/staff/volunteers", "persona": "helena", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "volunteers-none", "route": "/staff/volunteers?draft=demo&state=none", "persona": "helena", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "publish-shift", "route": "/staff/volunteers/new", "persona": "helena", "at": ["console", "phone"], "states": { "start": [] } }
   ]
 }

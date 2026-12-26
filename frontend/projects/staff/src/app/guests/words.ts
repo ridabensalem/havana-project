@@ -1,6 +1,6 @@
+import { Formats } from 'ui';
 import { ConsentOption, Match, Reason, Suggestion } from 'api';
 import { Translate, whyLine } from '../beds/sentences';
-import { Formats } from '../formats';
 import type { Relative } from './new-guest-store';
 
 /** Reasons that read better as a sentence of their own. */

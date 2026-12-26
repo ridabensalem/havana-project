@@ -5,21 +5,23 @@ import {
   Board,
   board as getBoard,
   checkDuplicates,
+  codeOf,
   ConsentOption,
   consentOptions,
   ConsentPurpose,
   Draft,
+  inTime,
+  isNoAnswer,
   Match,
   Need,
-  registerGuest,
   Registered,
+  registerGuest,
   Registration,
   RoomKind,
   suggestBeds,
   Suggestion,
   Waiting,
 } from 'api';
-import { codeOf, inTime, isNoAnswer } from '../answers';
 import { keyOf } from './words';
 
 export interface Relative {

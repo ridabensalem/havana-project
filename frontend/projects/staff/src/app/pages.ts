@@ -35,6 +35,12 @@ export const PAGES: readonly Page[] = [
     icon: 'pot',
     roles: ['kitchen_lead', 'shelter_manager'],
   },
+  {
+    path: 'volunteers',
+    label: 'menu.volunteers',
+    icon: 'volunteers',
+    roles: ['shelter_manager'],
+  },
   { path: 'deliveries', label: 'menu.deliveries', icon: 'box', roles: ['kitchen_lead'] },
 ];
 

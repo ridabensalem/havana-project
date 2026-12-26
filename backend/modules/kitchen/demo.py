@@ -17,6 +17,8 @@ USE = {
     "Tinned tomatoes": "7",
     "Blankets": "10",
 }
+# The public site asks for these, in this order, until the shelf is full.
+FULL = {"Blankets": (1, 31), "Red lentils": (2, 24), "Milk": (3, 46)}
 ARRIVED = {
     "Milk": ("2026-12-23T09:20:00Z", 20),
     "Red lentils": ("2026-12-10T10:00:00Z", 12),
@@ -38,6 +40,32 @@ def clear(data: dict[str, Any]) -> None:
     lines.delete()
     for model in (Batch, Item, MealPlan):
         model._default_manager.filter(site_id__in=sites).delete()
+
+
+def _socks(staff: Any) -> None:
+    """The public design asks for socks, and the kitchen of Harbour Street has none."""
+    site = demo_id("site", "linden-house")
+    item = Item.objects.create(
+        id=demo_id("item", "Warm socks"),
+        site_id=site,
+        name="Warm socks",
+        unit=Unit.PAIRS,
+        daily_use=Decimal(10),
+        public_place=4,
+        full_stock=72,
+    )
+    batch = Batch.objects.create(
+        id=demo_id("batch", "W-001"), site_id=site, item=item, code="W-001"
+    )
+    StockMovement.objects.create(
+        id=demo_id("stock line", "Warm socks"),
+        site_id=site,
+        batch=batch,
+        kind=MovementKind.DELIVERY,
+        amount=12,
+        at=datetime.fromisoformat("2026-12-10T10:15:00Z"),
+        staff_id=staff,
+    )
 
 
 def seed(data: dict[str, Any]) -> None:
@@ -66,6 +94,8 @@ def seed(data: dict[str, Any]) -> None:
             name=name,
             unit=unit or Unit.PIECES,
             daily_use=Decimal(USE[name]),
+            public_place=FULL.get(name, (None, None))[0],
+            full_stock=FULL.get(name, (None, None))[1],
         )
         batch = Batch.objects.create(
             id=demo_id("batch", row["batch"]),
@@ -89,6 +119,8 @@ def seed(data: dict[str, Any]) -> None:
                 "2026-12-23T09:06:00Z",
                 undoes=wrong,
             )
+
+    _socks(staff)
 
     for day in kitchen["week"]:
         cook, name = Cook.SPONSOR, day["cook"] or ""

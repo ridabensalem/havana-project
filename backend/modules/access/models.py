@@ -69,7 +69,10 @@ class Organisation(models.Model):
 
 
 class Site(models.Model):
-    """One shelter. There is no address yet: step 10 needs it and must protect it."""
+    """One shelter. It has no address, so no answer can give one away.
+
+    A volunteer gets the name of the shelter, and never one that is protected.
+    """
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     organisation = models.ForeignKey(Organisation, on_delete=models.PROTECT)

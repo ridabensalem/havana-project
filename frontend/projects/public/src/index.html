@@ -2,9 +2,28 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Havana Home Residence</title>
+    <title>Havana Home Residence: a warm bed tonight, a home of your own next</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="See what our shelters need now, promise something, or give an evening. A portfolio project with invented data."
+    />
+    <!-- Caddy fills in the values between double braces when it sends the page. -->
+    <meta name="shelter-phone" content="{{env `SHELTER_PHONE`}}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Havana Home Residence" />
+    <meta property="og:title" content="A warm bed tonight. A home of your own next." />
+    <meta
+      property="og:description"
+      content="See what our shelters need now, promise something, or give an evening."
+    />
+    <meta property="og:url" content="{{env `PUBLIC_URL`}}/" />
+    <meta property="og:image" content="{{env `PUBLIC_URL`}}/preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A house at night with some windows lit" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="data:," />
   </head>
   <body>

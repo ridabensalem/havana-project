@@ -1,0 +1,142 @@
+<ng-container *transloco="let t">
+  @if (step() === 'open' && data(); as data) {
+    <hh-site-page [heading]="t('mine.heading')" [text]="t('mine.hello', { name: data.first_name })">
+      @if (data.news; as news) {
+        @if (news.outcome === 'taken') {
+          <div class="good" role="status">
+            <strong>{{ t('news.taken', { name: news.shift }) }}</strong>
+          </div>
+        } @else {
+          <hh-message class="at-most" kind="problem" icon="warning">{{
+            t('news.' + news.outcome, { name: news.shift })
+          }}</hh-message>
+        }
+      }
+      @if (sending.unanswered()) {
+        <hh-uncertain class="at-most" [heading]="t('notSent.heading')">{{
+          t('notSent.text')
+        }}</hh-uncertain>
+      }
+      @if (sending.problem(); as code) {
+        <hh-message class="at-most" kind="problem" icon="warning">{{
+          t(problemKey(code))
+        }}</hh-message>
+      }
+      @if (data.shifts.length) {
+        <ul class="shifts">
+          @for (shift of data.shifts; track shift.code) {
+            <li>
+              <span class="what"
+                ><strong>{{ shift.name }}</strong
+                ><br />{{ shortWhen(t, shift) }}</span
+              >
+              @if (shift.cancelled) {
+                <span class="more"
+                  ><strong>{{ t('mine.cancelled') }}</strong
+                  ><br />{{ t('mine.cancelledHint') }}</span
+                >
+              } @else if (sure() === shift.code) {
+                <span class="more"
+                  ><strong>{{ t('mine.sure') }}</strong
+                  ><br />{{ t('mine.sureHint') }}</span
+                >
+                <div class="actions">
+                  <button
+                    type="button"
+                    hhButton="primary"
+                    id="yes"
+                    [attr.aria-disabled]="sending.busy() || null"
+                    (click)="giveBack(shift)"
+                  >
+                    {{ t('mine.yes') }}
+                  </button>
+                  <button
+                    type="button"
+                    hhButton="secondary"
+                    [attr.aria-disabled]="sending.busy() || null"
+                    (click)="keep(shift)"
+                  >
+                    {{ t('mine.keep') }}
+                  </button>
+                </div>
+              } @else {
+                <span class="more"
+                  >{{ shift.site }}<br />
+                  @if (shift.bring) {
+                    <strong>{{ t('bring.' + shift.bring) }}</strong>
+                  } @else {
+                    {{ shift.on_arrival }}
+                  }
+                </span>
+                <button
+                  type="button"
+                  hhButton="secondary"
+                  [id]="'cannot-' + shift.code"
+                  [attr.aria-label]="t('mine.cannotWhat', { name: shift.name })"
+                  (click)="ask(shift)"
+                >
+                  {{ t('mine.cannot') }}
+                </button>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <p>{{ t('mine.none') }}</p>
+      }
+      <div class="actions">
+        <a hhButton="secondary" routerLink="/" fragment="shifts">{{ t('mine.another') }}</a>
+      </div>
+      <p class="small">{{ t('mine.key') }}</p>
+    </hh-site-page>
+  } @else if (step() === 'old') {
+    <hh-site-page [heading]="t('old.heading')" [text]="t('old.text')">
+      <form class="card" novalidate (submit)="$event.preventDefault(); newLink()">
+        <h2>{{ t('old.new') }}</h2>
+        <label hhField
+          >{{ t('form.email')
+          }}<input
+            hhInput
+            id="my-email"
+            type="email"
+            autocomplete="email"
+            maxlength="254"
+            [readonly]="sending.busy()"
+            [attr.aria-invalid]="emailWrong() || null"
+            [value]="email()"
+            (typed)="email.set($event)"
+          />
+          @if (emailWrong()) {
+            <span class="wrong">{{ t('form.emailMissing') }}</span>
+          }
+        </label>
+        <p class="small">{{ t('old.ifKnown') }}</p>
+        @if (sending.unanswered()) {
+          <hh-uncertain [heading]="t('notSent.heading')">{{ t('notSent.text') }}</hh-uncertain>
+        }
+        @if (sending.problem(); as code) {
+          <hh-message kind="problem" icon="warning">{{ t(problemKey(code)) }}</hh-message>
+        }
+        @if (linkSent()) {
+          <div class="good" role="status">
+            <strong>{{ t('old.sent') }}</strong>
+          </div>
+          @if (link(); as link) {
+            <hh-demo-link [link]="link" />
+          }
+        }
+        <div class="actions">
+          <button type="submit" hhButton="primary" [attr.aria-disabled]="sending.busy() || null">
+            {{ t('old.send') }}
+          </button>
+        </div>
+      </form>
+    </hh-site-page>
+  } @else {
+    <hh-site-page [heading]="t('mine.heading')" [text]="step() === 'loading' ? t('opening') : ''">
+      @if (step() === 'failed') {
+        <hh-not-loaded [text]="t('failed')" (again)="load()" />
+      }
+    </hh-site-page>
+  }
+</ng-container>

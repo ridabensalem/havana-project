@@ -17,6 +17,7 @@ class Unit(models.TextChoices):
     LITRES = "litres"
     LOAVES = "loaves"
     TINS = "tins"
+    PAIRS = "pairs"
     PIECES = "pieces"
 
 
@@ -61,6 +62,11 @@ class Item(Row):
     name = models.CharField(max_length=60)
     unit = models.CharField(max_length=20, choices=Unit.choices)
     daily_use = models.DecimalField(max_digits=9, decimal_places=2)
+    # Its place in the public list of needs. Empty means that it is never public, because
+    # someone may type a name that says something about a guest.
+    public_place = models.PositiveSmallIntegerField(null=True, blank=True)
+    # How much there is when the shelf is full. The public site asks for what is missing.
+    full_stock = models.DecimalField(max_digits=9, decimal_places=2, null=True, blank=True)
 
     class Meta:
         constraints: ClassVar = [

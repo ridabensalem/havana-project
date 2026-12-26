@@ -1465,6 +1465,285 @@
                 }
             }
         },
+        "/api/v1/public/my-shifts": {
+            "post": {
+                "operationId": "myShifts",
+                "description": "One transaction per request. An error answer undoes everything.\n\nThe system reads and writes for visitors, because they have no rights in the database.\nSo a serializer of such a view names every field, and never an id, a guest or a shelter\nwith a secret address. See docs/decisions/0011-public-site.md.",
+                "summary": "Open the link from the email. The first time, this takes the shift",
+                "tags": [
+                    "public"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LinkKey"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MyShifts"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/public/my-shifts/give-back": {
+            "post": {
+                "operationId": "giveShiftBack",
+                "description": "One transaction per request. An error answer undoes everything.\n\nThe system reads and writes for visitors, because they have no rights in the database.\nSo a serializer of such a view names every field, and never an id, a guest or a shelter\nwith a secret address. See docs/decisions/0011-public-site.md.",
+                "summary": "I cannot come",
+                "tags": [
+                    "public"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GiveBack"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MyShifts"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/public/my-shifts/new-link": {
+            "post": {
+                "operationId": "askForLink",
+                "description": "One transaction per request. An error answer undoes everything.\n\nThe system reads and writes for visitors, because they have no rights in the database.\nSo a serializer of such a view names every field, and never an id, a guest or a shelter\nwith a secret address. See docs/decisions/0011-public-site.md.",
+                "summary": "Get a new link to the own shifts by email",
+                "tags": [
+                    "public"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/NewLink"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LinkSent"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/public/needs": {
+            "get": {
+                "operationId": "publicNeeds",
+                "description": "One transaction per request. An error answer undoes everything.\n\nThe system reads and writes for visitors, because they have no rights in the database.\nSo a serializer of such a view names every field, and never an id, a guest or a shelter\nwith a secret address. See docs/decisions/0011-public-site.md.",
+                "summary": "What runs low, and what others promised",
+                "tags": [
+                    "public"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Needs"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/public/pledges": {
+            "post": {
+                "operationId": "promise",
+                "description": "One transaction per request. An error answer undoes everything.\n\nThe system reads and writes for visitors, because they have no rights in the database.\nSo a serializer of such a view names every field, and never an id, a guest or a shelter\nwith a secret address. See docs/decisions/0011-public-site.md.",
+                "summary": "Promise to bring something within seven days",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "public"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MakePromise"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Promised"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/public/receipts/{number}": {
+            "get": {
+                "operationId": "receipt",
+                "description": "One transaction per request. An error answer undoes everything.\n\nThe system reads and writes for visitors, because they have no rights in the database.\nSo a serializer of such a view names every field, and never an id, a guest or a shelter\nwith a secret address. See docs/decisions/0011-public-site.md.",
+                "summary": "What a gift paid for",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "number",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "public"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/public/shifts": {
+            "get": {
+                "operationId": "publicShifts",
+                "description": "One transaction per request. An error answer undoes everything.\n\nThe system reads and writes for visitors, because they have no rights in the database.\nSo a serializer of such a view names every field, and never an id, a guest or a shelter\nwith a secret address. See docs/decisions/0011-public-site.md.",
+                "summary": "Shifts that still need people",
+                "tags": [
+                    "public"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PublicShifts"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/public/shifts/{code}": {
+            "get": {
+                "operationId": "publicShift",
+                "description": "One transaction per request. An error answer undoes everything.\n\nThe system reads and writes for visitors, because they have no rights in the database.\nSo a serializer of such a view names every field, and never an id, a guest or a shelter\nwith a secret address. See docs/decisions/0011-public-site.md.",
+                "summary": "One shift, also if it has enough people",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "code",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "public"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PublicShift"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/public/signups": {
+            "post": {
+                "operationId": "askForShift",
+                "description": "One transaction per request. An error answer undoes everything.\n\nThe system reads and writes for visitors, because they have no rights in the database.\nSo a serializer of such a view names every field, and never an id, a guest or a shelter\nwith a secret address. See docs/decisions/0011-public-site.md.",
+                "summary": "Get a link by email that takes this shift",
+                "tags": [
+                    "public"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AskForShift"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LinkSent"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/referrals/{referral_id}": {
             "get": {
                 "operationId": "referral",
@@ -1622,6 +1901,84 @@
                             }
                         },
                         "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/shifts/{shift_id}/cancel": {
+            "post": {
+                "operationId": "cancelShift",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Cancel a shift. The answer says who must hear it",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "shift_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "volunteers"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ShiftCancelled"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/signups/{signup_id}/skill-seen": {
+            "post": {
+                "operationId": "sawSkill",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "The manager saw the certificate or the licence",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "signup_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "volunteers"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
                     }
                 }
             }
@@ -1937,6 +2294,97 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/DayPlanned"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/sites/{slug}/shifts": {
+            "get": {
+                "operationId": "siteShifts",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Coming shifts and who comes",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "volunteers"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SiteShifts"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "publishShift",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Put a shift on the public site",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "volunteers"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PublishShift"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ShiftPublished"
                                 }
                             }
                         },
@@ -2358,6 +2806,33 @@
                     "site"
                 ]
             },
+            "AskForShift": {
+                "type": "object",
+                "properties": {
+                    "shift": {
+                        "type": "string",
+                        "maxLength": 120,
+                        "pattern": "^[-a-zA-Z0-9_]+$"
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 80
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email"
+                    },
+                    "has_skill": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "email",
+                    "has_skill",
+                    "name",
+                    "shift"
+                ]
+            },
             "AuditEvent": {
                 "type": "object",
                 "properties": {
@@ -2439,6 +2914,11 @@
                 ],
                 "type": "string",
                 "description": "* `free` - free\n* `held` - held\n* `occupied` - occupied\n* `cleaning` - cleaning\n* `closed` - closed"
+            },
+            "BlankEnum": {
+                "enum": [
+                    ""
+                ]
             },
             "Board": {
                 "type": "object",
@@ -3445,6 +3925,25 @@
                     "few_guests"
                 ]
             },
+            "GiveBack": {
+                "type": "object",
+                "description": "In the body and not in the address, so that it is never in a log.",
+                "properties": {
+                    "key": {
+                        "type": "string",
+                        "maxLength": 100
+                    },
+                    "shift": {
+                        "type": "string",
+                        "maxLength": 120,
+                        "pattern": "^[-a-zA-Z0-9_]+$"
+                    }
+                },
+                "required": [
+                    "key",
+                    "shift"
+                ]
+            },
             "GoalSaved": {
                 "type": "object",
                 "properties": {
@@ -3710,6 +4209,50 @@
                     "site"
                 ]
             },
+            "LinkKey": {
+                "type": "object",
+                "description": "In the body and not in the address, so that it is never in a log.",
+                "properties": {
+                    "key": {
+                        "type": "string",
+                        "maxLength": 100
+                    }
+                },
+                "required": [
+                    "key"
+                ]
+            },
+            "LinkSent": {
+                "type": "object",
+                "properties": {
+                    "link": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "link"
+                ]
+            },
+            "MakePromise": {
+                "type": "object",
+                "properties": {
+                    "need": {
+                        "type": "string",
+                        "maxLength": 80,
+                        "pattern": "^[-a-zA-Z0-9_]+$"
+                    },
+                    "amount": {
+                        "type": "integer",
+                        "maximum": 10000,
+                        "minimum": 1
+                    }
+                },
+                "required": [
+                    "amount",
+                    "need"
+                ]
+            },
             "MakeReferral": {
                 "type": "object",
                 "properties": {
@@ -3956,6 +4499,86 @@
                     "without_plan"
                 ]
             },
+            "MyShift": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "starts_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "ends_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "site": {
+                        "type": "string"
+                    },
+                    "timezone": {
+                        "type": "string"
+                    },
+                    "on_arrival": {
+                        "type": "string"
+                    },
+                    "bring": {
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/Skill"
+                            },
+                            {
+                                "$ref": "#/components/schemas/NullEnum"
+                            }
+                        ]
+                    },
+                    "cancelled": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "bring",
+                    "cancelled",
+                    "code",
+                    "ends_at",
+                    "name",
+                    "on_arrival",
+                    "site",
+                    "starts_at",
+                    "timezone"
+                ]
+            },
+            "MyShifts": {
+                "type": "object",
+                "properties": {
+                    "first_name": {
+                        "type": "string"
+                    },
+                    "news": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ShiftNews"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "shifts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MyShift"
+                        }
+                    }
+                },
+                "required": [
+                    "first_name",
+                    "news",
+                    "shifts"
+                ]
+            },
             "Need": {
                 "enum": [
                     "lower_bunk",
@@ -3983,6 +4606,20 @@
                     "need"
                 ]
             },
+            "Needs": {
+                "type": "object",
+                "properties": {
+                    "needs": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PublicNeed"
+                        }
+                    }
+                },
+                "required": [
+                    "needs"
+                ]
+            },
             "NewItem": {
                 "type": "object",
                 "properties": {
@@ -4005,6 +4642,18 @@
                     "daily_use",
                     "name",
                     "unit"
+                ]
+            },
+            "NewLink": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email"
+                    }
+                },
+                "required": [
+                    "email"
                 ]
             },
             "NoteVersions": {
@@ -4168,6 +4817,16 @@
                     "protected"
                 ]
             },
+            "Outcome": {
+                "enum": [
+                    "taken",
+                    "clash",
+                    "full",
+                    "over"
+                ],
+                "type": "string",
+                "description": "* `taken` - Taken\n* `clash` - Clash\n* `full` - Full\n* `over` - Over"
+            },
             "PaginatedAuditEventList": {
                 "type": "object",
                 "required": [
@@ -4193,6 +4852,21 @@
                         }
                     }
                 }
+            },
+            "PaidFor": {
+                "type": "object",
+                "properties": {
+                    "what": {
+                        "type": "string"
+                    },
+                    "euros": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "euros",
+                    "what"
+                ]
             },
             "PaperKind": {
                 "enum": [
@@ -4309,6 +4983,32 @@
                     }
                 }
             },
+            "PersonOnShift": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email"
+                    },
+                    "skill_seen": {
+                        "type": "boolean",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "email",
+                    "id",
+                    "name",
+                    "skill_seen"
+                ]
+            },
             "Place": {
                 "type": "object",
                 "properties": {
@@ -4325,6 +5025,164 @@
                     "label"
                 ]
             },
+            "Promised": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "amount": {
+                        "type": "integer"
+                    },
+                    "until": {
+                        "type": "string",
+                        "format": "date"
+                    }
+                },
+                "required": [
+                    "amount",
+                    "code",
+                    "until"
+                ]
+            },
+            "PublicNeed": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "unit": {
+                        "$ref": "#/components/schemas/Unit"
+                    },
+                    "needed": {
+                        "type": "integer"
+                    },
+                    "promised": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "code",
+                    "name",
+                    "needed",
+                    "promised",
+                    "unit"
+                ]
+            },
+            "PublicShift": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "starts_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "ends_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "site": {
+                        "type": "string"
+                    },
+                    "timezone": {
+                        "type": "string"
+                    },
+                    "skill": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/Skill"
+                            },
+                            {
+                                "$ref": "#/components/schemas/BlankEnum"
+                            }
+                        ]
+                    },
+                    "places_left": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "code",
+                    "ends_at",
+                    "name",
+                    "places_left",
+                    "site",
+                    "skill",
+                    "starts_at",
+                    "timezone"
+                ]
+            },
+            "PublicShifts": {
+                "type": "object",
+                "properties": {
+                    "shifts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PublicShift"
+                        }
+                    }
+                },
+                "required": [
+                    "shifts"
+                ]
+            },
+            "PublishShift": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 80
+                    },
+                    "day": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "starts": {
+                        "type": "string",
+                        "format": "time"
+                    },
+                    "until": {
+                        "type": "string",
+                        "format": "time"
+                    },
+                    "places": {
+                        "type": "integer",
+                        "maximum": 100,
+                        "minimum": 1
+                    },
+                    "skill": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/Skill"
+                            },
+                            {
+                                "$ref": "#/components/schemas/BlankEnum"
+                            }
+                        ]
+                    },
+                    "on_arrival": {
+                        "type": "string",
+                        "maxLength": 200
+                    }
+                },
+                "required": [
+                    "day",
+                    "name",
+                    "on_arrival",
+                    "places",
+                    "skill",
+                    "starts",
+                    "until"
+                ]
+            },
             "Reason": {
                 "type": "object",
                 "properties": {
@@ -4339,6 +5197,37 @@
                 "required": [
                     "code",
                     "value"
+                ]
+            },
+            "Receipt": {
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "type": "string"
+                    },
+                    "euros": {
+                        "type": "integer"
+                    },
+                    "given_on": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "paid_for": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PaidFor"
+                        }
+                    },
+                    "dinners": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "dinners",
+                    "euros",
+                    "given_on",
+                    "number",
+                    "paid_for"
                 ]
             },
             "RecordDelivery": {
@@ -4761,6 +5650,77 @@
                     "demo"
                 ]
             },
+            "ShiftCancelled": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "people": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "emailed": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "emailed",
+                    "name",
+                    "people"
+                ]
+            },
+            "ShiftNews": {
+                "type": "object",
+                "properties": {
+                    "shift": {
+                        "type": "string"
+                    },
+                    "outcome": {
+                        "$ref": "#/components/schemas/Outcome"
+                    }
+                },
+                "required": [
+                    "outcome",
+                    "shift"
+                ]
+            },
+            "ShiftPublished": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "name"
+                ]
+            },
+            "ShiftSite": {
+                "type": "object",
+                "properties": {
+                    "slug": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "timezone": {
+                        "type": "string"
+                    },
+                    "protected": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "name",
+                    "protected",
+                    "slug",
+                    "timezone"
+                ]
+            },
             "SiteName": {
                 "type": "object",
                 "properties": {
@@ -4775,6 +5735,85 @@
                     "name",
                     "slug"
                 ]
+            },
+            "SiteShift": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "starts_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "ends_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "places": {
+                        "type": "integer"
+                    },
+                    "skill": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/Skill"
+                            },
+                            {
+                                "$ref": "#/components/schemas/BlankEnum"
+                            }
+                        ]
+                    },
+                    "people": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PersonOnShift"
+                        }
+                    }
+                },
+                "required": [
+                    "ends_at",
+                    "id",
+                    "name",
+                    "people",
+                    "places",
+                    "skill",
+                    "starts_at"
+                ]
+            },
+            "SiteShifts": {
+                "type": "object",
+                "properties": {
+                    "site": {
+                        "$ref": "#/components/schemas/ShiftSite"
+                    },
+                    "now": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "shifts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SiteShift"
+                        }
+                    }
+                },
+                "required": [
+                    "now",
+                    "shifts",
+                    "site"
+                ]
+            },
+            "Skill": {
+                "enum": [
+                    "food_hygiene",
+                    "driving"
+                ],
+                "type": "string",
+                "description": "* `food_hygiene` - Food Hygiene\n* `driving` - Driving"
             },
             "StartCase": {
                 "type": "object",
@@ -5105,10 +6144,11 @@
                     "litres",
                     "loaves",
                     "tins",
+                    "pairs",
                     "pieces"
                 ],
                 "type": "string",
-                "description": "* `kg` - Kg\n* `litres` - Litres\n* `loaves` - Loaves\n* `tins` - Tins\n* `pieces` - Pieces"
+                "description": "* `kg` - Kg\n* `litres` - Litres\n* `loaves` - Loaves\n* `tins` - Tins\n* `pairs` - Pairs\n* `pieces` - Pieces"
             },
             "Waiting": {
                 "type": "object",

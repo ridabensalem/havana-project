@@ -1,7 +1,6 @@
 import { Delivery, MealDay, StockRow, StockStatus, Unit } from 'api';
-import { IconName } from 'ui';
+import { Formats, IconName } from 'ui';
 import { Translate } from '../beds/sentences';
-import { Formats } from '../formats';
 
 export const UNITS: readonly Unit[] = ['kg', 'litres', 'loaves', 'tins', 'pieces'];
 /** Enough has no badge, so nothing pulls the eye there. */

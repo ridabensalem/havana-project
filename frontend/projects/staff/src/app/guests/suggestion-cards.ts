@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, model, output } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Suggestion } from 'api';
-import { Choice, Field, TextInput } from 'ui';
-import { Formats } from '../formats';
+import { Choice, Field, Formats, TextInput } from 'ui';
 import { badText, bedName, goodText, keyOf } from './words';
 
 /** Suggested beds with reasons for and against. Not taking the first one asks why. */

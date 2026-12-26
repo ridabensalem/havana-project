@@ -1,7 +1,7 @@
+import { Formats } from 'ui';
 import { Match, Suggestion } from 'api';
 import english from '../../i18n/en.json';
 import { Translate } from '../beds/sentences';
-import { Formats } from '../formats';
 import { badText, bedName, consentUntil, goodText, matchText } from './words';
 
 const t: Translate = (key, values = {}) => {

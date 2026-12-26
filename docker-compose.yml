@@ -16,6 +16,12 @@ x-backend-env: &backend-env
   TWO_STEP_KEY: ${TWO_STEP_KEY:?Copy it from .env.example}
   PAPERS_KEY: ${PAPERS_KEY:?Copy it from .env.example}
   SHELTER_PHONE: ${SHELTER_PHONE:-[SHELTER PHONE]}
+  PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
+  EMAIL_HOST: ${EMAIL_HOST:-}
+  EMAIL_PORT: ${EMAIL_PORT:-587}
+  EMAIL_USER: ${EMAIL_USER:-}
+  EMAIL_PASSWORD: ${EMAIL_PASSWORD:-}
+  EMAIL_FROM: ${EMAIL_FROM:-volunteers@localhost}
   DEMO_MODE: ${DEMO_MODE}
   DEMO_CLOCK: ${DEMO_CLOCK}
   DB_NAME: ${DB_NAME}
@@ -92,6 +98,9 @@ services:
 
   web:
     build: ./frontend
+    environment:
+      SHELTER_PHONE: ${SHELTER_PHONE:-[SHELTER PHONE]}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
     ports:
       - "127.0.0.1:8080:80"
     depends_on:

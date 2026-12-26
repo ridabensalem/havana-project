@@ -10,9 +10,8 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Button, Choice, Message, PageHeading, Uncertain } from 'ui';
+import { Button, Choice, Formats, Message, PageHeading, Uncertain } from 'ui';
 import { keepPlace, showIfBelow } from '../focus';
-import { Formats } from '../formats';
 import { BoardStore } from './board-store';
 import { insideSentence, roomLine, Translate, whyLine } from './sentences';
 

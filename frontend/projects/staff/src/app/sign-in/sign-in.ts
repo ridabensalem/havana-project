@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { SignInApi } from 'api';
+import { draftOf, SignInApi } from 'api';
 import {
   Button,
   Checkbox,
@@ -15,7 +15,6 @@ import {
   TextInput,
 } from 'ui';
 import { Session } from '../session';
-import { draftOf } from '../settings';
 import { SignInFrame } from './frame';
 
 type Problem = 'wrong' | 'too_many' | 'offline';

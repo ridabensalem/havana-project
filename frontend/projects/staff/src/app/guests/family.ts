@@ -11,8 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Button, Choice, Field, Icon, TextInput } from 'ui';
-import { Formats } from '../formats';
+import { Button, Choice, Field, Formats, Icon, TextInput } from 'ui';
 import { NewGuestStore, Relative, relative } from './new-guest-store';
 import { relativeText } from './words';
 

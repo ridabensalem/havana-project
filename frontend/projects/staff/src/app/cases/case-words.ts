@@ -1,7 +1,6 @@
 import { CaseArea, CasePlan, CaseStage, GoalShown, StepShown } from 'api';
-import { IconName } from 'ui';
+import { Formats, IconName } from 'ui';
 import { Translate } from '../beds/sentences';
-import { Formats } from '../formats';
 
 export const AREAS: readonly CaseArea[] = ['papers', 'health', 'income', 'family', 'housing'];
 export const STAGES: readonly CaseStage[] = [

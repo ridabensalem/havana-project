@@ -2,10 +2,9 @@ import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angu
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RedirectCommand, ResolveFn, Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { SignInApi } from 'api';
+import { draftOf, SignInApi } from 'api';
 import { Button, Checkbox, markReadyAfterRender, Message } from 'ui';
 import { Session } from '../session';
-import { draftOf } from '../settings';
 import { SignInFrame } from './frame';
 
 export const newRecoveryCodes: ResolveFn<readonly string[]> = async (route) => {

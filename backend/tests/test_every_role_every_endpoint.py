@@ -4,11 +4,13 @@ A later step adds its endpoints to TABLE. An endpoint without a policy fails too
 """
 
 import re
+from datetime import timedelta
 from uuid import uuid4
 
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
+from django.test import Client
 from django.urls import URLResolver, get_resolver
 
 from modules.access.models import Role
@@ -21,6 +23,7 @@ ALL_STAFF = set(Role)
 BED_STAFF = {Role.INTAKE_WORKER, Role.SHELTER_MANAGER}
 INTAKE = {Role.INTAKE_WORKER}
 CASES = {Role.CASE_WORKER}
+MANAGER = {Role.SHELTER_MANAGER}
 KITCHEN = {Role.KITCHEN_LEAD, Role.SHELTER_MANAGER}
 
 TABLE = {
@@ -81,6 +84,19 @@ TABLE = {
     ("POST", "sites/<slug:slug>/deliveries"): KITCHEN,
     ("POST", "deliveries/<uuid:delivery_id>/take-back"): KITCHEN,
     ("POST", "sites/<slug:slug>/stock-counts"): KITCHEN,
+    ("GET", "public/needs"): EVERYONE,
+    ("POST", "public/pledges"): EVERYONE,
+    ("GET", "public/receipts/<str:number>"): EVERYONE,
+    ("GET", "public/shifts"): EVERYONE,
+    ("GET", "public/shifts/<slug:code>"): EVERYONE,
+    ("POST", "public/signups"): EVERYONE,
+    ("POST", "public/my-shifts"): EVERYONE,
+    ("POST", "public/my-shifts/give-back"): EVERYONE,
+    ("POST", "public/my-shifts/new-link"): EVERYONE,
+    ("GET", "sites/<slug:slug>/shifts"): MANAGER,
+    ("POST", "sites/<slug:slug>/shifts"): MANAGER,
+    ("POST", "shifts/<uuid:shift_id>/cancel"): MANAGER,
+    ("POST", "signups/<uuid:signup_id>/skill-seen"): MANAGER,
 }
 CASE_PARTS = ("cases", "tasks", "notes", "referrals", "papers", "emergency", "case-notices/")
 
@@ -164,8 +180,41 @@ def kitchen_example(world, method, route, *, ask=False):
     return address, {**delivery, "new_item": another}
 
 
+def public_example(route):
+    """The demo evening has a shift, a need and a receipt."""
+    code = "cook-for-the-shared-table-27-dec"
+    signup = {"shift": code, "name": "New", "email": "new@example.org", "has_skill": True}
+    if route.startswith("public/my-shifts"):
+        if route.endswith("new-link"):
+            return route, {"email": "new@example.org"}
+        link = send(Client(), "POST", "public/signups", signup).json()["link"]
+        return route, {"key": link.partition("#")[2], "shift": code}
+    address = route.replace("<slug:code>", code).replace("<str:number>", "HH-2048")
+    return address, {"need": "blankets", "amount": 1} if "pledges" in route else signup
+
+
+def shift_example(world, route):
+    helper = signed_in(world.staff(Role.SHELTER_MANAGER))
+    body = {"name": "Invented", "day": clock.now().date() + timedelta(days=2), "places": 2}
+    body |= {"starts": "17:00", "until": "20:00", "skill": "driving", "on_arrival": ""}
+    if route.startswith("sites"):
+        return route.replace("<slug:slug>", "here"), body
+    send(helper, "POST", "sites/here/shifts", body)
+    code = Client().get("/api/v1/public/shifts").json()["shifts"][0]["code"]
+    signup = {"shift": code, "name": "New", "email": "new@example.org", "has_skill": True}
+    link = send(Client(), "POST", "public/signups", signup).json()["link"]
+    send(Client(), "POST", "public/my-shifts", {"key": link.partition("#")[2]})
+    row = helper.get("/api/v1/sites/here/shifts").json()["shifts"][0]
+    address = route.replace("<uuid:shift_id>", row["id"])
+    return address.replace("<uuid:signup_id>", row["people"][0]["id"]), {}
+
+
 def example(world, method, route, user=None):
     """A real address and body, so that a role that is allowed gets a real answer."""
+    if route.startswith("public/"):
+        return public_example(route)
+    if TABLE[method, route] == MANAGER:
+        return shift_example(world, route)
     if TABLE[method, route] == KITCHEN:
         return kitchen_example(world, method, route)
     if route.endswith("food-needs"):
@@ -249,7 +298,7 @@ def test_every_endpoint_declares_a_policy():
 @pytest.mark.parametrize(("method", "route"), TABLE)
 def test_role_against_endpoint(world, client, settings, method, route, who):
     settings.DEMO_MODE = True
-    if route.startswith("demo/"):
+    if route.startswith(("demo/", "public/")):
         call_command("seed_demo")
     user = None if who == "visitor" else world.staff(who)
     if user:

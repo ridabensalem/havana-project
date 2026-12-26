@@ -1,0 +1,95 @@
+<ng-container *transloco="let t">
+  @if (step() === 'done' && need() && done(); as done) {
+    @let need = this.need()!;
+    <hh-site-page
+      [heading]="t('thanks.heading')"
+      [text]="t('thanks.text', { what: what(need, done.amount) })"
+    >
+      <section class="card">
+        <h2>{{ t('thanks.number', { code: done.code }) }}</h2>
+        <p>
+          {{ t(isFood(need) ? 'thanks.bringIt' : 'thanks.bringThem', { day: lastDay(done) }) }}
+        </p>
+        <p>
+          {{ t('call') }} <strong>{{ phone }}</strong>
+          {{ t(isFood(need) ? 'thanks.whereIt' : 'thanks.whereThem') }}
+        </p>
+        <p>{{ t('thanks.changed') }}</p>
+        <div class="actions">
+          <a hhButton="secondary" routerLink="/" fragment="needs">{{ t('thanks.back') }}</a>
+        </div>
+      </section>
+    </hh-site-page>
+  } @else {
+    <hh-site-page
+      [back]="{ to: 'needs', label: t('needs.heading') }"
+      [heading]="
+        need() ? t('promise.heading', { name: inSentence(need()!.name) }) : t('title.give')
+      "
+      [text]="need() ? neededText(t, need()!) + '.' : ''"
+    >
+      @if (step() === 'failed') {
+        <hh-not-loaded [text]="t('failed')" (again)="load()" />
+      }
+      @if (step() === 'enough') {
+        <section class="card">
+          <p>
+            <strong>{{ t('promise.enough') }}</strong> {{ t('promise.enoughHint') }}
+          </p>
+          <div class="actions">
+            <a hhButton="secondary" routerLink="/" fragment="needs">{{ t('thanks.back') }}</a>
+          </div>
+        </section>
+      }
+      @if (step() === 'form' && need(); as need) {
+        <form class="card" novalidate (submit)="$event.preventDefault(); send(need)">
+          <label hhField class="short"
+            >{{
+              need.unit === 'pieces'
+                ? t('promise.howMany')
+                : t('promise.howMuch', { unit: t('unit.many.' + need.unit) })
+            }}<input
+              hhInput
+              id="amount"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              maxlength="4"
+              [readonly]="sending.busy()"
+              [attr.aria-invalid]="wrong() || null"
+              [value]="text()"
+              (typed)="text.set($event)"
+            />
+            @if (wrong()) {
+              <span class="wrong">{{ t('promise.writeNumber') }}</span>
+            }
+          </label>
+          <div>
+            <h2>{{ t('promise.how') }}</h2>
+            <ol>
+              <li>{{ t('promise.now') }}</li>
+              <li>{{ t(isFood(need) ? 'promise.bringIt' : 'promise.bringThem') }}</li>
+              <li>{{ t(isFood(need) ? 'promise.withoutIt' : 'promise.withoutThem') }}</li>
+            </ol>
+          </div>
+          <p>
+            {{ t(isFood(need) ? 'promise.closed' : 'promise.clean') }}
+            <strong>{{ phone }}</strong>
+            {{ t(isFood(need) ? 'thanks.whereIt' : 'thanks.whereThem') }}
+          </p>
+          @if (sending.unanswered()) {
+            <hh-uncertain [heading]="t('notSent.heading')">{{ t('notSent.text') }}</hh-uncertain>
+          }
+          @if (sending.problem()) {
+            <hh-message kind="problem" icon="warning">{{ problem(need) }}</hh-message>
+          }
+          <div class="actions">
+            <button type="submit" hhButton="primary" [attr.aria-disabled]="sending.busy() || null">
+              {{ number() ? t('promise.send', { what: what(need, number()) }) : t('promise.only') }}
+            </button>
+          </div>
+        </form>
+      }
+    </hh-site-page>
+  }
+</ng-container>

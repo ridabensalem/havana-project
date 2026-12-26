@@ -1,6 +1,5 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { Api, undoMerge } from 'api';
-import { inTime, isNoAnswer } from '../answers';
+import { Api, inTime, isNoAnswer, undoMerge } from 'api';
 
 export interface JustRegistered {
   name: string;

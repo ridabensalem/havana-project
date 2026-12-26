@@ -1,9 +1,9 @@
+import { isDemo, isDraftInDemo } from 'api';
 import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { PAGES, WELCOME } from './pages';
 import { mayOpen, signedIn, toFirstPage } from './session';
-import { isDemo, isDraftInDemo } from './settings';
 import { newRecoveryCodes, SaveCodes } from './sign-in/save-codes';
 import { phoneToSetUp, SetUp } from './sign-in/set-up';
 
@@ -114,6 +114,19 @@ const READY: Partial<Record<string, Routes>> = {
       path: '',
       resolve: { demo: isDraftInDemo },
       loadComponent: () => import('./kitchen/deliveries').then((m) => m.DeliveriesPage),
+    },
+  ],
+  volunteers: [
+    {
+      path: '',
+      resolve: { demo: isDraftInDemo },
+      loadComponent: () => import('./volunteers/volunteers').then((m) => m.VolunteersPage),
+    },
+    {
+      path: 'new',
+      title: title('volunteers.publish'),
+      resolve: { demo: isDraftInDemo },
+      loadComponent: () => import('./volunteers/publish-shift').then((m) => m.PublishShift),
     },
   ],
   reminders: [

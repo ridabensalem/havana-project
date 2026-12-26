@@ -11,5 +11,6 @@ export const UNIT: Unit[] = [
   'litres',
   'loaves',
   'tins',
+  'pairs',
   'pieces'
 ];

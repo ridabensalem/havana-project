@@ -10,10 +10,9 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Cook, MealDay, planDay } from 'api';
+import { Cook, MealDay, planDay, Sending } from 'api';
 import { Button, Card, Chip, Field, markReadyWhen, Message, TextInput, Uncertain } from 'ui';
 import { CaseHeading } from '../cases/parts';
-import { Sending } from '../sending';
 import { KitchenNotLoaded } from './kitchen-not-loaded';
 import { KitchenNews, kitchenPage } from './kitchen-tools';
 import { problemKey } from './kitchen-words';

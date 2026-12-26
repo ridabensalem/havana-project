@@ -1,0 +1,111 @@
+<ng-container *transloco="let t">
+  @if (step() === 'sent' && shift(); as shift) {
+    <hh-site-page [heading]="t('sent.heading')" [text]="t('sent.text')">
+      <section class="card">
+        <h2>{{ shift.name }}</h2>
+        <p>{{ facts(shift) }}</p>
+        <p>{{ t('sent.to', { email: email() }) }}</p>
+        @if (link(); as link) {
+          <hh-demo-link [link]="link" />
+        }
+      </section>
+    </hh-site-page>
+  } @else {
+    <hh-site-page
+      [back]="{ to: 'shifts', label: t('shifts.heading') }"
+      [heading]="shift()?.name ?? t('title.shift')"
+      [text]="shift() ? facts(shift()!) : ''"
+    >
+      @if (step() === 'failed') {
+        <hh-not-loaded [text]="t('failed')" (again)="load()" />
+      }
+      @if (step() === 'form' && shift(); as shift) {
+        <form class="card" novalidate (submit)="$event.preventDefault(); send(shift)">
+          <label hhField
+            >{{ t('form.name')
+            }}<input
+              hhInput
+              id="shift-name"
+              type="text"
+              autocomplete="name"
+              maxlength="80"
+              [readonly]="sending.busy()"
+              [attr.aria-invalid]="wrong().name || null"
+              [value]="name()"
+              (typed)="name.set($event)"
+            />
+            @if (wrong().name) {
+              <span class="wrong">{{ t('form.nameMissing') }}</span>
+            }
+          </label>
+          <label hhField
+            >{{ t('form.email')
+            }}<input
+              hhInput
+              id="shift-email"
+              type="email"
+              autocomplete="email"
+              maxlength="254"
+              [readonly]="sending.busy()"
+              [attr.aria-invalid]="wrong().email || null"
+              [value]="email()"
+              (typed)="email.set($event)"
+            />
+            @if (wrong().email) {
+              <span class="wrong">{{ t('form.emailMissing') }}</span>
+            }
+          </label>
+          @if (shift.skill) {
+            <label class="tick">
+              <input
+                hhCheckbox
+                id="shift-skill"
+                type="checkbox"
+                [checked]="hasSkill()"
+                (change)="hasSkill.set(!hasSkill())"
+              />
+              <span
+                ><strong>{{ t('have.' + shift.skill) }}</strong
+                ><br /><span class="more">{{ t('have.bring') }}</span></span
+              >
+            </label>
+            @if (wrong().skill) {
+              <span class="wrong" role="alert">{{ t('have.missing') }}</span>
+            }
+          }
+          <p class="small">{{ t('form.privacy') }}</p>
+          @if (sending.unanswered()) {
+            <hh-uncertain [heading]="t('notSent.heading')">{{ t('notSent.text') }}</hh-uncertain>
+          }
+          @if (sending.problem(); as code) {
+            <hh-message kind="problem" icon="warning">{{ t(problemKey(code)) }}</hh-message>
+          }
+          <div class="actions">
+            <button type="submit" hhButton="primary" [attr.aria-disabled]="sending.busy() || null">
+              {{ t('shifts.take') }}
+            </button>
+          </div>
+        </form>
+      }
+      @if (step() === 'full') {
+        <section class="card">
+          <hh-message kind="problem" icon="warning">{{
+            t(justNow() ? 'full.justNow' : 'full.enough')
+          }}</hh-message>
+          @if (others().length) {
+            <p>{{ t('full.others') }}</p>
+            <ul class="links">
+              @for (other of others(); track other.code) {
+                <li>
+                  <a [href]="'/shifts/' + other.code">{{ other.name }}, {{ shortDay(other) }}</a>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p>{{ t('shifts.none') }} {{ t('shifts.noneHint') }}</p>
+          }
+        </section>
+      }
+    </hh-site-page>
+  }
+</ng-container>

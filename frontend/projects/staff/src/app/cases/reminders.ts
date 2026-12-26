@@ -1,10 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Api, Reminder, reminders, Reminders, tickStep } from 'api';
+import { Api, Reminder, Reminders, reminders, Sending, tickStep } from 'api';
 import { Button, Card, Checkbox, markReadyWhen, Message, SectionHeading } from 'ui';
 import { Fetched } from '../fetched';
-import { Sending } from '../sending';
 import { problemKey } from './case-words';
 import { casePage } from './page';
 import { CaseHeading, NotLoaded, Nothing } from './parts';

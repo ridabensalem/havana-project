@@ -1,10 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Api, caseToStart, Colleague, startCase, ToStart } from 'api';
+import { Api, caseToStart, Colleague, Sending, startCase, ToStart } from 'api';
 import { Button, Card, markReadyWhen, Message, Uncertain } from 'ui';
 import { Fetched } from '../fetched';
-import { Sending } from '../sending';
 import { Session } from '../session';
 import { CaseTeam } from './case-team';
 import { dayText, placeText, problemKey } from './case-words';

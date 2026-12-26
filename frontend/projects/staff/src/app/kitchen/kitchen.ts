@@ -8,10 +8,9 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Dinner, NeedCount, planDay } from 'api';
+import { Dinner, NeedCount, planDay, Sending } from 'api';
 import { Button, Card, Icon, markReadyWhen, Message, SectionHeading } from 'ui';
 import { CaseHeading } from '../cases/parts';
-import { Sending } from '../sending';
 import { KitchenNotLoaded } from './kitchen-not-loaded';
 import { KitchenNews, kitchenPage } from './kitchen-tools';
 import { amountText, BADGES, cookText, lastsText, problemKey } from './kitchen-words';

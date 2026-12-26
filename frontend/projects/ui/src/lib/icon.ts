@@ -40,6 +40,10 @@ const DRAWINGS = {
       { cx: 17, cy: 16.5, r: 2 },
     ],
   },
+  volunteers: {
+    path: 'M3 20c0-3.5 2.6-6 6-6s6 2.5 6 6M15.5 5.2a3.2 3.2 0 0 1 0 5.6M17.5 14.5c2.1.8 3.5 2.9 3.5 5.5',
+    circles: [{ cx: 9, cy: 8, r: 3.2 }],
+  },
   warning: { path: 'M12 4l9 16H3zM12 10v4M12 17v.3' },
 } satisfies Record<string, Drawing>;
 

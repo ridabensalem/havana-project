@@ -1,0 +1,187 @@
+{
+  "name": "Havana Home Residence",
+  "title": {
+    "home": "Havana Home Residence: a warm bed tonight, a home of your own next",
+    "shift": "Take a shift",
+    "myShifts": "Your shifts, Havana Home Residence",
+    "give": "Promise something",
+    "of": "{{name}}, Havana Home Residence"
+  },
+  "menu": { "main": "Main", "give": "Give", "volunteer": "Volunteer", "gift": "Follow a gift" },
+  "footer": {
+    "invented": "Havana Home Residence is a portfolio project. All people and numbers are invented.",
+    "staff": "Staff sign in"
+  },
+  "hero": {
+    "heading": "A warm bed tonight. A home of your own next.",
+    "text": "We give people without a home a bed, two hot meals a day and help to move into a place of their own.",
+    "needs": "See what is needed",
+    "shifts": "Give an evening",
+    "house": "A house at night with some windows lit"
+  },
+  "bed": {
+    "need": "Do you need a bed tonight?",
+    "call": "Call",
+    "anyHour": ", at any hour. No papers needed."
+  },
+  "call": "Call",
+  "when": "{{day}}, {{from}} to {{to}}",
+  "needs": {
+    "heading": "What the shelters need now",
+    "intro": "This list comes straight from our stock room and changes when something runs low.",
+    "text": "{{needed}} needed, {{promised}} promised",
+    "share": "{{promised}} of {{needed}} promised",
+    "promise": "Promise some",
+    "promiseOf": "Promise some: {{name}}",
+    "none": "Nothing is running low today.",
+    "noneHint": "Please look again in a few days.",
+    "failed": "We could not load this list."
+  },
+  "unit": {
+    "one": { "kg": "kg", "litres": "litre", "loaves": "loaf", "tins": "tin", "pairs": "pair" },
+    "many": { "kg": "kg", "litres": "litres", "loaves": "loaves", "tins": "tins", "pairs": "pairs" }
+  },
+  "shifts": {
+    "heading": "Evenings that need a pair of hands",
+    "take": "Take this shift",
+    "takeWhat": "Take this shift: {{name}}, {{day}}",
+    "none": "All evenings have enough people.",
+    "noneHint": "New ones appear here.",
+    "failed": "We could not load the evenings."
+  },
+  "shift": {
+    "place": "1 place left",
+    "places": "{{n}} places left",
+    "where": "{{when}}, at {{site}}."
+  },
+  "skill": {
+    "none": "No experience needed",
+    "food_hygiene": "Food hygiene certificate",
+    "driving": "Driving licence and training"
+  },
+  "have": {
+    "food_hygiene": "I have a food hygiene certificate",
+    "driving": "I have a driving licence and the training",
+    "bring": "Bring it with you. We look at it the first time you come.",
+    "missing": "This shift needs it. Tick the box if you have it, or choose another shift."
+  },
+  "bring": {
+    "food_hygiene": "Bring your food hygiene certificate",
+    "driving": "Bring your driving licence"
+  },
+  "form": {
+    "name": "Your name",
+    "nameMissing": "Write your name.",
+    "email": "Your email",
+    "emailMissing": "Write your email, for example mina@example.org.",
+    "privacy": "We use your name and email only for your shifts. We delete them 30 days after your last one."
+  },
+  "sent": {
+    "heading": "Look in your email",
+    "text": "The shift is not yours yet. Press the link in our email within one hour.",
+    "to": "We sent the link to {{email}}. No email? Look in the spam folder, or take the shift again."
+  },
+  "demo": {
+    "noEmail": "This is a demo and sends no email",
+    "byEmail": "With a real address, the link comes by email only.",
+    "open": "Open the link here"
+  },
+  "full": {
+    "justNow": "Someone else took the last place a moment ago. This shift is not yours.",
+    "enough": "This shift does not need more people.",
+    "others": "These evenings still need people:"
+  },
+  "news": {
+    "taken": "{{name}} is yours.",
+    "clash": "{{name}} is not yours. You have another shift at the same time.",
+    "full": "{{name}} is not yours. Someone else took the last place.",
+    "over": "{{name}} is not yours. This shift does not take place any more."
+  },
+  "mine": {
+    "heading": "Your shifts",
+    "hello": "Hello {{name}}. Thank you for giving your evenings.",
+    "cannot": "I cannot come",
+    "cannotWhat": "I cannot come: {{name}}",
+    "sure": "Give this shift back?",
+    "sureHint": "Someone else can take it then.",
+    "yes": "Yes, give it back",
+    "keep": "Keep it",
+    "cancelled": "This shift is cancelled.",
+    "cancelledHint": "You do not need to come.",
+    "none": "You have no shifts now.",
+    "another": "Take another shift",
+    "key": "Keep the link from our email. It is your key to this page, so do not share it."
+  },
+  "old": {
+    "heading": "This link does not work any more",
+    "text": "A link in our email works for one hour until you press it, and then until 30 days after your last shift.",
+    "new": "Get a new link",
+    "ifKnown": "If we know this address, we send you a new link.",
+    "send": "Send me a new link",
+    "sent": "If we know this address, the link is on its way."
+  },
+  "promise": {
+    "heading": "Promise {{name}}",
+    "howMany": "How many can you bring?",
+    "howMuch": "How much can you bring, in {{unit}}?",
+    "how": "How it works",
+    "now": "You promise now. We need no name.",
+    "bringThem": "You bring them within 7 days, between 9:00 and 18:00.",
+    "bringIt": "You bring it within 7 days, between 9:00 and 18:00.",
+    "withoutThem": "After 7 days without them, we ask others again.",
+    "withoutIt": "After 7 days without it, we ask others again.",
+    "clean": "New or clean, please. Call",
+    "closed": "Closed and before its date, please. Call",
+    "send": "Promise {{what}}",
+    "only": "Promise",
+    "one": "one",
+    "counted": "{{amount}} {{name}}",
+    "measured": "{{amount}} of {{name}}",
+    "writeNumber": "Write a whole number, for example 5.",
+    "tooMany": "That is more than we need. We still need {{left}}.",
+    "enough": "We have enough of this now.",
+    "enoughHint": "Thank you. The list shows what we still need."
+  },
+  "thanks": {
+    "heading": "Thank you",
+    "text": "We count on your {{what}}.",
+    "number": "Your number is {{code}}",
+    "bringThem": "Bring them before {{day}} and say this number at the door.",
+    "bringIt": "Bring it before {{day}} and say this number at the door.",
+    "whereThem": "and we tell you where to bring them.",
+    "whereIt": "and we tell you where to bring it.",
+    "changed": "Your plans changed? Then you do not need to do anything. After 7 days we ask others again.",
+    "back": "Back to the list"
+  },
+  "gift": {
+    "heading": "Follow your gift",
+    "text": "Type the number on your receipt to see what it paid for. We never show who received it.",
+    "number": "Receipt number",
+    "example": "For example HH-2048",
+    "show": "Show my gift",
+    "given": "{{euros}} euros, given on {{day}}",
+    "paidFor": "It paid for this:",
+    "part": "{{what}}, {{euros}} euros",
+    "dinners": "That is part of about {{n}} dinners.",
+    "problem": {
+      "empty": "Type the number on your receipt.",
+      "not_found": "We do not know this number. Look at your receipt again. It starts with HH.",
+      "throttled": "You tried many numbers. Wait a minute and try again.",
+      "failed": "We got no answer. Check your connection and try again."
+    }
+  },
+  "notSent": {
+    "heading": "Not sent yet",
+    "text": "We got no answer. Leave this page open. We try again when the connection is back."
+  },
+  "problem": {
+    "no_email": "We cannot send emails now. Please call us.",
+    "throttled": "You sent many forms. Wait an hour and try again.",
+    "invalid": "Something in the form is not right. Look at your name and email again.",
+    "other": "This did not work. Try again."
+  },
+  "opening": "One moment.",
+  "failed": "We could not load this page.",
+  "checkConnection": "Check your connection.",
+  "tryAgain": "Try again"
+}

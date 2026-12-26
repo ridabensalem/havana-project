@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Kitchen, recordDelivery, StockItem, Unit } from 'api';
+import { Kitchen, recordDelivery, Sending, StockItem, Unit } from 'api';
 import {
   Button,
   Card,
@@ -23,7 +23,6 @@ import {
   Uncertain,
 } from 'ui';
 import { CaseHeading } from '../cases/parts';
-import { Sending } from '../sending';
 import { KitchenNotLoaded } from './kitchen-not-loaded';
 import { KitchenNews, kitchenPage } from './kitchen-tools';
 import { problemKey, toAmount, UNITS } from './kitchen-words';

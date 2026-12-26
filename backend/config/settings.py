@@ -31,6 +31,7 @@ if DEMO_CLOCK not in {"frozen", "running"}:
 DEMO_DATA = env("DEMO_DATA", "/srv/demo-data.json")
 # Each function restores the tables of its own module.
 DEMO_SEEDERS = [
+    "modules.volunteers.demo.clear",
     "modules.kitchen.demo.clear",
     "modules.cases.demo.clear",
     "modules.beds.demo.clear",
@@ -41,6 +42,8 @@ DEMO_SEEDERS = [
     "modules.access.demo.seed_opened",
     "modules.outreach.demo.seed",
     "modules.kitchen.demo.seed",
+    "modules.volunteers.demo.seed",
+    "modules.donations.demo.seed",
 ]
 
 INSTALLED_APPS = [
@@ -146,6 +149,16 @@ FILE_UPLOAD_HANDLERS = ["django.core.files.uploadhandler.MemoryFileUploadHandler
 FILE_UPLOAD_MAX_MEMORY_SIZE = 11 * 1024 * 1024
 SHELTER_PHONE = env("SHELTER_PHONE", "[SHELTER PHONE]")
 
+# Volunteers get their link by email. Without a mail server, only the demo can show links.
+EMAIL_HOST = env("EMAIL_HOST", "")
+EMAIL_PORT = int(env("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = env("EMAIL_USER", "")
+EMAIL_HOST_PASSWORD = env("EMAIL_PASSWORD", "")
+EMAIL_USE_TLS = True
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = env("EMAIL_FROM", "volunteers@localhost")
+PUBLIC_URL = env("PUBLIC_URL", "http://localhost:8080")
+
 SESSION_COOKIE_AGE = 12 * 60 * 60
 SESSION_COOKIE_SECURE = True
 SESSION_COOKIE_HTTPONLY = True
@@ -166,7 +179,11 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "EXCEPTION_HANDLER": "modules.core.errors.exception_handler",
     # A full design check resets the demo 107 times, so the limit leaves room for that.
-    "DEFAULT_THROTTLE_RATES": {"demo": "120/min"},
+    "DEFAULT_THROTTLE_RATES": {
+        "demo": "120/min",
+        "visitor_forms": "10/hour",
+        "visitor_lookups": "30/min",
+    },
     "NUM_PROXIES": 1,
 }
 
@@ -194,6 +211,8 @@ SPECTACULAR_SETTINGS = {
         "FoodNeed": "modules.guests.models.FoodNeed",
         "Cook": "modules.kitchen.models.Cook",
         "Unit": "modules.kitchen.models.Unit",
+        "Skill": "modules.volunteers.models.Skill",
+        "Outcome": "modules.volunteers.models.Outcome",
         "StockStatus": "modules.kitchen.stock.StockStatus",
         "CountReason": "modules.kitchen.serializers.REASONS",
         "ConsentPurpose": "modules.guests.consent.Purpose",
@@ -214,6 +233,11 @@ CELERY_BEAT_SCHEDULE = {
         "task": "modules.core.tasks.publish_due_events",
         "schedule": 5.0,
         "options": {"expires": 5},
+    },
+    "forget-volunteers": {
+        "task": "modules.volunteers.tasks.forget_old_volunteers",
+        "schedule": 60 * 60.0,
+        "options": {"expires": 60 * 60},
     },
     "forget-old-events": {
         "task": "modules.core.tasks.forget_old_events",

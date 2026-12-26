@@ -1,9 +1,9 @@
+import { draftOf } from 'api';
+import { Formats } from 'ui';
 import { computed, inject, Signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { Translate } from '../beds/sentences';
-import { Formats } from '../formats';
-import { draftOf } from '../settings';
 
 /** What most pages about cases need. Call it in a field of the page. */
 export function casePage(timezone: () => string | undefined): {

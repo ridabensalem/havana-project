@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { RoomKind } from 'api';
-import { Button, Chip, Icon, Message, SectionHeading, Uncertain } from 'ui';
-import { Formats } from '../formats';
+import { Button, Chip, Formats, Icon, Message, SectionHeading, Uncertain } from 'ui';
 import { NewGuestStore } from './new-guest-store';
 import { SuggestionCards } from './suggestion-cards';
 import { bedName } from './words';

@@ -1,6 +1,6 @@
+import { Formats } from 'ui';
 import { CasePlan, GoalShown, StepShown } from 'api';
 import en from '../../i18n/en.json';
-import { Formats } from '../formats';
 import { aboutText, dayText, openedAt, stageNote, stepDate, summary } from './case-words';
 import { toForm, toSave, withoutGoal } from './plan-form';
 import { grouped } from './reminders';

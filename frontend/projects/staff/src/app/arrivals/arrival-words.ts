@@ -1,5 +1,5 @@
+import { Formats } from 'ui';
 import { insideSentence, Translate } from '../beds/sentences';
-import { Formats } from '../formats';
 import { Person } from './arrivals-store';
 
 const MINUTE = 60_000;
