@@ -1,0 +1,45 @@
+label {
+  max-width: none;
+}
+
+.row > div:first-child {
+  flex: 1 1 260px;
+}
+
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.fields > label {
+  flex: 1 1 150px;
+}
+
+.day {
+  max-width: 220px;
+}
+
+.strong {
+  color: var(--text);
+}
+
+.sum {
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1.15;
+}
+
+/* As in the approved picture. */
+.with-space {
+  flex: 1 1 150px;
+}
+
+.tick {
+  box-sizing: border-box;
+}
+
+.tick input {
+  margin: 0;
+}

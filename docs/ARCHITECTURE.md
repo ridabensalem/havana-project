@@ -153,7 +153,9 @@ All business code asks `core.clock.now()`. Never use `timezone.now()`, `datetime
 | Cold night | `GET /cold-plans/tonight`, `POST /cold-plans`, `POST /cold-plans/{id}/override`, `GET` and `POST /cold-plans/rides/{team}`, `GET`, `PUT` and `DELETE /cold-plans/extra-beds/{slug}`, `POST /cold-plans/extra-beds/{slug}/show` |
 | Outreach | `GET /outreach/tonight`, `POST /sync/actions` |
 | Outreach requests at the desk | `GET /outreach/requests`, `POST /outreach/requests/{id}/no-bed` |
-| Public | `GET /public/needs`, `GET /public/shifts`, `POST /public/pledges`, `POST /public/signups`, `GET /public/receipts/{number}` |
+| Homes | `GET` and `POST /homes`, `GET` and `PUT /homes/{id}`, `POST /homes/{id}/applications`, `POST /applications/{id}/sent`, `/answer`, `/stop` and `/tenancy`, `GET /tenancies/{id}`, `PUT /tenancies/{id}/rent-help`, `POST /follow-ups/{id}` |
+| Donations | `GET /donations`, `POST /donations/purchases`, `POST /donations/goods` |
+| Public | `GET /public/needs`, `GET /public/shifts`, `POST /public/pledges`, `POST /public/signups`, `POST /public/gifts`, `GET /public/receipts/{number}` |
 
 Signs of a bad public endpoint: it needs a login, returns an internal id, or names a protected site.
 

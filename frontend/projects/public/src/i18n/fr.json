@@ -10,7 +10,8 @@
     "shift": "Prendre un service",
     "myShifts": "Vos services, Havana Home Residence",
     "give": "Promettre quelque chose",
-    "of": "{{name}}, Havana Home Residence"
+    "of": "{{name}}, Havana Home Residence",
+    "giveMoney": "Donner de l’argent"
   },
   "menu": {
     "main": "Menu principal",
@@ -45,7 +46,9 @@
     "promiseOf": "En promettre : {{name}}",
     "none": "Rien ne manque aujourd’hui.",
     "noneHint": "Revenez voir dans quelques jours.",
-    "failed": "Nous n’avons pas pu charger cette liste."
+    "failed": "Nous n’avons pas pu charger cette liste.",
+    "also": "Vous pouvez aussi",
+    "giveMoney": "donner de l’argent"
   },
   "unit": {
     "name": {
@@ -180,16 +183,21 @@
     "number": "Numéro du reçu",
     "example": "Par exemple HH-2048",
     "show": "Voir mon don",
-    "given": "{{euros}} euros, donnés le {{day}}",
+    "given": "{{money}}, donnés le {{day}}",
     "paidFor": "Votre don a payé :",
-    "part": "{{what}}, {{euros}} euros",
+    "part": "{{what}}, {{money}}",
     "dinners": "C’est une partie d’environ {n, plural, one {{{n}} dîner} other {{{n}} dîners}}.",
     "problem": {
       "empty": "Tapez le numéro de votre reçu.",
       "not_found": "Nous ne connaissons pas ce numéro. Regardez encore votre reçu. Il commence par HH.",
       "throttled": "Vous avez essayé beaucoup de numéros. Attendez une minute et réessayez.",
       "failed": "Nous n’avons pas eu de réponse. Vérifiez votre connexion et réessayez."
-    }
+    },
+    "partOf": "Une partie de {{what}}, {{money}}",
+    "left": "{{money}} {n, plural, one {n’est pas encore utilisé} other {ne sont pas encore utilisés}}. {n, plural, one {Il servira} other {Ils serviront}} à acheter ce qui manquera ensuite.",
+    "unused": "Rien n’est encore utilisé. Il servira à acheter ce qui manquera ensuite.",
+    "brought": "{{what}}, apportés le {{day}}",
+    "stockRoom": "Ils sont allés dans notre réserve, pour qui en a besoin. Merci."
   },
   "notSent": {
     "heading": "Pas encore envoyé",
@@ -204,5 +212,36 @@
   "opening": "Un instant.",
   "failed": "Nous n’avons pas pu charger cette page.",
   "checkConnection": "Vérifiez votre connexion.",
-  "tryAgain": "Réessayer"
+  "tryAgain": "Réessayer",
+  "money": {
+    "text": "{{amount}} {n, plural, one {euro} other {euros}}"
+  },
+  "giveMoney": {
+    "heading": "Donner de l’argent",
+    "text": "Il achète ce qui manque dans notre réserve. Vous pouvez suivre ce qu’il a payé.",
+    "howMuch": "Combien ?",
+    "lentils": "Par exemple {{n}} kg de lentilles rouges",
+    "other": "Un autre montant",
+    "youChoose": "Vous choisissez",
+    "amount": "Combien, en euros ?",
+    "amountWrong": "Écrivez un montant de 1 à 5000 euros.",
+    "choose": "Choisissez un montant.",
+    "how": "Comment ça marche",
+    "pay": "Vous payez sur la page de la société de paiement. Nous ne voyons jamais votre carte.",
+    "number": "Vous recevez un numéro de reçu. Pas besoin de nom.",
+    "follow": "Tapez le numéro dans « Suivre votre don » pour voir ce qu’il a payé.",
+    "test": "Ceci est un test.",
+    "testHint": "Aucun argent ne bouge, et aucune carte n’est demandée.",
+    "send": "Donner {{money}}",
+    "only": "Donner"
+  },
+  "given": {
+    "heading": "Merci",
+    "text": "Votre don de {{money}} est arrivé.",
+    "number": "Votre numéro de reçu",
+    "keep": "Notez-le ou prenez-le en photo. Nous n’avons ni votre nom ni votre e-mail, donc nous ne pouvons pas le renvoyer.",
+    "proof": "{{money}}, donnés le {{day}} à Havana Home Residence. Ceci est un test, donc ce n’est pas une preuve pour les impôts.",
+    "follow": "Suivre ce don",
+    "print": "Imprimer le reçu"
+  }
 }

@@ -30,6 +30,13 @@ class ReportWaitSerializer(Plain):
     minutes = serializers.IntegerField(allow_null=True)
 
 
+class ReportHomesSerializer(Plain):
+    few_guests = serializers.BooleanField()
+    moved_in = serializers.IntegerField(allow_null=True)
+    still_home = serializers.IntegerField(allow_null=True)
+    days = serializers.IntegerField(allow_null=True)
+
+
 class ReportShelterSerializer(Plain):
     slug = serializers.CharField()
     name = serializers.CharField()
@@ -42,6 +49,7 @@ class ReportShelterSerializer(Plain):
     dinners = serializers.IntegerField(allow_null=True)
     columns = ReportColumnSerializer(many=True)
     wait = ReportWaitSerializer()
+    homes = ReportHomesSerializer()
 
 
 class ReportSerializer(Plain):
@@ -55,7 +63,7 @@ class ReportsView(StaffView):
 
     @extend_schema(
         operation_id="reports",
-        summary="Beds, dinners and waiting time by shelter. Small numbers are hidden",
+        summary="Beds, dinners, waiting time and homes by shelter. Small numbers are hidden",
         parameters=[ReportQuerySerializer],
         responses={200: ReportSerializer},
         tags=["reports"],

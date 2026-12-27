@@ -11,6 +11,7 @@ from modules.access.policies import AnyStaff, HasRole, actor_of
 from modules.access.selectors import (
     find_staff,
     load_actor,
+    organisation_by_slug,
     organisations,
     other_sites,
     staff_names,
@@ -36,6 +37,7 @@ __all__ = [
     "admin_sites",
     "find_staff",
     "load_actor",
+    "organisation_by_slug",
     "organisation_of",
     "organisations",
     "other_sites",

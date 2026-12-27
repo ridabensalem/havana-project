@@ -10,5 +10,6 @@ export interface Reminder {
   guest: string;
   id: string;
   kind: ReminderKind;
+  tenancy?: string | null;
   text: string;
 }

@@ -24,7 +24,10 @@
 
     <section id="needs" tabindex="-1" class="needs" [attr.aria-busy]="!needs() && !needsFailed()">
       <h2>{{ t('needs.heading') }}</h2>
-      <p class="intro">{{ t('needs.intro') }}</p>
+      <p class="intro">
+        {{ t('needs.intro') }} {{ t('needs.also') }}
+        <a routerLink="/give-money">{{ t('needs.giveMoney') }}</a>.
+      </p>
       @if (needsFailed()) {
         <hh-not-loaded [text]="t('needs.failed')" (again)="loadNeeds()" />
       } @else if (needs()?.length === 0) {
@@ -139,14 +142,39 @@
         </form>
         @if (gift(); as found) {
           <div class="result" role="status">
-            <h3>{{ t('gift.given', { euros: found.euros, day: giftDate(found) }) }}</h3>
-            <div>{{ t('gift.paidFor') }}</div>
-            <ul>
-              @for (part of found.paid_for; track $index) {
-                <li>{{ t('gift.part', part) }}</li>
+            <h3>{{ giftHeading(found) }}</h3>
+            @if (found.goods) {
+              <div>{{ t('gift.stockRoom') }}</div>
+            } @else if (!found.paid_for.length) {
+              <div>{{ t('gift.unused') }}</div>
+            } @else {
+              <div>{{ t('gift.paidFor') }}</div>
+              <ul>
+                @for (part of found.paid_for; track $index) {
+                  <li>
+                    {{
+                      t(part.whole ? 'gift.part' : 'gift.partOf', {
+                        what: part.what,
+                        money: euros(t, part.cents),
+                      })
+                    }}
+                  </li>
+                }
+              </ul>
+              @if (found.dinners) {
+                <div>{{ t('gift.dinners', { n: found.dinners }) }}</div>
               }
-            </ul>
-            <div>{{ t('gift.dinners', { n: found.dinners }) }}</div>
+              @if (found.unused_cents) {
+                <div>
+                  {{
+                    t('gift.left', {
+                      n: found.unused_cents / 100,
+                      money: euros(t, found.unused_cents),
+                    })
+                  }}
+                </div>
+              }
+            }
           </div>
         }
         @if (giftProblem(); as code) {

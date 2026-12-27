@@ -8,7 +8,8 @@ from uuid import UUID
 from django.db.models import Q
 
 from modules.access.api import SiteName
-from modules.cases.models import Case, EmergencyAccess, NoteVersion
+from modules.cases.models import Case, EmergencyAccess, Home, NoteVersion, RentHelp, Tenancy
+from modules.core import clock
 
 
 def plans_of(guest_ids: Collection[UUID], sites: Iterable[SiteName]) -> list[dict[str, Any]]:
@@ -30,14 +31,26 @@ def plans_of(guest_ids: Collection[UUID], sites: Iterable[SiteName]) -> list[dic
                 }
                 for goal in case.goal_set.order_by("area").prefetch_related("tasks")
             ],
+            "homes": [
+                {
+                    "address": row.home.address,
+                    "starts_on": row.starts_on,
+                    "ended_on": row.ended_on,
+                    "rent_cents": row.rent_cents,
+                    "help": list(row.renthelp_set.order_by("from_on").values("cents", "until")),
+                }
+                for row in case.tenancy_set.order_by("starts_on").select_related("home")
+            ],
         }
         for case in cases
     ]
 
 
 def closed_before(organisation_id: UUID | str, moment: datetime) -> dict[UUID, UUID]:
-    """Case and guest."""
+    """Case and guest. While we still pay rent help, the case stays."""
     cases = Case.objects.filter(organisation_id=organisation_id, closed_at__lt=moment)
+    helped = RentHelp.objects.filter(until__gte=clock.now().date())
+    cases = cases.exclude(pk__in=helped.values("case_id"))
     return dict(cases.values_list("pk", "guest_id"))
 
 
@@ -56,4 +69,7 @@ def helped_since(organisation_id: UUID | str, moment: datetime) -> set[UUID]:
 def forget(case_ids: Collection[UUID]) -> None:
     """The case with its plan, notes, referrals and papers, and who opened it with a reason."""
     EmergencyAccess.objects.filter(case_id__in=case_ids).delete()
+    # Someone lives there. Without the case nobody would know, and we would offer the home again.
+    lived_in = Tenancy.objects.filter(case_id__in=case_ids, ended_on=None).values("home_id")
+    Home.objects.filter(pk__in=lived_in, gone_at=None).update(gone_at=clock.now())
     Case.objects.filter(pk__in=case_ids).delete()

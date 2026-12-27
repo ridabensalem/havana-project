@@ -24,7 +24,12 @@ export default defineConfig({
     { name: 'admin', testMatch: 'admin.spec.ts', dependencies: ['public-site'] },
     { name: 'outreach', testMatch: 'outreach.spec.ts', dependencies: ['admin'] },
     { name: 'cold-night', testMatch: 'cold-night.spec.ts', dependencies: ['outreach'] },
-    { name: 'languages', testMatch: 'languages.spec.ts', dependencies: ['cold-night'] },
+    {
+      name: 'homes-and-gifts',
+      testMatch: 'homes-and-gifts.spec.ts',
+      dependencies: ['cold-night'],
+    },
+    { name: 'languages', testMatch: 'languages.spec.ts', dependencies: ['homes-and-gifts'] },
   ],
   use: {
     baseURL: process.env['APP_URL'] ?? 'http://localhost:8080',

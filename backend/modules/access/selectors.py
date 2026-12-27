@@ -46,6 +46,10 @@ def organisations() -> dict[str, tuple[SiteName, ...]]:
     return found
 
 
+def organisation_by_slug(slug: str) -> UUID | None:
+    return Organisation.objects.filter(slug=slug).values_list("pk", flat=True).first()
+
+
 def load_actor(user: StaffUser) -> Actor:
     """Read a person's roles. The system asks, because we do not know their rights yet."""
     now = clock.now()

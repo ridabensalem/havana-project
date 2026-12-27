@@ -11,6 +11,7 @@ from uuid import UUID
 
 from django.db.models import Sum
 from django.http import Http404
+from django.utils.text import slugify
 
 from modules.access.api import Actor, SiteName
 from modules.core import clock
@@ -99,6 +100,19 @@ def deliver(actor: Actor, site: SiteName, body: Mapping[str, Any]) -> StockMovem
         staff_id=actor.staff_id,
         came_from=body["came_from"],
     )
+
+
+def put_on_shelf(actor: Actor, site: SiteName, code: str, amount: int) -> None:
+    """A gift of something this shelter counts, so that we stop asking for it.
+
+    Food is not counted here. It needs a use-by date, and the kitchen writes that down.
+    """
+    items = Item.objects.filter(site_id=site.id).exclude(public_place=None)
+    item = next((row for row in items if slugify(row.name) == code), None)
+    if item is None or item.batches.exclude(use_by=None).exists() or not item.batches.exists():
+        return
+    form = {"item": item.pk, "code": "", "use_by": None, "amount": amount, "came_from": ""}
+    deliver(actor, site, form)
 
 
 def take_back(actor: Actor, site_ids: Collection[str], delivery_id: UUID) -> None:

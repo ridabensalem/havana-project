@@ -23,6 +23,21 @@ class Area(models.TextChoices):
     HOUSING = "housing"
 
 
+class After(models.TextChoices):
+    """When the team looks how it goes in the new home."""
+
+    WEEK = "week"
+    MONTH_1 = "month1"
+    MONTH_3 = "month3"
+    MONTH_6 = "month6"
+
+
+class AtHome(models.TextChoices):
+    HOME = "home"
+    NEEDS_HELP = "needs_help"
+    MOVED_OUT = "moved_out"
+
+
 class Answer(models.TextChoices):
     NONE = "none"
     YES = "yes"
@@ -160,4 +175,98 @@ class NoticeSeen(Row):
     class Meta:
         constraints: ClassVar = [
             models.UniqueConstraint(fields=["access", "staff"], name="seen_once")
+        ]
+
+
+class Home(Row):
+    """A home to rent. Every case worker of the organisation sees it, the public never does."""
+
+    organisation = models.ForeignKey("access.Organisation", on_delete=models.PROTECT)
+    address = models.CharField(max_length=120)
+    people = models.PositiveSmallIntegerField()
+    # 0 is the ground floor.
+    floor = models.PositiveSmallIntegerField()
+    # No stairs, or there is a lift.
+    step_free = models.BooleanField()
+    heating = models.BooleanField()
+    rent_cents = models.PositiveIntegerField()
+    free_from = models.DateField()
+    landlord = models.CharField(max_length=120)
+    added_by = models.ForeignKey("access.StaffUser", on_delete=models.PROTECT, related_name="+")
+    # Someone else rents it now.
+    gone_at = models.DateTimeField(null=True, blank=True)
+
+
+class Application(PartOfCase):
+    """One guest and one home: a visit, then an application, then an answer."""
+
+    home = models.ForeignKey(Home, on_delete=models.PROTECT)
+    # The visit is a step of the plan. The day is written there and nowhere else.
+    visit = models.OneToOneField(
+        Task, on_delete=models.SET_NULL, null=True, related_name="for_home"
+    )
+    sent_on = models.DateField(null=True, blank=True)
+    answer = models.CharField(max_length=10, choices=Answer.choices, default=Answer.NONE)
+    answered_on = models.DateField(null=True, blank=True)
+    stopped_on = models.DateField(null=True, blank=True)
+
+    class Meta:
+        constraints: ClassVar = [
+            models.UniqueConstraint(
+                fields=["case", "home"],
+                condition=Q(stopped_on=None) & ~Q(answer="no"),
+                name="one_open_application_per_home",
+            )
+        ]
+
+
+class Tenancy(PartOfCase):
+    """A guest lives in a home. The database accepts it only after a yes from the landlord."""
+
+    home = models.ForeignKey(Home, on_delete=models.PROTECT)
+    application = models.OneToOneField(Application, on_delete=models.CASCADE)
+    starts_on = models.DateField()
+    ended_on = models.DateField(null=True, blank=True)
+    rent_cents = models.PositiveIntegerField()
+    # The Welcome Home kit.
+    bedding = models.BooleanField(default=False)
+    cooking = models.BooleanField(default=False)
+    contact = models.BooleanField(default=False)
+
+    class Meta:
+        constraints: ClassVar = [
+            models.UniqueConstraint(
+                fields=["home"], condition=Q(ended_on=None), name="one_household_per_home"
+            ),
+            models.UniqueConstraint(
+                fields=["case"], condition=Q(ended_on=None), name="one_home_per_case"
+            ),
+        ]
+
+
+class RentHelp(PartOfCase):
+    """What we pay each month. A change adds a row, so what was paid before stays true."""
+
+    tenancy = models.ForeignKey(Tenancy, on_delete=models.CASCADE)
+    from_on = models.DateField()
+    cents = models.PositiveIntegerField()
+    until = models.DateField()
+
+
+class FollowUp(PartOfCase):
+    """A visit after moving in."""
+
+    tenancy = models.ForeignKey(Tenancy, on_delete=models.CASCADE)
+    after = models.CharField(max_length=10, choices=After.choices)
+    planned_on = models.DateField()
+    visited_on = models.DateField(null=True, blank=True)
+    visited_by = models.ForeignKey(
+        "access.StaffUser", on_delete=models.PROTECT, null=True, related_name="+"
+    )
+    result = models.CharField(max_length=20, choices=AtHome.choices, blank=True)
+    note = models.CharField(max_length=500, blank=True)
+
+    class Meta:
+        constraints: ClassVar = [
+            models.UniqueConstraint(fields=["tenancy", "after"], name="each_follow_up_once")
         ]

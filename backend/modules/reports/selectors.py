@@ -3,15 +3,18 @@
 from datetime import date, timedelta
 from statistics import mean, median
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from modules.access.api import Actor, Role, SiteName
 from modules.beds import api as beds
+from modules.cases import api as cases
 from modules.core import clock, rls
 from modules.kitchen import api as kitchen
 
 READERS = (Role.SHELTER_MANAGER, Role.ORGANISATION_ADMIN, Role.AUDITOR)
 PERIODS = (7, 30, 90)
 WEEK = 7
+YEAR = timedelta(days=365)
 # Fewer guests than this are hidden. See docs/decisions/0012-reports-and-records.md.
 ENOUGH_GUESTS = 5
 
@@ -41,6 +44,21 @@ def _wait(minutes: list[int]) -> dict[str, Any]:
         return {"few_guests": True, "guests": None, "minutes": None}
     usual = round(median(minutes)) if minutes else None
     return {"few_guests": False, "guests": len(minutes), "minutes": usual}
+
+
+def _homes(site: SiteName, today: date) -> dict[str, Any]:
+    """Guests who moved into a home in the last 12 months."""
+    found = cases.housed(site.id, today - YEAR, today)
+    moved_in, still = len(found), sum(item.still_home for item in found)
+    if _few(moved_in):
+        return {"few_guests": True, "moved_in": None, "still_home": None, "days": None}
+    return {
+        "few_guests": False,
+        "moved_in": moved_in,
+        # Both numbers together would show how many are not there.
+        "still_home": None if _few(still) or _few(moved_in - still) else still,
+        "days": round(median(item.days for item in found)) if found else None,
+    }
 
 
 def _shelter(site: SiteName, all_beds: int, period: int) -> dict[str, Any]:
@@ -76,6 +94,7 @@ def _shelter(site: SiteName, all_beds: int, period: int) -> dict[str, Any]:
         "percent": round(100 * taken / all_beds) if complete and all_beds else None,
         "dinners": sum(dinners.values()) if complete else None,
         "columns": columns,
+        "homes": _homes(site, clock.now().astimezone(ZoneInfo(site.timezone)).date()),
         "wait": _wait([wait for night in nights.values() for wait in night.waits]),
     }
 

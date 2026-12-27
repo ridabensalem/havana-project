@@ -1,12 +1,14 @@
 """Requirement R1. A number that could point at one guest is hidden, also from arithmetic."""
 
 from datetime import datetime, time, timedelta
+from typing import ClassVar
 
 import pytest
 from django.db.backends.postgresql.psycopg_any import DateTimeTZRange
 
 from modules.access.models import Role
 from modules.beds.models import Allocation, NightCount, WaitlistEntry
+from modules.cases.models import Application, Case, Home, Tenancy
 from modules.core import clock, rls
 from modules.guests.models import Guest
 from modules.kitchen.models import MealPlan
@@ -162,3 +164,85 @@ def test_a_deleted_night_count_is_used_instead_of_rows(world, nights, evening):
             site=world.here, night=evening.date() - timedelta(days=1), beds=9, people=9, waits=[]
         )
     assert taken(one(world))[-1] == 9
+
+
+@pytest.fixture
+def move_in(world, evening):
+    """Guests with a case plan who moved into a home so many days ago."""
+    worker = world.staff(Role.CASE_WORKER)
+
+    def move(ago, *, site=None, ended_ago=None, plan_days=30):
+        site = site or world.here
+        starts = evening.date() - timedelta(days=ago)
+        guest = world.guest(f"Moved {ago}", site=site, waiting=False)
+        with rls.system():
+            home = Home.objects.create(
+                organisation=world.ours, address="Invented Lane 1", people=1, floor=0,
+                step_free=True, heating=True, rent_cents=48_000, free_from=starts,
+                landlord="Invented Homes", added_by=worker,
+            )  # fmt: skip
+            case = Case.objects.create(
+                organisation=world.ours,
+                site=site,
+                guest=guest,
+                started_at=evening - timedelta(days=ago + plan_days),
+            )
+            row = Application.objects.create(
+                case=case, home=home, sent_on=starts, answer="yes", answered_on=starts
+            )
+            Tenancy.objects.create(
+                case=case, home=home, application=row, starts_on=starts, rent_cents=48_000,
+                ended_on=None if ended_ago is None else evening.date() - timedelta(days=ended_ago),
+            )  # fmt: skip
+
+    return move
+
+
+class TestHomes:
+    HIDDEN: ClassVar = {"few_guests": True, "moved_in": None, "still_home": None, "days": None}
+
+    def test_who_moved_in_and_who_is_still_home(self, world, move_in):
+        for days in (20, 40, 60, 74, 80, 90, 100):
+            move_in(200, plan_days=days)
+        for _ in range(4):
+            move_in(30, plan_days=74)
+        move_in(300, ended_ago=250, plan_days=74)
+        assert one(world)["homes"] == {
+            "few_guests": False, "moved_in": 12, "still_home": 7, "days": 74,
+        }  # fmt: skip
+
+    def test_five_are_shown_and_four_are_hidden(self, world, move_in):
+        for _ in range(4):
+            move_in(30)
+        assert one(world)["homes"] == self.HIDDEN
+        move_in(30)
+        assert one(world)["homes"]["moved_in"] == 5
+
+    @pytest.mark.parametrize(("still", "others"), [(3, 6), (6, 3)])
+    def test_no_rest_of_a_few_guests_can_be_worked_out(self, world, move_in, still, others):
+        for _ in range(still):
+            move_in(200)
+        for _ in range(others):
+            move_in(30)
+        found = one(world)["homes"]
+        assert (found["moved_in"], found["still_home"]) == (9, None)
+
+    def test_everyone_or_nobody_points_at_nobody(self, world, move_in):
+        for _ in range(5):
+            move_in(200)
+        assert one(world)["homes"]["still_home"] == 5
+        for _ in range(5):
+            move_in(30, site=world.there)
+        assert one(world, "there")["homes"]["still_home"] == 0
+
+    def test_only_the_last_12_months_and_nobody_who_moves_later(self, world, move_in):
+        move_in(400)
+        move_in(-3)
+        assert one(world)["homes"] == {
+            "few_guests": False, "moved_in": 0, "still_home": 0, "days": None,
+        }  # fmt: skip
+
+    def test_a_home_counts_for_the_shelter_of_the_case_plan(self, world, move_in):
+        for _ in range(5):
+            move_in(30, site=world.there)
+        assert one(world)["homes"]["moved_in"] == 0

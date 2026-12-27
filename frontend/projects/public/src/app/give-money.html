@@ -1,0 +1,105 @@
+<ng-container *transloco="let t">
+  @if (done(); as done) {
+    <hh-site-page
+      [back]="{ to: 'needs', label: t('needs.heading') }"
+      [heading]="t('given.heading')"
+      [text]="t('given.text', { money: euros(t, done.cents) })"
+    >
+      <section class="card">
+        <h2>{{ t('given.number') }}</h2>
+        <div class="number">{{ done.number }}</div>
+        <p>{{ t('given.keep') }}</p>
+        <p>{{ proof(done) }}</p>
+        <div class="actions">
+          <a hhButton="primary" routerLink="/" fragment="receipt" [state]="{ gift: done.number }">{{
+            t('given.follow')
+          }}</a>
+          <button type="button" hhButton="secondary" (click)="print()">
+            {{ t('given.print') }}
+          </button>
+        </div>
+      </section>
+    </hh-site-page>
+  } @else {
+    <hh-site-page
+      [back]="{ to: 'needs', label: t('needs.heading') }"
+      [heading]="t('giveMoney.heading')"
+      [text]="t('giveMoney.text')"
+    >
+      <form class="card" novalidate (submit)="$event.preventDefault(); give()">
+        <h2 id="how-much">{{ t('giveMoney.howMuch') }}</h2>
+        <div class="amounts" role="group" aria-labelledby="how-much">
+          @for (one of amounts; track one.cents) {
+            <button
+              type="button"
+              hhChoice="compact"
+              [pressed]="chosen() === one.cents"
+              (click)="choose(one.cents)"
+            >
+              <strong>{{ euros(t, one.cents) }}</strong><br /><span>{{
+                t('giveMoney.lentils', { n: one.lentils })
+              }}</span>
+            </button>
+          }
+          <button
+            type="button"
+            hhChoice="compact"
+            [pressed]="chosen() === 'other'"
+            (click)="choose('other')"
+          >
+            <strong>{{ t('giveMoney.other') }}</strong><br /><span>{{
+              t('giveMoney.youChoose')
+            }}</span>
+          </button>
+        </div>
+        @if (wrong() === 'choose') {
+          <span class="wrong" role="alert">{{ t('giveMoney.choose') }}</span>
+        }
+        @if (chosen() === 'other') {
+          <label hhField class="short"
+            >{{ t('giveMoney.amount')
+            }}<input
+              hhInput
+              id="amount"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              maxlength="7"
+              [readonly]="sending.busy()"
+              [attr.aria-invalid]="wrong() === 'amount' || null"
+              [value]="other()"
+              (typed)="other.set($event)"
+            />
+            @if (wrong() === 'amount') {
+              <span class="wrong">{{ t('giveMoney.amountWrong') }}</span>
+            }
+          </label>
+        }
+        <div>
+          <h2>{{ t('giveMoney.how') }}</h2>
+          <ol>
+            <li>{{ t('giveMoney.pay') }}</li>
+            <li>{{ t('giveMoney.number') }}</li>
+            <li>{{ t('giveMoney.follow') }}</li>
+          </ol>
+        </div>
+        <p>
+          <strong>{{ t('giveMoney.test') }}</strong> {{ t('giveMoney.testHint') }}
+        </p>
+        @if (sending.unanswered()) {
+          <hh-uncertain [heading]="t('notSent.heading')">{{ t('notSent.text') }}</hh-uncertain>
+        }
+        @if (sending.problem(); as code) {
+          <hh-message kind="problem" icon="warning">{{
+            t('problem.' + (code === 'throttled' ? code : 'other'))
+          }}</hh-message>
+        }
+        <div class="actions">
+          <button type="submit" hhButton="primary" [attr.aria-disabled]="sending.busy() || null">
+            {{ cents() ? t('giveMoney.send', { money: euros(t, cents()) }) : t('giveMoney.only') }}
+          </button>
+        </div>
+      </form>
+    </hh-site-page>
+  }
+</ng-container>

@@ -33,6 +33,14 @@ These are the approved screens. Follow them exactly.
 | `cold-night-turned-away`, `-closed-early`, `-no-plan` | the same page in other states | Manager | 15 |
 | `cold-night-ride` | `/staff/tonight/ride` | Manager | 15 |
 | `cold-night-extra-beds` | `/staff/tonight/extra-beds` | Manager | 15 |
+| `homes`, `home-add` | `/staff/homes`, `/staff/homes/new` | Case worker | 16 |
+| `home`, `home-visit`, `home-answer` | `/staff/homes/:id` in three states | Case worker | 16 |
+| `home-move-in` | `/staff/homes/:id/move-in/:application` | Case worker | 16 |
+| `home-tenancy` | `/staff/homes/lived-in/:id` | Case worker | 16 |
+| `reports-homes` | `/staff/reports` when guests moved in | Manager | 16 |
+| `donations`, `donation-goods` | `/staff/donations`, `/staff/donations/new` | Manager | 16 |
+| `give-money`, `give-money-done` | `/give-money` | Public | 16 |
+| `gift-partly`, `gift-goods` | `/` with other gifts | Public | 16 |
 
 ## The idea
 

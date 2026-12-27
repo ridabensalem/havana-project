@@ -61,7 +61,16 @@ describe('Staff app', () => {
     [
       'shelter_manager',
       '/tonight',
-      ['Tonight', 'Beds', 'Arrivals', 'Kitchen', 'Volunteers', 'Reports', 'Guest’s data'],
+      [
+        'Tonight',
+        'Beds',
+        'Arrivals',
+        'Kitchen',
+        'Volunteers',
+        'Donations',
+        'Reports',
+        'Guest’s data',
+      ],
     ],
     ['organisation_admin', '/reports', ['Reports', 'Staff', 'Shelters', 'Keeping records']],
     ['auditor', '/audit', ['Audit trail', 'Reports']],

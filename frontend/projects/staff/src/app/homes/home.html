@@ -1,0 +1,220 @@
+<ng-container *transloco="let t">
+  @if (page.data(); as data) {
+    <hh-case-heading
+      [back]="{ to: '/homes', label: t('homes.heading') }"
+      [heading]="data.address"
+      [text]="about()"
+    />
+    <div class="columns">
+      <div class="wide">
+        @if (answering(); as one) {
+          <section hhCard>
+            <h2 hhSectionHeading tabindex="-1" id="who">
+              <bdi>{{ one.guest }}</bdi>
+            </h2>
+            <p class="small">{{ visitText(one) }}</p>
+            <h2 hhSectionHeading id="said">{{ t('homes.whatSaid') }}</h2>
+            <div class="choices" role="group" aria-labelledby="said">
+              <button
+                type="button"
+                hhChoice="compact"
+                [pressed]="yes() === true"
+                (click)="yes.set(true)"
+              >
+                <strong>{{ t('homes.yes') }}</strong><br /><span>{{
+                  t('homes.yesHint', { name: one.guest })
+                }}</span>
+              </button>
+              <button
+                type="button"
+                hhChoice="compact"
+                [pressed]="yes() === false"
+                (click)="yes.set(false)"
+              >
+                <strong>{{ t('homes.no') }}</strong><br /><span>{{
+                  t('homes.noHint', { name: one.guest })
+                }}</span>
+              </button>
+            </div>
+            @if (wrong() === 'answer') {
+              <span class="wrong" role="alert">{{ t('homes.missing.answer') }}</span>
+            }
+            <ng-container [ngTemplateOutlet]="state" />
+            <div class="actions">
+              <button
+                type="button"
+                hhButton="primary"
+                [attr.aria-disabled]="sending.busy() || null"
+                (click)="answer(one)"
+              >
+                {{ t('homes.saveAnswer') }}
+              </button>
+              <button
+                type="button"
+                hhButton="secondary"
+                [attr.aria-disabled]="sending.busy() || null"
+                (click)="leave()"
+              >
+                {{ t('cases.cancel') }}
+              </button>
+            </div>
+          </section>
+        } @else {
+          <section hhCard>
+            <h2 hhSectionHeading tabindex="-1" id="applies">{{ t('homes.whoApplies') }}</h2>
+            @if (data.taken) {
+              <hh-message kind="note" icon="home">{{ t('homes.taken') }}</hh-message>
+            }
+            @if (said()) {
+              <p role="status">{{ said() }}</p>
+            }
+            @for (one of data.applications; track one.id) {
+              <div class="row">
+                <div>
+                  <strong
+                    ><bdi>{{ one.guest }}</bdi></strong
+                  >
+                  <div class="muted">{{ howFar(tools.t, formats(), one) }}</div>
+                </div>
+                <div class="actions">
+                  @if (one.answer === 'yes') {
+                    <a hhButton="primary" [routerLink]="['/homes', data.id, 'move-in', one.id]">{{
+                      t('moveIn.heading', { name: one.guest })
+                    }}</a>
+                  } @else if (one.sent_on) {
+                    <button
+                      type="button"
+                      hhButton="primary"
+                      [attr.aria-disabled]="sending.busy() || null"
+                      [attr.aria-label]="t('homes.answerWhat', { name: one.guest })"
+                      (click)="answerFor(one)"
+                    >
+                      {{ t('homes.answer') }}
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      hhButton="primary"
+                      [attr.aria-disabled]="sending.busy() || null"
+                      [attr.aria-label]="t('homes.sentWhat', { name: one.guest })"
+                      (click)="wasSent(one)"
+                    >
+                      {{ t('homes.sent') }}
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    hhButton="secondary"
+                    [attr.aria-disabled]="sending.busy() || null"
+                    [attr.aria-label]="t('homes.stopWhat', { name: one.guest })"
+                    (click)="stop(one)"
+                  >
+                    {{ t('homes.stop') }}
+                  </button>
+                </div>
+              </div>
+            }
+            @for (one of data.others; track $index) {
+              <div class="row">
+                <div>
+                  <strong>{{ t('homes.otherTeam') }}</strong>
+                  <div class="muted">
+                    {{
+                      one.sent_on
+                        ? t('homes.otherSent', { day: formats().date(one.sent_on) })
+                        : t('homes.otherVisits')
+                    }}
+                  </div>
+                </div>
+              </div>
+            }
+            @if (!data.applications.length && !data.others.length) {
+              <p class="small">{{ t('homes.nobody') }}</p>
+            }
+            <ng-container [ngTemplateOutlet]="state" />
+          </section>
+          @if (!data.taken) {
+            <section hhCard>
+              <h2 hhSectionHeading id="plan">{{ t('homes.planVisit') }}</h2>
+              @if (data.guests.length) {
+                <div class="choices" role="group" aria-labelledby="plan">
+                  @for (guest of data.guests; track guest.case) {
+                    <button
+                      type="button"
+                      hhChoice="compact"
+                      [pressed]="case() === guest.case"
+                      (click)="case.set(guest.case)"
+                    >
+                      <strong
+                        ><bdi>{{ guest.guest }}</bdi></strong
+                      ><br /><span>{{ t('homes.visitsOther', { n: guest.elsewhere }) }}</span>
+                    </button>
+                  }
+                </div>
+                @if (wrong() === 'guest') {
+                  <span class="wrong" role="alert">{{ t('homes.missing.guest') }}</span>
+                }
+                <label hhField class="day with-space"
+                  >{{ t('homes.whichDay')
+                  }}<input
+                    hhInput
+                    id="day"
+                    type="date"
+                    [min]="data.today"
+                    [readonly]="sending.busy()"
+                    [attr.aria-invalid]="wrong() === 'day' || null"
+                    [value]="day()"
+                    (typed)="day.set($event)"
+                  />
+                  @if (wrong() === 'day') {
+                    <span class="wrong">{{ t('homes.missing.day') }}</span>
+                  }
+                </label>
+                <p class="small">{{ t('homes.ownOnly') }}</p>
+                <div class="actions">
+                  <button
+                    type="button"
+                    hhButton="primary"
+                    [attr.aria-disabled]="sending.busy() || null"
+                    (click)="plan(data)"
+                  >
+                    {{ t('homes.planThis') }}
+                  </button>
+                </div>
+              } @else {
+                <p class="small">
+                  {{ t(data.applications.length ? 'homes.allVisit' : 'homes.nobodyLooks') }}
+                </p>
+              }
+            </section>
+          }
+        }
+      </div>
+      <aside>
+        <hh-about-home [home]="data" />
+        @if (!answering()) {
+          <section hhCard>
+            <h2 hhSectionHeading>{{ t('homes.decides') }}</h2>
+            <p class="small">{{ t('homes.decidesHint') }}</p>
+          </section>
+        }
+      </aside>
+    </div>
+  } @else {
+    <hh-not-loaded
+      what="page"
+      [back]="false"
+      [heading]="t('homes.about')"
+      [failed]="page.failed()"
+      (again)="page.open()"
+    />
+  }
+  <ng-template #state>
+    @if (sending.unanswered()) {
+      <hh-uncertain [heading]="t('cases.notSavedYet')">{{ t('cases.notSavedHint') }}</hh-uncertain>
+    }
+    @if (sending.problem(); as code) {
+      <hh-message kind="problem" icon="warning">{{ t(homeProblem(code)) }}</hh-message>
+    }
+  </ng-template>
+</ng-container>

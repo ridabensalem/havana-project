@@ -1,6 +1,6 @@
 import { DOCUMENT, inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
-import { PublicNeed, PublicShift, Unit } from 'api';
+import { Goods, PublicNeed, PublicShift, Unit } from 'api';
 import { Formats } from 'ui';
 
 export type Translate = (key: string, values?: object) => string;
@@ -48,6 +48,18 @@ export function amount(t: Translate, n: number, unit: Unit): string {
 export function neededText(t: Translate, need: PublicNeed): string {
   const needed = amount(t, need.needed, need.unit);
   return t('needs.text', { needed, promised: need.promised });
+}
+
+/** "25 euros" */
+export function euros(t: Translate, cents: number): string {
+  const amount = new Formats(t('code'), 'UTC').money(cents);
+  return t('money.text', { n: cents / 100, amount });
+}
+
+/** "5 blankets" or "5 kg of red lentils" */
+export function goodsText(t: Translate, goods: Goods): string {
+  const key = goods.unit === 'pieces' ? 'promise.counted' : 'promise.measured';
+  return t(key, { amount: amount(t, goods.amount, goods.unit), name: inSentence(goods.what) });
 }
 
 /** "blankets", for the middle of a sentence. */

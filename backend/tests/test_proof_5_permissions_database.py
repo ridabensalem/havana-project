@@ -57,6 +57,11 @@ READS = {
     "cases.Paper": NOBODY,
     "cases.EmergencyAccess": {MANAGER},
     "cases.NoticeSeen": NOBODY,
+    "cases.Home": {Role.CASE_WORKER},
+    "cases.Application": NOBODY,
+    "cases.Tenancy": NOBODY,
+    "cases.RentHelp": NOBODY,
+    "cases.FollowUp": NOBODY,
     "outreach.ColdPlan": EVERYONE,
     "outreach.Team": {OUTREACH, MANAGER},
     "outreach.Trip": {MANAGER},
@@ -77,7 +82,9 @@ READS = {
     "volunteers.Signup": {MANAGER},
     "volunteers.Link": NOBODY,
     "donations.Pledge": NOBODY,
-    "donations.Receipt": NOBODY,
+    "donations.Receipt": {MANAGER},
+    "donations.Purchase": {MANAGER},
+    "donations.Share": {MANAGER},
     "records.KeepingRules": {ADMIN},
 }
 # Signing in needs it before anyone has a role, so row-level security cannot guard it. The API
@@ -86,11 +93,14 @@ OPEN = {"access.StaffUser"}
 CASES = {name for name in READS if name.startswith("cases.")} - {
     "cases.EmergencyAccess",
     "cases.NoticeSeen",
+    "cases.Home",
 }
 # Everyone in the organisation, or the shelter itself, by design.
 SHARED = {
     "access.Organisation",
     *("outreach.ColdPlan", "outreach.Forecast", "outreach.Team"),
+    # Homes to rent and gifts belong to the organisation. They name no guest.
+    *("cases.Home", "donations.Receipt", "donations.Purchase", "donations.Share"),
     # A cold night belongs to all shelters together.
     *("outreach.Contact", "outreach.Trip", "outreach.NightResult"),
 }
@@ -161,6 +171,18 @@ def filled(world):
             have_bed=1, on_the_way=0, turned_away=0, counted_at=now,
         )  # fmt: skip
         add("records.KeepingRules", organisation=site.organisation)
+        applied = models()["cases.Application"].objects.filter(case=case).first()
+        applied = applied or add(
+            "cases.Application", case=case, home=models()["cases.Home"].objects.first()
+        )
+        applied.answer = "yes"
+        applied.save()
+        lives = add(
+            "cases.Tenancy", case=case, home=applied.home, application=applied,
+            starts_on=now.date(), rent_cents=1,
+        )  # fmt: skip
+        add("cases.RentHelp", case=case, tenancy=lives, from_on=now, cents=1, until=now)
+        add("cases.FollowUp", case=case, tenancy=lives, after="week", planned_on=now)
     world.demo, world.demo_team_member = site, staff
     return world
 

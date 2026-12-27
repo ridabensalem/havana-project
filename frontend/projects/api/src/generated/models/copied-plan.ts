@@ -3,8 +3,10 @@
 
 import { CaseStage } from '../models/case-stage';
 import { CopiedGoal } from '../models/copied-goal';
+import { CopiedHome } from '../models/copied-home';
 export interface CopiedPlan {
   goals: Array<CopiedGoal>;
+  homes: Array<CopiedHome>;
   site: string;
   stage: CaseStage;
   started_at: string;

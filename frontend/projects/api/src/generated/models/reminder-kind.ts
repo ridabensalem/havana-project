@@ -5,6 +5,7 @@
 /**
  * * `step` - step
  * * `referral` - referral
+ * * `at_home` - at_home
  */
-export type ReminderKind = 'step' | 'referral';
+export type ReminderKind = 'step' | 'referral' | 'at_home';
 

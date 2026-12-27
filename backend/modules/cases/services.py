@@ -16,7 +16,7 @@ from django.http import Http404
 
 from modules.access.api import Actor, Role, SiteName, record, staff_with_role
 from modules.beds import api as beds
-from modules.cases import selectors
+from modules.cases import homes, selectors
 from modules.cases.models import (
     Case,
     EmergencyAccess,
@@ -93,7 +93,7 @@ def change_plan(actor: Actor, case: Case, form: Mapping[str, Any]) -> None:
     case = _lock(case)
     if case.version != form["version"]:
         raise ApiError("changed_meanwhile", "This changed. Look again.", status=409)
-    case.stage, case.version = Stage(form["stage"]), case.version + 1
+    case.stage, case.version = Stage(homes.keeps_home(case, form["stage"])), case.version + 1
     is_done = case.stage == Stage.STILL_HOME
     case.closed_at = (case.closed_at or clock.now()) if is_done else None
     case.save(update_fields=["stage", "version", "closed_at"])

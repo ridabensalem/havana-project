@@ -137,6 +137,18 @@ class Wanted:
     missing: int
 
 
+@dataclass(frozen=True)
+class PublicItem:
+    name: str
+    unit: str
+
+
+def public_items() -> dict[str, PublicItem]:
+    """Things that the public site may ask for. Only the system may ask this."""
+    rows = Item.objects.exclude(public_place=None).order_by("name", "pk")
+    return {slugify(item.name): PublicItem(item.name, item.unit) for item in rows}
+
+
 def wanted() -> list[Wanted]:
     """What to ask the public for, added up over all shelters. Only the system may ask this."""
     found: dict[str, Wanted] = {}

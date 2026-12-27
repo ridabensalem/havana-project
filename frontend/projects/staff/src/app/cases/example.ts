@@ -58,6 +58,7 @@ function ada(plan: CasePlan): CasePlan {
     text,
     due,
     done_on,
+    home: false,
   });
   const steps = {
     papers: [step('a', 'Write to the office', null, '2026-12-22')],

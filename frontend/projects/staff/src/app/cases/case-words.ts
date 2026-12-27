@@ -39,12 +39,9 @@ export function aboutText(t: Translate, formats: Formats, plan: CasePlan): strin
   return parts.join('. ') + '.';
 }
 
-/** What staff type for a visit, in any language of this app. The reader may use another one. */
-const VISIT = /^(visit|زيارة|زور|نزور)/i;
-
-/** Only steps that say so are visits. Another step about housing is not one. */
+/** Only visits to a home that we know. Another step about housing is not one. */
 function visits(goal: GoalShown | undefined): number {
-  const isVisit = (step: StepShown) => !step.done_on && step.due && VISIT.test(step.text.trim());
+  const isVisit = (step: StepShown) => !step.done_on && step.home;
   return goal?.steps.filter(isVisit).length ?? 0;
 }
 

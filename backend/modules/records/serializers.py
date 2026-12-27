@@ -93,11 +93,25 @@ class CopiedGoalSerializer(Plain):
     steps = CopiedStepSerializer(many=True)
 
 
+class CopiedHelpSerializer(Plain):
+    cents = serializers.IntegerField()
+    until = serializers.DateField()
+
+
+class CopiedHomeSerializer(Plain):
+    address = serializers.CharField()
+    starts_on = serializers.DateField()
+    ended_on = serializers.DateField(allow_null=True)
+    rent_cents = serializers.IntegerField()
+    help = CopiedHelpSerializer(many=True)
+
+
 class CopiedPlanSerializer(Plain):
     site = serializers.CharField()
     started_at = serializers.DateTimeField()
     stage = serializers.ChoiceField(choices=Stage.choices)
     goals = CopiedGoalSerializer(many=True)
+    homes = CopiedHomeSerializer(many=True)
 
 
 class CopiedMeetingSerializer(Plain):

@@ -134,6 +134,54 @@ const READY: Partial<Record<string, Routes>> = {
       loadComponent: () => import('./cold-night/extra-beds').then((m) => m.ExtraBedsPage),
     },
   ],
+  homes: [
+    {
+      path: '',
+      resolve: { demo: isDraftInDemo },
+      loadComponent: () => import('./homes/homes').then((m) => m.HomesPage),
+    },
+    {
+      path: 'new',
+      title: title('homes.add'),
+      loadComponent: () => import('./homes/home-form').then((m) => m.HomeFormPage),
+    },
+    {
+      path: 'lived-in/:tenancy',
+      title: title('atHome.title'),
+      resolve: { demo: isDraftInDemo },
+      loadComponent: () => import('./homes/at-home').then((m) => m.AtHomePage),
+    },
+    {
+      path: ':home',
+      title: title('homes.about'),
+      resolve: { demo: isDraftInDemo },
+      loadComponent: () => import('./homes/home').then((m) => m.HomePageView),
+    },
+    {
+      path: ':home/change',
+      title: title('homeForm.change'),
+      loadComponent: () => import('./homes/home-form').then((m) => m.HomeFormPage),
+    },
+    {
+      path: ':home/move-in/:application',
+      title: title('moveIn.title'),
+      resolve: { demo: isDraftInDemo },
+      loadComponent: () => import('./homes/move-in').then((m) => m.MoveInPage),
+    },
+  ],
+  donations: [
+    {
+      path: '',
+      resolve: { demo: isDraftInDemo },
+      loadComponent: () => import('./donations/donations').then((m) => m.DonationsPage),
+    },
+    {
+      path: 'new',
+      title: title('donations.brought'),
+      resolve: { demo: isDraftInDemo },
+      loadComponent: () => import('./donations/goods').then((m) => m.GoodsPage),
+    },
+  ],
   volunteers: [
     {
       path: '',
@@ -157,6 +205,7 @@ const READY: Partial<Record<string, Routes>> = {
   reports: [
     {
       path: '',
+      resolve: { demo: isDraftInDemo },
       loadComponent: () => import('./reports/reports').then((m) => m.ReportsPage),
     },
   ],

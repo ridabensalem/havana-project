@@ -137,6 +137,7 @@
     { "id": "volunteers-none", "route": "/staff/volunteers?draft=demo&state=none", "persona": "helena", "at": ["console", "phone"], "states": { "start": [] } },
     { "id": "publish-shift", "route": "/staff/volunteers/new", "persona": "helena", "at": ["console", "phone"], "states": { "start": [] } },
     { "id": "reports", "route": "/staff/reports", "persona": "ivo", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "reports-homes", "route": "/staff/reports?draft=demo&state=homes", "persona": "helena", "at": ["console", "phone"], "states": { "start": [] } },
     { "id": "reports-manager", "route": "/staff/reports", "persona": "helena", "at": ["console", "phone"], "states": { "start": [] } },
     { "id": "people", "route": "/staff/people?draft=demo", "persona": "vera", "at": ["console", "phone"], "states": { "start": [] } },
     { "id": "person-add", "route": "/staff/people/new?draft=demo", "persona": "vera", "at": ["console", "phone"], "states": { "start": [] } },
@@ -171,6 +172,19 @@
     { "id": "outreach-sign-out", "route": "/outreach/sign-out?draft=demo&state=sent", "persona": "samir", "at": ["phone"], "states": { "start": [] } },
     { "id": "outreach-sign-out-unsent", "route": "/outreach/sign-out?draft=demo&state=unsent", "persona": "samir", "at": ["phone"], "states": { "start": [] } },
     { "id": "outreach-staff-asked", "route": "/staff/beds?draft=demo&state=outreach-asked", "persona": "helena", "at": ["console", "phone"], "states": { "start": [] } },
-    { "id": "language", "route": "/staff/language", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } }
+    { "id": "language", "route": "/staff/language", "persona": "dana", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "homes", "route": "/staff/homes?draft=demo", "persona": "amira", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "home-add", "route": "/staff/homes/new", "persona": "amira", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "home", "route": "/staff/homes/mill-lane-4?draft=demo&state=applied", "persona": "amira", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "home-visit", "route": "/staff/homes/station-court-3?draft=demo&state=visit", "persona": "amira", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "home-answer", "route": "/staff/homes/mill-lane-4?draft=demo&state=answer", "persona": "amira", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "home-move-in", "route": "/staff/homes/mill-lane-4/move-in/demo?draft=demo", "persona": "amira", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "home-tenancy", "route": "/staff/homes/lived-in/demo?draft=demo", "persona": "amira", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "donations", "route": "/staff/donations?draft=demo", "persona": "helena", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "donation-goods", "route": "/staff/donations/new?draft=demo", "persona": "helena", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "give-money", "route": "/give-money?draft=demo", "persona": null, "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "give-money-done", "route": "/give-money?draft=demo&state=done", "persona": null, "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "gift-partly", "route": "/?draft=demo&state=gift-partly", "persona": null, "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "gift-goods", "route": "/?draft=demo&state=gift-goods", "persona": null, "at": ["console", "phone"], "states": { "start": [] } }
   ]
 }

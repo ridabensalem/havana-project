@@ -20,6 +20,9 @@ const DRAWINGS = {
     path: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z',
     circles: [{ cx: 12, cy: 12, r: 3 }],
   },
+  gift: {
+    path: 'M4 10h16v10H4zM3 6h18v4H3zM12 6v14M12 6c-5 0-5-4-2-4 1.5 0 2 2 2 4zM12 6c5 0 5-4 2-4-1.5 0-2 2-2 4z',
+  },
   home: { path: 'M4 11l8-7 8 7v9H4zM10 20v-5h4v5' },
   lock: { path: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3' },
   offline: {

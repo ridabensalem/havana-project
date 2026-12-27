@@ -2,7 +2,7 @@ import { GuestCopy, People, PersonRow, ReportShelter } from 'api';
 import { fill, Formats } from 'ui';
 import en from '../../i18n/en.json';
 import { copyFile } from '../guest-data/copy-file';
-import { topOf, waited } from '../reports/reports';
+import { homeNumbers, topOf, waited } from '../reports/reports';
 import { mistakes } from './add-person';
 import { actionText, KNOWN_ACTIONS } from './audit-words';
 import { nextCleanUp } from './keeping';
@@ -172,5 +172,12 @@ describe('The copy for a guest', () => {
       expect(file).toContain(words);
     expect(file).toContain('Red &lt;b&gt;. We gave: socks and a coat.');
     expect(file).toContain('A stay at a shelter with a secret address is not on this page.');
+  });
+});
+
+describe('homes in the reports', () => {
+  it('keeps a hidden number apart from zero', () => {
+    const homes = { few_guests: false, moved_in: 9, still_home: null, days: 74 };
+    expect(homeNumbers(homes).map((one) => one.n)).toEqual([9, null, 74]);
   });
 });

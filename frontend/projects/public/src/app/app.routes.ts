@@ -30,6 +30,12 @@ export const routes: Routes = [
     resolve,
     loadComponent: () => import('./promise').then((m) => m.PromisePage),
   },
+  {
+    path: 'give-money',
+    title: title('title.giveMoney'),
+    resolve,
+    loadComponent: () => import('./give-money').then((m) => m.GiveMoneyPage),
+  },
   // Only for the build, which writes these two first pages as HTML. In the browser, /ar/ and
   // /fr/ are where all addresses of the language begin.
   { path: 'ar', component: Home, title: title('title.home') },

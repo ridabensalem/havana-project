@@ -7,6 +7,8 @@ from modules.core.policies import Public
 from modules.core.visitors import VisitorForms, VisitorLookups, VisitorView
 from modules.donations import selectors, services
 from modules.donations.serializers import (
+    GiveMoneySerializer,
+    GivenSerializer,
     MakePromiseSerializer,
     NeedsSerializer,
     PromisedSerializer,
@@ -45,6 +47,26 @@ class PledgesView(VisitorView):
         key = request.headers.get("Idempotency-Key", "")
         made = services.promise(form.validated_data["need"], form.validated_data["amount"], key)
         return Response(PromisedSerializer(made).data, status=201)
+
+
+class GiftsView(VisitorView):
+    policy = Public("Anyone may give money. We ask for no name, and never for a card.")
+    throttle_classes = (VisitorForms,)
+
+    @extend_schema(
+        operation_id="giveMoney",
+        summary="Give money. In test mode no money moves",
+        parameters=[KEY_HEADER],
+        request=GiveMoneySerializer,
+        responses={201: GivenSerializer},
+        tags=["public"],
+    )
+    def post(self, request: Request) -> Response:
+        form = GiveMoneySerializer(data=request.data)
+        form.is_valid(raise_exception=True)
+        key = request.headers.get("Idempotency-Key", "")
+        given = services.give(form.validated_data["cents"], key)
+        return Response(GivenSerializer(given).data, status=201)
 
 
 class ReceiptView(VisitorView):

@@ -21,6 +21,7 @@ from modules.access.models import PhoneNotice, Role, RoleAssignment
 from modules.beds.models import ExtraSpace
 from modules.core import clock, rls
 from modules.core.policies import Policy
+from modules.donations.models import Receipt
 from modules.outreach.models import BedAsk, ColdPlan, Contact, Team
 from testing import send, signed_in
 
@@ -119,6 +120,18 @@ TABLE = {
     ("GET", "papers/<uuid:paper_id>"): CASES,
     ("DELETE", "papers/<uuid:paper_id>"): CASES,
     ("GET", "reminders"): CASES,
+    ("GET", "homes"): CASES,
+    ("POST", "homes"): CASES,
+    ("GET", "homes/<str:home_ref>"): CASES,
+    ("PUT", "homes/<str:home_ref>"): CASES,
+    ("POST", "homes/<str:home_ref>/applications"): CASES,
+    ("POST", "applications/<uuid:application_id>/sent"): CASES,
+    ("POST", "applications/<uuid:application_id>/answer"): CASES,
+    ("POST", "applications/<uuid:application_id>/stop"): CASES,
+    ("POST", "applications/<uuid:application_id>/tenancy"): CASES,
+    ("GET", "tenancies/<uuid:tenancy_id>"): CASES,
+    ("PUT", "tenancies/<uuid:tenancy_id>/rent-help"): CASES,
+    ("POST", "follow-ups/<uuid:follow_up_id>"): CASES,
     ("POST", "emergency-access"): CASES,
     ("GET", "case-notices"): CASES | {Role.SHELTER_MANAGER},
     ("POST", "case-notices/<uuid:access_id>/seen"): CASES | {Role.SHELTER_MANAGER},
@@ -130,6 +143,10 @@ TABLE = {
     ("POST", "sites/<slug:slug>/stock-counts"): KITCHEN,
     ("GET", "public/needs"): EVERYONE,
     ("POST", "public/pledges"): EVERYONE,
+    ("POST", "public/gifts"): EVERYONE,
+    ("GET", "donations"): MANAGER,
+    ("POST", "donations/purchases"): MANAGER,
+    ("POST", "donations/goods"): MANAGER,
     ("GET", "public/receipts/<str:number>"): EVERYONE,
     ("GET", "public/shifts"): EVERYONE,
     ("GET", "public/shifts/<slug:code>"): EVERYONE,
@@ -195,6 +212,47 @@ def case_example(world, route, user):
     return address, body
 
 
+HOME_PARTS = ("homes", "applications", "tenancies", "follow-ups")
+
+
+def home_example(world, route, user):
+    """A home, as far as this route needs it: a visit, a yes from the landlord, someone in it."""
+    client = signed_in(user or world.staff(Role.CASE_WORKER))
+    day = clock.now().date()
+    form = {
+        "address": "Invented Lane 1", "people": 1, "floor": 0, "step_free": True, "heating": True,
+        "rent_cents": 50_000, "free_from": day, "landlord": "Invented Homes",
+    }  # fmt: skip
+    home = send(client, "POST", "homes", form).json()["id"]
+    if route.startswith("homes") and "applications" not in route:
+        return route.replace("<str:home_ref>", home), form
+    guest = world.stay("Invented", world.bed("1-01"))
+    case = send(client, "POST", "cases", {"guest": guest.pk, "goals": []}).json()["id"]
+    visit = {"case": case, "day": day, "step": "Visit"}
+    if route.startswith("homes"):
+        return route.replace("<str:home_ref>", home), visit
+    ref = send(client, "POST", f"homes/{home}/applications", visit).json()["id"]
+    address = route.replace("<uuid:application_id>", ref)
+    if route.endswith(("sent", "stop")):
+        return address, {}
+    send(client, "POST", f"applications/{ref}/sent")
+    if route.endswith("answer"):
+        return address, {"yes": True}
+    send(client, "POST", f"applications/{ref}/answer", {"yes": True})
+    until = day + timedelta(days=90)
+    move = {
+        "starts_on": day, "rent_cents": 50_000, "help_cents": 10_000, "help_until": until,
+        "bedding": False, "cooking": False, "contact": False,
+    }  # fmt: skip
+    if route.endswith("tenancy"):
+        return address, move
+    lives = send(client, "POST", f"applications/{ref}/tenancy", move).json()["id"]
+    visits = client.get(f"/api/v1/tenancies/{lives}").json()["visits"]
+    address = route.replace("<uuid:tenancy_id>", lives)
+    body = {"cents": 5_000, "until": until, "result": "home"}
+    return address.replace("<uuid:follow_up_id>", visits[0]["id"]), body
+
+
 def upload(client, case):
     file = SimpleUploadedFile("invented.png", b"\x89PNG\r\n\x1a\nInvented")
     return client.post(
@@ -233,6 +291,8 @@ def public_example(route):
             return route, {"email": "new@example.org"}
         link = send(Client(), "POST", "public/signups", signup).json()["link"]
         return route, {"key": link.partition("#")[2], "shift": code}
+    if route == "public/gifts":
+        return route, {"cents": 1_000}
     address = route.replace("<slug:code>", code).replace("<str:number>", "HH-2048")
     return address, {"need": "blankets", "amount": 1} if "pledges" in route else signup
 
@@ -344,6 +404,13 @@ def example(world, method, route, user=None):
         who = str(world.guest("Invented").pk)
         address = route.replace("<slug:slug>", "here").replace("<uuid:who_id>", who)
         return address, {"text": "Inv", "name": "Invented", "asked": True}
+    if route.startswith("donations"):
+        with rls.system():
+            Receipt.objects.create(
+                number=f"HH-{uuid4().hex[:8]}", organisation=world.ours, cents=1_000,
+                given_on=clock.now().date(), made_at=clock.now(),
+            )  # fmt: skip
+        return route, {"what": "Milk", "cents": 100, "promise": "", "amount": 1}
     if TABLE[method, route] == MANAGER:
         return shift_example(world, route)
     if TABLE[method, route] == KITCHEN:
@@ -351,6 +418,8 @@ def example(world, method, route, user=None):
     if route.endswith("food-needs"):
         body = {"site": "here", "needs": ["no_nuts"], "agreed": True}
         return f"arrivals/{world.guest().pk}/food-needs", body
+    if route.startswith(HOME_PARTS):
+        return home_example(world, route, user)
     if route.startswith(CASE_PARTS):
         return case_example(world, route, user)
     if route == "demo/login":

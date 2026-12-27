@@ -16,7 +16,7 @@ A case holds the most private things we keep. The design shows the plan, but not
 - **"Who opened this record" reads the audit log.** One record covers 15 minutes of reading. My own visit right now is left out.
 - **Saving a plan or a note names the version it began with**, so nobody overwrites a colleague.
 - **`/staff/cases/rosa` works only in demo mode**, for the design check. Other addresses hold a random id.
-- **"2 visits planned"** counts open housing steps with a date whose text begins with "Visit". Homes in step 16 give the real number.
+- **"2 visits planned"** counts open housing steps with a date whose text begins with "Visit". Since step 16 it counts real visits to a home (decision 17).
 
 ## Consequences
 

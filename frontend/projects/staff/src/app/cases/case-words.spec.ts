@@ -17,6 +17,7 @@ const step = (text: string, more: Partial<StepShown> = {}): StepShown => ({
   text,
   due: null,
   done_on: null,
+  home: false,
   ...more,
 });
 const goal = (area: GoalShown['area'], ...steps: StepShown[]): GoalShown => ({
@@ -57,7 +58,10 @@ describe('Words about a case', () => {
   });
 
   it('counts only real visits as visits', () => {
-    const steps = [step('Visit Mill Lane 4', { due }), step('Call the landlord', { due })];
+    const steps = [
+      step('Visit Mill Lane 4', { due, home: true }),
+      step('Call the landlord', { due }),
+    ];
     expect(summary(t, goal('housing', ...steps), 'Rosa')).toBe('1 visit planned');
     const goals = [goal('housing', ...steps)];
     expect(stageNote(t, plan({ goals }), 'home_found')).toBe('One flat to visit');

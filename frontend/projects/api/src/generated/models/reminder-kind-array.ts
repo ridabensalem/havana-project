@@ -8,5 +8,6 @@ import { ReminderKind } from './reminder-kind';
  */
 export const REMINDER_KIND: ReminderKind[] = [
   'step',
-  'referral'
+  'referral',
+  'at_home'
 ];

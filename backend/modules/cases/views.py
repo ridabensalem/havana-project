@@ -168,7 +168,9 @@ class TaskView(CaseView):
     def patch(self, request: Request, task_id: UUID) -> Response:
         done = read(TickSerializer, request.data)["done"]
         return Response(
-            StepShownSerializer(services.tick(actor_of(request), task_id, done=done)).data
+            StepShownSerializer(
+                selectors.step(services.tick(actor_of(request), task_id, done=done))
+            ).data
         )
 
 

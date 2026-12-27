@@ -1,3 +1,4 @@
+import { money } from '../homes/home-words';
 import { CopiedPerson, GuestCopy } from 'api';
 import { Formats, isRightToLeft } from 'ui';
 import { Translate } from '../beds/sentences';
@@ -98,7 +99,24 @@ export function copyFile(
       day: day(plan.started_at),
       stage: t('cases.stage.' + plan.stage),
     };
-    return `<p>${escaped(t('guestData.file.plan', values))}</p>${goals.join('')}`;
+    const homes = plan.homes.map((home) => {
+      const rent = money(t, formats, home.rent_cents);
+      const lived = { address: home.address, from: date(home.starts_on), rent };
+      const text = home.ended_on
+        ? t('guestData.file.homeUntil', { ...lived, until: date(home.ended_on) })
+        : t('guestData.file.home', lived);
+      const helped = home.help.map((part) =>
+        t('guestData.file.homeHelp', {
+          part: money(t, formats, part.cents),
+          day: date(part.until),
+        }),
+      );
+      return [text, ...helped].join(' ');
+    });
+    const livedIn = homes.length
+      ? `<h3>${escaped(t('guestData.file.homes'))}</h3>${list(homes)}`
+      : '';
+    return `<p>${escaped(t('guestData.file.plan', values))}</p>${goals.join('')}${livedIn}`;
   });
 
   const heading = t('guestData.file.heading', { name: copy.name });

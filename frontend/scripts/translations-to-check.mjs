@@ -37,7 +37,7 @@ const RISKS = [
     harm: 'A guest agrees to something they did not mean, or tells us something they would have kept to themselves. These sentences are read aloud. "No" must stay as easy as "yes".',
     staff:
       'newGuest.consent.heading newGuest.consent.hint newGuest.consent.what newGuest.consent.who newGuest.consent.notShared arrivals.food.agrees cases.onlyTeamReads cases.teamCanAlwaysRead cases.noteHint cases.agreesCopy cases.agreesShare cases.onlyWhatTheyNeed guestData.theirsHint guestData.file.consent guestData.file.yes guestData.file.no guestData.file.notHere',
-    public: 'form.privacy gift.text mine.key',
+    public: 'form.privacy gift.text mine.key given.keep giveMoney.number',
   },
   {
     heading: 'Food that can make someone ill',
@@ -56,6 +56,17 @@ const RISKS = [
     staff:
       'newGuest.match newGuest.saved.done newGuest.saved.refused guestData.deleteQuestion guestData.deleteWhat guestData.noUndo cases.deleteHint cases.deleteForGood',
     outreach: 'compare',
+  },
+  {
+    heading: 'A home, and who pays the rent',
+    harm: 'A guest believes that a home is theirs when nobody said yes, or that we pay longer than we do.',
+    staff:
+      'homes.decidesHint homes.line homes.yesHint homes.problem.not_accepted homes.otherSent moveIn.pays moveIn.paysAll moveIn.onlyYesHint moveIn.bed atHome.hint atHome.wePay atHome.helpFrom guestData.file.home guestData.file.homeHelp',
+  },
+  {
+    heading: 'Money that people give',
+    harm: 'Someone thinks that they gave real money, or that the receipt counts for their taxes.',
+    public: 'giveMoney.test giveMoney.testHint giveMoney.pay given.proof gift.left gift.partOf',
   },
   {
     heading: 'Emergency access',

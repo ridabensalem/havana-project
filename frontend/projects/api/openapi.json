@@ -6,6 +6,214 @@
         "description": "All data in this project is invented."
     },
     "paths": {
+        "/api/v1/applications/{application_id}/answer": {
+            "post": {
+                "operationId": "landlordAnswered",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Write down what the landlord said",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "application_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "homes"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LandlordAnswer"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Saved"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/applications/{application_id}/sent": {
+            "post": {
+                "operationId": "applicationSent",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Write down that the application was sent",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "application_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "homes"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Saved"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/applications/{application_id}/stop": {
+            "post": {
+                "operationId": "stopApplication",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "The guest no longer wants this home",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "application_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "homes"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Saved"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/applications/{application_id}/tenancy": {
+            "post": {
+                "operationId": "moveIn",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "The guest moves in. Only after the landlord said yes",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "application_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "homes"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MoveIn"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Saved"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/arrivals/{who_id}/food-needs": {
             "put": {
                 "operationId": "saveFoodNeeds",
@@ -1552,6 +1760,129 @@
                 }
             }
         },
+        "/api/v1/donations": {
+            "get": {
+                "operationId": "donations",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "The last gifts, what is left of them, and what is promised",
+                "tags": [
+                    "donations"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Donations"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/donations/goods": {
+            "post": {
+                "operationId": "goodsBrought",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Someone brought something. The answer is the number of their receipt",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "donations"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Brought"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ReceiptNumber"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/donations/purchases": {
+            "post": {
+                "operationId": "useGifts",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Write down what gifts paid for. The oldest gift is used first",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "donations"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Purchase"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Bought"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/emergency-access": {
             "post": {
                 "operationId": "openWithReason",
@@ -1592,6 +1923,63 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/EmergencyOpened"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/follow-ups/{follow_up_id}": {
+            "post": {
+                "operationId": "writeHomeVisit",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Write down a visit after moving in",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "follow_up_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "homes"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/WriteVisit"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Saved"
                                 }
                             }
                         },
@@ -1708,6 +2096,217 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Health"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/homes": {
+            "get": {
+                "operationId": "homes",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Homes that are free, and guests of my teams who live in one",
+                "tags": [
+                    "homes"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Homes"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "addHome",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Add a home to rent",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "homes"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/HomeForm"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Saved"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/homes/{home_ref}": {
+            "get": {
+                "operationId": "home",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "One home and who applies. Other case teams are only a number",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "home_ref",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "homes"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HomePage"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "put": {
+                "operationId": "changeHome",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Change a home, or say that it is gone",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "home_ref",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "homes"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChangeHome"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Saved"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/homes/{home_ref}/applications": {
+            "post": {
+                "operationId": "planHomeVisit",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Plan a visit with a guest of my case teams",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "home_ref",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "homes"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PlanVisit"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Saved"
                                 }
                             }
                         },
@@ -2380,6 +2979,49 @@
                 }
             }
         },
+        "/api/v1/public/gifts": {
+            "post": {
+                "operationId": "giveMoney",
+                "description": "One transaction per request. An error answer undoes everything.\n\nThe system reads and writes for visitors, because they have no rights in the database.\nSo a serializer of such a view names every field, and never an id, a guest or a shelter\nwith a secret address. See docs/decisions/0011-public-site.md.",
+                "summary": "Give money. In test mode no money moves",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A new random value for each action. Send the same one when you try again.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "public"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GiveMoney"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Given"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/public/my-shifts": {
             "post": {
                 "operationId": "myShifts",
@@ -2773,7 +3415,7 @@
             "get": {
                 "operationId": "reports",
                 "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
-                "summary": "Beds, dinners and waiting time by shelter. Small numbers are hidden",
+                "summary": "Beds, dinners, waiting time and homes by shelter. Small numbers are hidden",
                 "parameters": [
                     {
                         "in": "query",
@@ -4039,6 +4681,92 @@
                     }
                 }
             }
+        },
+        "/api/v1/tenancies/{tenancy_id}": {
+            "get": {
+                "operationId": "atHome",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Visits and rent help of a guest who moved into a home",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "tenancy_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "homes"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AtHome"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/tenancies/{tenancy_id}/rent-help": {
+            "put": {
+                "operationId": "changeRentHelp",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Change the rent help from today",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "tenancy_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "homes"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RentHelp"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Saved"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -4189,6 +4917,16 @@
                     "protected",
                     "timezone"
                 ]
+            },
+            "AfterMovingIn": {
+                "enum": [
+                    "week",
+                    "month1",
+                    "month3",
+                    "month6"
+                ],
+                "type": "string",
+                "description": "* `week` - Week\n* `month1` - Month 1\n* `month3` - Month 3\n* `month6` - Month 6"
             },
             "Allocation": {
                 "type": "object",
@@ -4362,6 +5100,100 @@
                     "name",
                     "shift"
                 ]
+            },
+            "AtHome": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "case": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "guest": {
+                        "type": "string"
+                    },
+                    "address": {
+                        "type": "string"
+                    },
+                    "site": {
+                        "$ref": "#/components/schemas/CaseSite"
+                    },
+                    "now": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "today": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "starts_on": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "ended_on": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "rent_cents": {
+                        "type": "integer"
+                    },
+                    "help": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/RentHelp"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "paid_cents": {
+                        "type": "integer"
+                    },
+                    "paid_months": {
+                        "type": "integer"
+                    },
+                    "team": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "visits": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FollowUp"
+                        }
+                    }
+                },
+                "required": [
+                    "address",
+                    "case",
+                    "ended_on",
+                    "guest",
+                    "help",
+                    "id",
+                    "now",
+                    "paid_cents",
+                    "paid_months",
+                    "rent_cents",
+                    "site",
+                    "starts_on",
+                    "team",
+                    "today",
+                    "visits"
+                ]
+            },
+            "AtHomeResult": {
+                "enum": [
+                    "home",
+                    "needs_help",
+                    "moved_out"
+                ],
+                "type": "string",
+                "description": "* `home` - Home\n* `needs_help` - Needs Help\n* `moved_out` - Moved Out"
             },
             "AuditEvent": {
                 "type": "object",
@@ -4731,6 +5563,41 @@
                     "timezone"
                 ]
             },
+            "Bought": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "id"
+                ]
+            },
+            "Brought": {
+                "type": "object",
+                "properties": {
+                    "promise": {
+                        "type": "string",
+                        "maxLength": 10
+                    },
+                    "what": {
+                        "type": "string",
+                        "maxLength": 80
+                    },
+                    "amount": {
+                        "type": "integer",
+                        "maximum": 10000,
+                        "minimum": 1
+                    }
+                },
+                "required": [
+                    "amount",
+                    "promise",
+                    "what"
+                ]
+            },
             "CaseArea": {
                 "enum": [
                     "papers",
@@ -4893,6 +5760,58 @@
                 ],
                 "type": "string",
                 "description": "* `plan_made` - Plan Made\n* `home_found` - Home Found\n* `application_accepted` - Application Accepted\n* `moved_in` - Moved In\n* `still_home` - Still Home"
+            },
+            "ChangeHome": {
+                "type": "object",
+                "properties": {
+                    "address": {
+                        "type": "string",
+                        "maxLength": 120
+                    },
+                    "people": {
+                        "type": "integer",
+                        "maximum": 20,
+                        "minimum": 1
+                    },
+                    "floor": {
+                        "type": "integer",
+                        "maximum": 99,
+                        "minimum": 0
+                    },
+                    "step_free": {
+                        "type": "boolean"
+                    },
+                    "heating": {
+                        "type": "boolean"
+                    },
+                    "rent_cents": {
+                        "type": "integer",
+                        "maximum": 1000000,
+                        "minimum": 1
+                    },
+                    "free_from": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "landlord": {
+                        "type": "string",
+                        "maxLength": 120
+                    },
+                    "gone": {
+                        "type": "boolean",
+                        "default": false
+                    }
+                },
+                "required": [
+                    "address",
+                    "floor",
+                    "free_from",
+                    "heating",
+                    "landlord",
+                    "people",
+                    "rent_cents",
+                    "step_free"
+                ]
             },
             "ChangeNote": {
                 "type": "object",
@@ -5218,6 +6137,55 @@
                     "text"
                 ]
             },
+            "CopiedHelp": {
+                "type": "object",
+                "properties": {
+                    "cents": {
+                        "type": "integer"
+                    },
+                    "until": {
+                        "type": "string",
+                        "format": "date"
+                    }
+                },
+                "required": [
+                    "cents",
+                    "until"
+                ]
+            },
+            "CopiedHome": {
+                "type": "object",
+                "properties": {
+                    "address": {
+                        "type": "string"
+                    },
+                    "starts_on": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "ended_on": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "rent_cents": {
+                        "type": "integer"
+                    },
+                    "help": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CopiedHelp"
+                        }
+                    }
+                },
+                "required": [
+                    "address",
+                    "ended_on",
+                    "help",
+                    "rent_cents",
+                    "starts_on"
+                ]
+            },
             "CopiedMeeting": {
                 "type": "object",
                 "description": "What an outreach team wrote down about them.",
@@ -5329,10 +6297,17 @@
                         "items": {
                             "$ref": "#/components/schemas/CopiedGoal"
                         }
+                    },
+                    "homes": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CopiedHome"
+                        }
                     }
                 },
                 "required": [
                     "goals",
+                    "homes",
                     "site",
                     "stage",
                     "started_at"
@@ -5836,6 +6811,64 @@
                 "type": "string",
                 "description": "* `in` - In\n* `out` - Out"
             },
+            "DonationSite": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "timezone": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "name",
+                    "timezone"
+                ]
+            },
+            "Donations": {
+                "type": "object",
+                "properties": {
+                    "site": {
+                        "$ref": "#/components/schemas/DonationSite"
+                    },
+                    "now": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "today": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "unused_cents": {
+                        "type": "integer"
+                    },
+                    "month_cents": {
+                        "type": "integer"
+                    },
+                    "promised": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OpenPromise"
+                        }
+                    },
+                    "gifts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LastGift"
+                        }
+                    }
+                },
+                "required": [
+                    "gifts",
+                    "month_cents",
+                    "now",
+                    "promised",
+                    "site",
+                    "today",
+                    "unused_cents"
+                ]
+            },
             "Draft": {
                 "type": "object",
                 "description": "What the form knows so far.",
@@ -6061,6 +7094,53 @@
                     "name"
                 ]
             },
+            "FollowUp": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "after": {
+                        "$ref": "#/components/schemas/AfterMovingIn"
+                    },
+                    "planned_on": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "visited_on": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "by": {
+                        "type": "string"
+                    },
+                    "result": {
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/AtHomeResult"
+                            },
+                            {
+                                "$ref": "#/components/schemas/NullEnum"
+                            }
+                        ]
+                    },
+                    "note": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "after",
+                    "by",
+                    "id",
+                    "note",
+                    "planned_on",
+                    "result",
+                    "visited_on"
+                ]
+            },
             "FoodAnswers": {
                 "type": "object",
                 "description": "For the desk, where the guest was asked. The kitchen has its own serializer.",
@@ -6166,6 +7246,59 @@
                     "more"
                 ]
             },
+            "FreeHome": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "address": {
+                        "type": "string"
+                    },
+                    "people": {
+                        "type": "integer"
+                    },
+                    "floor": {
+                        "type": "integer"
+                    },
+                    "step_free": {
+                        "type": "boolean"
+                    },
+                    "heating": {
+                        "type": "boolean"
+                    },
+                    "rent_cents": {
+                        "type": "integer"
+                    },
+                    "free_from": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "applications": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/HomeApplication"
+                        }
+                    },
+                    "others": {
+                        "type": "integer",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "address",
+                    "applications",
+                    "floor",
+                    "free_from",
+                    "heating",
+                    "id",
+                    "others",
+                    "people",
+                    "rent_cents",
+                    "step_free"
+                ]
+            },
             "Gift": {
                 "enum": [
                     "hot_drink",
@@ -6196,6 +7329,20 @@
                     "shift"
                 ]
             },
+            "GiveMoney": {
+                "type": "object",
+                "description": "Between 1 and 5,000 euros. More needs a conversation.",
+                "properties": {
+                    "cents": {
+                        "type": "integer",
+                        "maximum": 500000,
+                        "minimum": 100
+                    }
+                },
+                "required": [
+                    "cents"
+                ]
+            },
             "GiveRole": {
                 "type": "object",
                 "properties": {
@@ -6217,6 +7364,32 @@
                     "role",
                     "site",
                     "until"
+                ]
+            },
+            "Given": {
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "cents": {
+                        "type": "integer"
+                    },
+                    "given_on": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "pay_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "cents",
+                    "given_on",
+                    "number",
+                    "pay_at"
                 ]
             },
             "GivenRole": {
@@ -6299,6 +7472,25 @@
                     "place",
                     "refused_at",
                     "team"
+                ]
+            },
+            "Goods": {
+                "type": "object",
+                "properties": {
+                    "what": {
+                        "type": "string"
+                    },
+                    "amount": {
+                        "type": "integer"
+                    },
+                    "unit": {
+                        "$ref": "#/components/schemas/Unit"
+                    }
+                },
+                "required": [
+                    "amount",
+                    "unit",
+                    "what"
                 ]
             },
             "GuestCopy": {
@@ -6473,6 +7665,227 @@
                     "bed"
                 ]
             },
+            "HomeApplication": {
+                "type": "object",
+                "description": "Of a guest of my case teams.",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "case": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "guest": {
+                        "type": "string"
+                    },
+                    "visit_on": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "visited_on": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "sent_on": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "answer": {
+                        "$ref": "#/components/schemas/ReferralAnswer"
+                    },
+                    "answered_on": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "answer",
+                    "answered_on",
+                    "case",
+                    "guest",
+                    "id",
+                    "sent_on",
+                    "visit_on",
+                    "visited_on"
+                ]
+            },
+            "HomeForm": {
+                "type": "object",
+                "properties": {
+                    "address": {
+                        "type": "string",
+                        "maxLength": 120
+                    },
+                    "people": {
+                        "type": "integer",
+                        "maximum": 20,
+                        "minimum": 1
+                    },
+                    "floor": {
+                        "type": "integer",
+                        "maximum": 99,
+                        "minimum": 0
+                    },
+                    "step_free": {
+                        "type": "boolean"
+                    },
+                    "heating": {
+                        "type": "boolean"
+                    },
+                    "rent_cents": {
+                        "type": "integer",
+                        "maximum": 1000000,
+                        "minimum": 1
+                    },
+                    "free_from": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "landlord": {
+                        "type": "string",
+                        "maxLength": 120
+                    }
+                },
+                "required": [
+                    "address",
+                    "floor",
+                    "free_from",
+                    "heating",
+                    "landlord",
+                    "people",
+                    "rent_cents",
+                    "step_free"
+                ]
+            },
+            "HomePage": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "address": {
+                        "type": "string"
+                    },
+                    "people": {
+                        "type": "integer"
+                    },
+                    "floor": {
+                        "type": "integer"
+                    },
+                    "step_free": {
+                        "type": "boolean"
+                    },
+                    "heating": {
+                        "type": "boolean"
+                    },
+                    "rent_cents": {
+                        "type": "integer"
+                    },
+                    "free_from": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "applications": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/HomeApplication"
+                        }
+                    },
+                    "landlord": {
+                        "type": "string"
+                    },
+                    "taken": {
+                        "type": "boolean"
+                    },
+                    "site": {
+                        "$ref": "#/components/schemas/CaseSite"
+                    },
+                    "now": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "today": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "others": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OtherApplication"
+                        }
+                    },
+                    "guests": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LookingGuest"
+                        }
+                    },
+                    "me": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "address",
+                    "applications",
+                    "floor",
+                    "free_from",
+                    "guests",
+                    "heating",
+                    "id",
+                    "landlord",
+                    "me",
+                    "now",
+                    "others",
+                    "people",
+                    "rent_cents",
+                    "site",
+                    "step_free",
+                    "taken",
+                    "today"
+                ]
+            },
+            "Homes": {
+                "type": "object",
+                "properties": {
+                    "site": {
+                        "$ref": "#/components/schemas/CaseSite"
+                    },
+                    "now": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "today": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "homes": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FreeHome"
+                        }
+                    },
+                    "lived_in": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LivedIn"
+                        }
+                    }
+                },
+                "required": [
+                    "homes",
+                    "lived_in",
+                    "now",
+                    "site",
+                    "today"
+                ]
+            },
             "Join": {
                 "type": "object",
                 "properties": {
@@ -6626,6 +8039,17 @@
                     "timezone"
                 ]
             },
+            "LandlordAnswer": {
+                "type": "object",
+                "properties": {
+                    "yes": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "yes"
+                ]
+            },
             "LanguageEnum": {
                 "enum": [
                     "en",
@@ -6634,6 +8058,44 @@
                 ],
                 "type": "string",
                 "description": "* `en` - English\n* `ar` - Arabic\n* `fr` - French"
+            },
+            "LastGift": {
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "type": "string"
+                    },
+                    "cents": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "goods": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Goods"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "given_on": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "used_cents": {
+                        "type": "integer"
+                    },
+                    "promise": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "cents",
+                    "given_on",
+                    "goods",
+                    "number",
+                    "promise",
+                    "used_cents"
+                ]
             },
             "LastStay": {
                 "type": "object",
@@ -6674,6 +8136,63 @@
                 },
                 "required": [
                     "link"
+                ]
+            },
+            "LivedIn": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "guest": {
+                        "type": "string"
+                    },
+                    "address": {
+                        "type": "string"
+                    },
+                    "starts_on": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "help_until": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "next_visit": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "address",
+                    "guest",
+                    "help_until",
+                    "id",
+                    "next_visit",
+                    "starts_on"
+                ]
+            },
+            "LookingGuest": {
+                "type": "object",
+                "properties": {
+                    "case": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "guest": {
+                        "type": "string"
+                    },
+                    "elsewhere": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "case",
+                    "elsewhere",
+                    "guest"
                 ]
             },
             "Made": {
@@ -6879,6 +8398,48 @@
                 },
                 "required": [
                     "bed"
+                ]
+            },
+            "MoveIn": {
+                "type": "object",
+                "properties": {
+                    "starts_on": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "rent_cents": {
+                        "type": "integer",
+                        "maximum": 1000000,
+                        "minimum": 1
+                    },
+                    "help_cents": {
+                        "type": "integer",
+                        "maximum": 1000000,
+                        "minimum": 0
+                    },
+                    "help_until": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "bedding": {
+                        "type": "boolean"
+                    },
+                    "cooking": {
+                        "type": "boolean"
+                    },
+                    "contact": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "bedding",
+                    "contact",
+                    "cooking",
+                    "help_cents",
+                    "help_until",
+                    "rent_cents",
+                    "starts_on"
                 ]
             },
             "MyCase": {
@@ -7248,6 +8809,34 @@
                     "text"
                 ]
             },
+            "OpenPromise": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "what": {
+                        "type": "string"
+                    },
+                    "unit": {
+                        "$ref": "#/components/schemas/Unit"
+                    },
+                    "amount": {
+                        "type": "integer"
+                    },
+                    "until": {
+                        "type": "string",
+                        "format": "date"
+                    }
+                },
+                "required": [
+                    "amount",
+                    "code",
+                    "unit",
+                    "until",
+                    "what"
+                ]
+            },
             "OpenedBy": {
                 "type": "object",
                 "properties": {
@@ -7276,6 +8865,19 @@
                 ],
                 "type": "string",
                 "description": "* `team` - team\n* `with_reason` - with_reason\n* `bed_details` - bed_details"
+            },
+            "OtherApplication": {
+                "type": "object",
+                "properties": {
+                    "sent_on": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "sent_on"
+                ]
             },
             "OtherShelter": {
                 "type": "object",
@@ -7386,13 +8988,17 @@
                     "what": {
                         "type": "string"
                     },
-                    "euros": {
+                    "cents": {
                         "type": "integer"
+                    },
+                    "whole": {
+                        "type": "boolean"
                     }
                 },
                 "required": [
-                    "euros",
-                    "what"
+                    "cents",
+                    "what",
+                    "whole"
                 ]
             },
             "PaperKind": {
@@ -7742,6 +9348,28 @@
                     "opened_by"
                 ]
             },
+            "PlanVisit": {
+                "type": "object",
+                "properties": {
+                    "case": {
+                        "type": "string",
+                        "maxLength": 40
+                    },
+                    "day": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "step": {
+                        "type": "string",
+                        "maxLength": 200
+                    }
+                },
+                "required": [
+                    "case",
+                    "day",
+                    "step"
+                ]
+            },
             "Promise": {
                 "type": "object",
                 "properties": {
@@ -7934,6 +9562,24 @@
                     "until"
                 ]
             },
+            "Purchase": {
+                "type": "object",
+                "properties": {
+                    "what": {
+                        "type": "string",
+                        "maxLength": 80
+                    },
+                    "cents": {
+                        "type": "integer",
+                        "maximum": 10000000,
+                        "minimum": 1
+                    }
+                },
+                "required": [
+                    "cents",
+                    "what"
+                ]
+            },
             "Reading": {
                 "type": "object",
                 "properties": {
@@ -7973,8 +9619,17 @@
                     "number": {
                         "type": "string"
                     },
-                    "euros": {
-                        "type": "integer"
+                    "cents": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "goods": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Goods"
+                            }
+                        ],
+                        "nullable": true
                     },
                     "given_on": {
                         "type": "string",
@@ -7986,16 +9641,33 @@
                             "$ref": "#/components/schemas/PaidFor"
                         }
                     },
-                    "dinners": {
+                    "unused_cents": {
                         "type": "integer"
+                    },
+                    "dinners": {
+                        "type": "integer",
+                        "nullable": true
                     }
                 },
                 "required": [
+                    "cents",
                     "dinners",
-                    "euros",
                     "given_on",
+                    "goods",
                     "number",
-                    "paid_for"
+                    "paid_for",
+                    "unused_cents"
+                ]
+            },
+            "ReceiptNumber": {
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "number"
                 ]
             },
             "RecordDelivery": {
@@ -8286,6 +9958,11 @@
                         "type": "string",
                         "format": "uuid"
                     },
+                    "tenancy": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true
+                    },
                     "guest": {
                         "type": "string"
                     }
@@ -8303,10 +9980,11 @@
             "ReminderKind": {
                 "enum": [
                     "step",
-                    "referral"
+                    "referral",
+                    "at_home"
                 ],
                 "type": "string",
-                "description": "* `step` - step\n* `referral` - referral"
+                "description": "* `step` - step\n* `referral` - referral\n* `at_home` - at_home"
             },
             "Reminders": {
                 "type": "object",
@@ -8346,6 +10024,24 @@
                 },
                 "required": [
                     "how"
+                ]
+            },
+            "RentHelp": {
+                "type": "object",
+                "properties": {
+                    "cents": {
+                        "type": "integer",
+                        "maximum": 1000000,
+                        "minimum": 0
+                    },
+                    "until": {
+                        "type": "string",
+                        "format": "date"
+                    }
+                },
+                "required": [
+                    "cents",
+                    "until"
                 ]
             },
             "Report": {
@@ -8399,6 +10095,32 @@
                     "last"
                 ]
             },
+            "ReportHomes": {
+                "type": "object",
+                "properties": {
+                    "few_guests": {
+                        "type": "boolean"
+                    },
+                    "moved_in": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "still_home": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "days": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "days",
+                    "few_guests",
+                    "moved_in",
+                    "still_home"
+                ]
+            },
             "ReportShelter": {
                 "type": "object",
                 "properties": {
@@ -8441,6 +10163,9 @@
                     },
                     "wait": {
                         "$ref": "#/components/schemas/ReportWait"
+                    },
+                    "homes": {
+                        "$ref": "#/components/schemas/ReportHomes"
                     }
                 },
                 "required": [
@@ -8448,6 +10173,7 @@
                     "columns",
                     "dinners",
                     "first",
+                    "homes",
                     "last",
                     "name",
                     "no_numbers",
@@ -9264,11 +10990,15 @@
                         "type": "string",
                         "format": "date",
                         "nullable": true
+                    },
+                    "home": {
+                        "type": "boolean"
                     }
                 },
                 "required": [
                     "done_on",
                     "due",
+                    "home",
                     "id",
                     "text"
                 ]
@@ -9909,6 +11639,22 @@
                 },
                 "required": [
                     "text"
+                ]
+            },
+            "WriteVisit": {
+                "type": "object",
+                "properties": {
+                    "result": {
+                        "$ref": "#/components/schemas/AtHomeResult"
+                    },
+                    "note": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 500
+                    }
+                },
+                "required": [
+                    "result"
                 ]
             }
         },

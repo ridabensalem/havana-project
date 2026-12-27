@@ -1,5 +1,5 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import {
   Api,
@@ -15,7 +15,16 @@ import {
 } from 'api';
 import { Button, Field, Formats, House, markReadyWhen, Message, TextInput } from 'ui';
 import { NotLoaded, SiteHeader } from './parts';
-import { neededText, placesLeft, shelterPhone, shortDay, shortWhen, translator } from './words';
+import {
+  euros,
+  goodsText,
+  neededText,
+  placesLeft,
+  shelterPhone,
+  shortDay,
+  shortWhen,
+  translator,
+} from './words';
 
 /** The build writes this page as HTML. The two lists come after it opened. */
 @Component({
@@ -56,7 +65,11 @@ export class Home {
   protected readonly placesLeft = placesLeft;
   protected readonly shortWhen = shortWhen;
   protected readonly shortDay = shortDay;
+  protected readonly euros = euros;
   private readonly shown = signal(false);
+  /** From "Follow this gift". The number is not in the address. */
+  private readonly givenNow = inject(Router).currentNavigation()?.extras.state?.['gift'] as
+    string | undefined;
 
   constructor() {
     const draft = draftOf(inject(ActivatedRoute).snapshot);
@@ -74,6 +87,18 @@ export class Home {
     } else await Promise.all([this.loadNeeds(), this.loadShifts()]);
     if (state === 'gift' || state === 'no-gift') {
       this.number.set(state === 'gift' ? 'HH-2048' : 'HH-9999');
+      await this.showGift();
+    }
+    if (state === 'gift-partly' || state === 'gift-goods') {
+      const number = state === 'gift-partly' ? 'HH-2049' : 'HH-2050';
+      this.number.set(number);
+      const { partlyUsed } = await import('./example');
+      const found = await this.api.invoke(receipt, { number });
+      this.gift.set(state === 'gift-partly' ? partlyUsed(found) : found);
+    }
+    const given = this.givenNow;
+    if (given) {
+      this.number.set(given);
       await this.showGift();
     }
     this.shown.set(true);
@@ -101,8 +126,10 @@ export class Home {
     return Math.min(100, (100 * need.promised) / need.needed);
   }
 
-  protected giftDate(gift: Receipt): string {
-    return new Formats(this.t('code'), 'UTC').date(gift.given_on);
+  protected giftHeading(gift: Receipt): string {
+    const day = new Formats(this.t('code'), 'UTC').date(gift.given_on);
+    if (gift.goods) return this.t('gift.brought', { what: goodsText(this.t, gift.goods), day });
+    return this.t('gift.given', { money: euros(this.t, gift.cents ?? 0), day });
   }
 
   protected async showGift(): Promise<void> {

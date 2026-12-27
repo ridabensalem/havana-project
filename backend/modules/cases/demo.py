@@ -2,13 +2,16 @@
 
 from datetime import UTC, date, datetime, time
 from typing import Any
+from uuid import UUID
 
 from django.utils.text import slugify
 
 from modules.cases.models import (
+    Application,
     Case,
     EmergencyAccess,
     Goal,
+    Home,
     Note,
     NoteVersion,
     Stage,
@@ -23,6 +26,35 @@ def clear(data: dict[str, Any]) -> None:
     organisation = demo_id("organisation", slugify(data["organisation"]))
     EmergencyAccess.objects.filter(case__organisation_id=organisation).delete()
     Case.objects.filter(organisation_id=organisation).delete()
+    Home.objects.filter(organisation_id=organisation).delete()
+
+
+# Address, people, floor, no stairs, heating, rent, free from, who rents it out.
+HOMES = (
+    ("Mill Lane 4", 1, 0, True, True, 48_000, "2027-01-04", "Mill Lane Housing Association"),
+    ("Garden Row 11", 1, 2, True, True, 45_500, "2026-12-20", "Garden Row Homes"),
+    ("Station Court 3", 4, 1, False, False, 72_000, "2027-02-01", "Station Court Homes"),
+)
+
+
+def _homes(rosa: Case, amira: UUID) -> None:
+    """Rosa wants to see two of them. The visits are steps of the plan already."""
+    keys = ("address", "people", "floor", "step_free", "heating", "rent_cents")
+    for *facts, free_from, landlord in HOMES:
+        address = str(facts[0])
+        home = Home.objects.create(
+            id=demo_id("home", slugify(address)),
+            organisation_id=rosa.organisation_id,
+            **dict(zip(keys, facts, strict=True)),
+            free_from=_on(free_from),
+            landlord=landlord,
+            added_by_id=amira,
+        )
+        visit = Task.objects.filter(case=rosa, text=f"Visit {address}").first()
+        if visit:
+            Application.objects.create(
+                id=demo_id("application", address), case=rosa, home=home, visit=visit
+            )
 
 
 def _on(day: str) -> date:
@@ -77,6 +109,7 @@ def seed(data: dict[str, Any]) -> None:
                 done_on=_on(step["done"]) if step.get("done") else None,
                 place=place,
             )
+    _homes(case, staff["Amira"])
     for entry in rosa["notes"]:
         written = datetime.combine(_on(entry["date"]), time(17, 30), UTC)
         note = Note.objects.create(

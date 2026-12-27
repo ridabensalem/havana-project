@@ -110,6 +110,7 @@ class TestNothingPrivate:
         need = client.get("/api/v1/public/needs").json()["needs"][0]["code"]
         bodies = {
             "public/pledges": {"need": need, "amount": 1},
+            "public/gifts": {"cents": 1_000},
             "public/signups": {
                 "shift": code,
                 "name": "New",

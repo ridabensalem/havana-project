@@ -52,6 +52,13 @@ export class Formats {
     return new Intl.NumberFormat(this.locale(), { maximumFractionDigits: 2 }).format(value);
   }
 
+  /** 480 or 22.50, from cents. The word for euros comes from the translated sentence. */
+  money(cents: number): string {
+    const digits = cents % 100 ? 2 : 0;
+    const options = { minimumFractionDigits: digits, maximumFractionDigits: digits };
+    return new Intl.NumberFormat(this.locale(), options).format(cents / 100);
+  }
+
   /** 25 December, in the shelter's time zone */
   dayOfMonth(moment: string): string {
     return this.format(moment, { day: 'numeric', month: 'long' });
@@ -108,4 +115,11 @@ export class Formats {
     // The digits 0 to 9, because they are on the doors, the lockers and the clocks here.
     return this.language === 'ar' ? 'ar-u-nu-latn' : this.language;
   }
+}
+
+/** Cents from what someone typed, like 480, 22.50 or 22,50. Null if it is no amount of money. */
+export function centsOf(text: string): number | null {
+  const found = /^(\d{1,6})(?:[.,](\d{1,2}))?$/.exec(text.trim());
+  if (!found) return null;
+  return Number(found[1]) * 100 + Number((found[2] ?? '').padEnd(2, '0'));
 }

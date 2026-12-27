@@ -9,9 +9,15 @@
     "shift": "Take a shift",
     "myShifts": "Your shifts, Havana Home Residence",
     "give": "Promise something",
-    "of": "{{name}}, Havana Home Residence"
+    "of": "{{name}}, Havana Home Residence",
+    "giveMoney": "Give money"
   },
-  "menu": { "main": "Main", "give": "Give", "volunteer": "Volunteer", "gift": "Follow a gift" },
+  "menu": {
+    "main": "Main",
+    "give": "Give",
+    "volunteer": "Volunteer",
+    "gift": "Follow a gift"
+  },
   "footer": {
     "invented": "Havana Home Residence is a portfolio project. All people and numbers are invented.",
     "staff": "Staff sign in"
@@ -39,7 +45,9 @@
     "promiseOf": "Promise some: {{name}}",
     "none": "Nothing is running low today.",
     "noneHint": "Please look again in a few days.",
-    "failed": "We could not load this list."
+    "failed": "We could not load this list.",
+    "also": "You can also",
+    "giveMoney": "give money"
   },
   "unit": {
     "name": {
@@ -174,16 +182,21 @@
     "number": "Receipt number",
     "example": "For example HH-2048",
     "show": "Show my gift",
-    "given": "{{euros}} euros, given on {{day}}",
+    "given": "{{money}}, given on {{day}}",
     "paidFor": "It paid for this:",
-    "part": "{{what}}, {{euros}} euros",
+    "part": "{{what}}, {{money}}",
     "dinners": "That is part of about {n, plural, one {1 dinner} other {{{n}} dinners}}.",
     "problem": {
       "empty": "Type the number on your receipt.",
       "not_found": "We do not know this number. Look at your receipt again. It starts with HH.",
       "throttled": "You tried many numbers. Wait a minute and try again.",
       "failed": "We got no answer. Check your connection and try again."
-    }
+    },
+    "partOf": "Part of {{what}}, {{money}}",
+    "left": "{{money}} {n, plural, one {is} other {are}} not used yet. {n, plural, one {It} other {They}} will buy what runs low next.",
+    "unused": "Nothing is used yet. It will buy what runs low next.",
+    "brought": "{{what}}, brought on {{day}}",
+    "stockRoom": "They went to our stock room, for whoever needs one. Thank you."
   },
   "notSent": {
     "heading": "Not sent yet",
@@ -198,5 +211,36 @@
   "opening": "One moment.",
   "failed": "We could not load this page.",
   "checkConnection": "Check your connection.",
-  "tryAgain": "Try again"
+  "tryAgain": "Try again",
+  "money": {
+    "text": "{{amount}} {n, plural, one {euro} other {euros}}"
+  },
+  "giveMoney": {
+    "heading": "Give money",
+    "text": "It buys what runs low in our stock room. You can follow what it paid for.",
+    "howMuch": "How much?",
+    "lentils": "For example {{n}} kg of red lentils",
+    "other": "Another amount",
+    "youChoose": "You choose",
+    "amount": "How much, in euros?",
+    "amountWrong": "Write an amount from 1 to 5000 euros.",
+    "choose": "Choose an amount.",
+    "how": "How it works",
+    "pay": "You pay on the page of the payment company. We never see your card.",
+    "number": "You get a receipt number. We need no name.",
+    "follow": "Type the number under “Follow your gift” to see what it paid for.",
+    "test": "This is a test.",
+    "testHint": "No money moves, and no card is asked for.",
+    "send": "Give {{money}}",
+    "only": "Give"
+  },
+  "given": {
+    "heading": "Thank you",
+    "text": "Your gift of {{money}} arrived.",
+    "number": "Your receipt number",
+    "keep": "Write it down or take a picture. We have no name or email of you, so we cannot send it again.",
+    "proof": "{{money}}, given on {{day}} to Havana Home Residence. This is a test, so it is no proof for the tax office.",
+    "follow": "Follow this gift",
+    "print": "Print the receipt"
+  }
 }

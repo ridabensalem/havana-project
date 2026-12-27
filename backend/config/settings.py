@@ -214,6 +214,8 @@ SPECTACULAR_SETTINGS = {
         "GivenRole": "modules.access.admin_views.GIVEN_BY_ADMINS",
         "PaperKind": "modules.cases.models.PaperKind",
         "OpenedHow": "modules.cases.serializers.HOW",
+        "AfterMovingIn": "modules.cases.models.After",
+        "AtHomeResult": "modules.cases.models.AtHome",
         "ReminderKind": "modules.cases.serializers.REMINDER_KINDS",
         "Need": "modules.guests.models.Need",
         "Gift": "modules.outreach.models.Gift",
@@ -238,6 +240,9 @@ SPECTACULAR_SETTINGS = {
 # Only invented weather and unsent messages exist. See modules/outreach/weather.py.
 WEATHER_SERVICE = env("WEATHER_SERVICE", "test")
 MESSAGE_SERVICE = env("MESSAGE_SERVICE", "test")
+PAYMENT_SERVICE = env("PAYMENT_SERVICE", "test")
+# The organisation that gets the money which visitors give.
+GIFTS_GO_TO = env("GIFTS_GO_TO", "havana-home-residence")
 COLD_PLAN_OPENS_AT = float(env("COLD_PLAN_OPENS_AT", "-5"))
 COLD_PLAN_CLOSES_ABOVE = float(env("COLD_PLAN_CLOSES_ABOVE", "-2"))
 

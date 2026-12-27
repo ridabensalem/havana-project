@@ -23,6 +23,6 @@ Visitors promise things and take shifts. They have no rights in the database, th
 - Without JavaScript the lists and forms do not work, and the preview of one shift is the general one.
 - Everyone behind one internet connection shares the limit of 10 forms.
 - Someone who reads a volunteer's email can open their shifts.
-- Promises keep counting until the 7 days end, also after the delivery. Staff see no list of promises until step 16.
+- Promises count until the 7 days end, or until a manager writes down that it was brought (decision 17).
 - There is no page yet to make a stock item public.
 - Some addresses are new compared with `ARCHITECTURE.md`: `public/my-shifts` and the staff addresses for shifts. The role "volunteer" is not used.

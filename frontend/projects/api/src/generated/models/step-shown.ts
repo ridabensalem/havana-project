@@ -4,6 +4,7 @@
 export interface StepShown {
   done_on: string | null;
   due: string | null;
+  home: boolean;
   id: string;
   text: string;
 }

@@ -91,7 +91,7 @@ What the numbers do not say:
 ## 5. Permissions
 
 - **The API:** every role, and a visitor without a role, tries every endpoint. An endpoint that is missing in the table fails the build.
-- **The database:** as if every check in the API were missing, each of the 8 roles reads all 52 types of record. A new type that is missing in the table fails the build. Every type has at least one row in the test, because an empty table proves nothing.
+- **The database:** as if every check in the API were missing, each of the 8 roles reads all 59 types of record. A new type that is missing in the table fails the build. Every type has at least one row in the test, because an empty table proves nothing.
 - Nobody reads anything of another organisation. A case is open only for its team.
 
 What does not work well:

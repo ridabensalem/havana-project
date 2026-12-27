@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Api, Report, ReportColumn, reports, ReportShelter } from 'api';
+import { Api, Report, ReportColumn, ReportHomes, reports, ReportShelter } from 'api';
 import { Card, Chip, Icon, markReadyWhen, Message, SectionHeading } from 'ui';
 import { Translate } from '../beds/sentences';
 import { counted } from '../admin/shelters';
@@ -26,6 +26,21 @@ export function waited(minutes: number): { n: number; unit: 'minutes' | 'hours' 
 export function topOf(shelters: readonly ReportShelter[]): number {
   const all = shelters.flatMap((shelter) => shelter.columns.map((column) => column.dinners ?? 0));
   return Math.max(5, Math.ceil(Math.max(0, ...all) / 5) * 5);
+}
+
+interface HomeNumber {
+  heading: 'movedIn' | 'stillHome' | 'toHome';
+  n: number | null;
+  unit: 'guests' | 'days';
+  hint: 'fromPlan' | 'others' | 'halfLess';
+}
+
+export function homeNumbers(homes: ReportHomes): HomeNumber[] {
+  return [
+    { heading: 'movedIn', n: homes.moved_in, unit: 'guests', hint: 'fromPlan' },
+    { heading: 'stillHome', n: homes.still_home, unit: 'guests', hint: 'others' },
+    { heading: 'toHome', n: homes.days, unit: 'days', hint: 'halfLess' },
+  ];
 }
 
 /** Beds, dinners and waiting time. The server has already hidden what is too small. */
@@ -116,6 +131,39 @@ export function topOf(shelters: readonly ReportShelter[]): number {
               </div>
             }
           </section>
+          @let homes = shelter.homes;
+          @if (homes.few_guests || homes.moved_in) {
+            <section hhCard [class.numbers]="!homes.few_guests">
+              <div>
+                <h2 hhSectionHeading>{{ t('reports.homes') }}</h2>
+                <div class="muted">{{ t('reports.homesOf', { name: shelter.name }) }}</div>
+              </div>
+              @if (homes.few_guests) {
+                <p class="hidden">
+                  <svg hhIcon="lock"></svg><span>{{ t('reports.few') }}</span>
+                </p>
+              } @else {
+                <div class="charts">
+                  @for (item of homeNumbers(homes); track item.heading) {
+                    <div class="wait">
+                      <strong>{{ t('reports.' + item.heading) }}</strong>
+                      @if (item.n === null) {
+                        <div class="muted">{{ t('reports.small') }}</div>
+                      } @else {
+                        <div>
+                          <span class="big">{{ item.n }}</span>
+                          <span class="unit">{{
+                            ' ' + t('reports.' + item.unit, { n: item.n })
+                          }}</span>
+                        </div>
+                        <div class="muted">{{ t('reports.' + item.hint) }}</div>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            </section>
+          }
         } @empty {
           <hh-nothing [heading]="t('shelters.none')" [text]="t('reports.noneHint')" />
         }
@@ -123,6 +171,9 @@ export function topOf(shelters: readonly ReportShelter[]): number {
           <h2 hhSectionHeading>{{ t('reports.why') }}</h2>
           <p class="small">{{ t('reports.whyHint') }}</p>
           <p class="small">{{ t('reports.how') }}</p>
+          @if (showsHomes()) {
+            <p class="small">{{ t('reports.homesHow') }}</p>
+          }
         </section>
       } @else {
         <hh-kitchen-not-loaded
@@ -200,8 +251,16 @@ export class ReportsPage {
     return place + text + (data.nights === 7 ? '' : ' ' + this.own.t('reports.weeks'));
   });
 
+  /** Nobody moved in yet? Then there is nothing to say. */
+  protected readonly showsHomes = computed(() =>
+    this.page.data()?.shelters.some((one) => one.homes.few_guests || one.homes.moved_in),
+  );
+  protected readonly homeNumbers = homeNumbers;
+
   constructor() {
-    this.page.open();
+    if (this.own.draft?.state === 'homes')
+      void import('./example').then((example) => example.withHomes(this.api, this.page));
+    else this.page.open();
     markReadyWhen(() => !!this.page.data() || this.page.failed());
   }
 

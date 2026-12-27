@@ -21,4 +21,4 @@ Reports must help a manager without telling who a guest is. Guests may ask what 
 - The copy for a guest leaves out private notes, referrals, papers and stays at a shelter with a secret address elsewhere. It says so.
 - A guest with a recent case note or an open request for a bed is not deleted yet.
 - The clean-up does not run in the demo, because its clock stands still.
-- Housing results, the last part of R1, come with homes in step 16.
+- Housing results, the last part of R1, came with homes in step 16 (decision 17).

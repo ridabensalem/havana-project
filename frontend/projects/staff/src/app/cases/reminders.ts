@@ -91,8 +91,17 @@ export function grouped(today: string, items: readonly Reminder[]): Group[] {
               } @else {
                 <div class="tick still">
                   <span class="text"
-                    ><a [routerLink]="['/cases', item.case, 'referrals', item.id]"
-                      ><strong>{{ t('reminders.ask', { to: item.text }) }}</strong></a
+                    ><a
+                      [routerLink]="
+                        item.tenancy
+                          ? ['/homes/lived-in', item.tenancy]
+                          : ['/cases', item.case, 'referrals', item.id]
+                      "
+                      ><strong>{{
+                        item.tenancy
+                          ? t('reminders.atHome', { name: item.guest }) + t('comma') + item.text
+                          : t('reminders.ask', { to: item.text })
+                      }}</strong></a
                     ><br /><span class="muted"
                       ><a [routerLink]="['/cases', item.case]">{{ item.guest }}</a
                       >{{ t('comma') }}{{ t('cases.area.' + item.area) }}</span

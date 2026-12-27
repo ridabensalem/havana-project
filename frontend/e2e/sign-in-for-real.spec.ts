@@ -72,7 +72,16 @@ for (const [button, address, menu] of [
   [
     'Shelter manager',
     '/staff/tonight',
-    ['Tonight', 'Beds', 'Arrivals', 'Kitchen', 'Volunteers', 'Reports', 'Guest’s data'],
+    [
+      'Tonight',
+      'Beds',
+      'Arrivals',
+      'Kitchen',
+      'Volunteers',
+      'Donations',
+      'Reports',
+      'Guest’s data',
+    ],
   ],
   ['Admin', '/staff/people', ['Reports', 'Staff', 'Shelters', 'Keeping records']],
   ['Auditor', '/staff/audit', ['Audit trail', 'Reports']],

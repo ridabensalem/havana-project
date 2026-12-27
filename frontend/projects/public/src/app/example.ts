@@ -1,4 +1,4 @@
-import { MyShift, MyShifts } from 'api';
+import { MyShift, MyShifts, Receipt } from 'api';
 
 const DINNER: MyShift = {
   code: 'serve-dinner',
@@ -37,4 +37,15 @@ export function shifts(state: string | null): MyShifts {
   }
   const news = state === 'taken' ? ({ shift: COOK.name, outcome: 'taken' } as const) : null;
   return { first_name: 'Mina', news, shifts: [DINNER, COOK] };
+}
+
+/** Another gift paid the rest of the milk. */
+export function partlyUsed(gift: Receipt): Receipt {
+  return {
+    ...gift,
+    paid_for: [
+      { what: '12 kg of rice', cents: 2_400, whole: true },
+      { what: '20 litres of milk', cents: 1_200, whole: false },
+    ],
+  };
 }

@@ -32,14 +32,39 @@ class PromisedSerializer(Plain):
     until = serializers.DateField()
 
 
+class GiveMoneySerializer(Plain):
+    """Between 1 and 5,000 euros. More needs a conversation."""
+
+    cents = serializers.IntegerField(min_value=100, max_value=500_000)
+
+
+class GivenSerializer(Plain):
+    # Empty until the payment arrives.
+    number = serializers.CharField(allow_null=True)
+    cents = serializers.IntegerField()
+    given_on = serializers.DateField(allow_null=True)
+    # The page of the payment company, if it needs one.
+    pay_at = serializers.CharField(allow_blank=True)
+
+
 class PaidForSerializer(Plain):
     what = serializers.CharField()
-    euros = serializers.IntegerField()
+    cents = serializers.IntegerField()
+    whole = serializers.BooleanField()
+
+
+class GoodsSerializer(Plain):
+    what = serializers.CharField()
+    amount = serializers.IntegerField()
+    unit = serializers.ChoiceField(choices=Unit.choices)
 
 
 class ReceiptSerializer(Plain):
     number = serializers.CharField()
-    euros = serializers.IntegerField()
+    # Money, or else goods.
+    cents = serializers.IntegerField(allow_null=True)
+    goods = GoodsSerializer(allow_null=True)
     given_on = serializers.DateField()
     paid_for = PaidForSerializer(many=True)
-    dinners = serializers.IntegerField()
+    unused_cents = serializers.IntegerField()
+    dinners = serializers.IntegerField(allow_null=True)

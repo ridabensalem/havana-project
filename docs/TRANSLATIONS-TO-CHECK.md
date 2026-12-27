@@ -161,6 +161,8 @@ A guest agrees to something they did not mean, or tells us something they would 
 | `public: form.privacy` | We use your name and email only for your shifts. We delete them 30 days after your last one. | نستخدم اسمك وبريدك من أجل نوباتك فقط. ونحذفهما بعد 30 يومًا من آخر نوبة لك. | Votre nom et votre e-mail servent seulement pour vos services. Nous les effaçons 30 jours après le dernier. | |
 | `public: gift.text` | Type the number on your receipt to see what it paid for. We never show who received it. | اكتب الرقم المكتوب على إيصالك لترى ما دفع ثمنه. لا نقول أبدًا من حصل عليه. | Tapez le numéro de votre reçu pour voir ce qu’il a payé. Nous ne montrons jamais qui l’a reçu. | |
 | `public: mine.key` | Keep the link from our email. It is your key to this page, so do not share it. | احتفظ بالرابط من رسالتنا. هو مفتاحك إلى هذه الصفحة، فلا تشاركه مع أحد. | Gardez le lien de notre e-mail. C’est votre clé pour cette page, alors ne le partagez pas. | |
+| `public: given.keep` | Write it down or take a picture. We have no name or email of you, so we cannot send it again. | اكتبه أو التقط صورة له. ليس لدينا اسمك ولا بريدك الإلكتروني، لذلك لا نستطيع إرساله مرة أخرى. | Notez-le ou prenez-le en photo. Nous n’avons ni votre nom ni votre e-mail, donc nous ne pouvons pas le renvoyer. | |
+| `public: giveMoney.number` | You get a receipt number. We need no name. | تحصل على رقم إيصال. لا نحتاج إلى اسم. | Vous recevez un numéro de reçu. Pas besoin de nom. | |
 
 ## Food that can make someone ill
 
@@ -247,6 +249,46 @@ Two guests are linked as one, or a record is deleted for good.
 | `outreach: compare.keep` | Keep this one | احتفظ بهذه | Garder celle-ci | |
 | `outreach: compare.stays` | The other version stays in the history of this record. | تبقى النسخة الأخرى في تاريخ هذا السجل. | L’autre version reste dans l’historique de cette fiche. | |
 | `outreach: compare.done` | Nothing to choose here any more. | لم يعد هنا ما تختاره. | Il n’y a plus rien à choisir ici. | |
+
+## A home, and who pays the rent
+
+A guest believes that a home is theirs when nobody said yes, or that we pay longer than we do.
+
+| Where | English | Arabic | French | Correct? |
+| --- | --- | --- | --- | --- |
+| `staff: homes.decidesHint` | Nobody has to take a home, and saying no changes nothing about the bed. | لا أحد مجبر على قبول بيت، ورفضه لا يغير شيئًا في أمر السرير. | Personne n’est obligé de prendre un logement, et dire non ne change rien pour le lit. | |
+| `staff: homes.line.visits` | Visits on {{day}}. No application sent yet | الزيارة في {{day}}. لم يُرسل طلب بعد | Visite le {{day}}. Pas encore de demande envoyée | |
+| `staff: homes.line.visited` | Visited on {{day}}. No application sent yet | تمت الزيارة في {{day}}. لم يُرسل طلب بعد | Visite faite le {{day}}. Pas encore de demande envoyée | |
+| `staff: homes.line.none` | No visit planned. No application sent yet | لا زيارة مقرَّرة. لم يُرسل طلب بعد | Pas de visite prévue. Pas encore de demande envoyée | |
+| `staff: homes.line.sent` | The application was sent on {{day}}. No answer yet | أُرسل الطلب في {{day}}. لا رد بعد | La demande est partie le {{day}}. Pas encore de réponse | |
+| `staff: homes.line.yes` | The landlord said yes on {{day}} | وافق المؤجر في {{day}} | Le propriétaire a dit oui le {{day}} | |
+| `staff: homes.yesHint` | {{name}} can move in. Next, plan the day | يمكن أن ينتقل {{name}} إليه. بعد ذلك حدد اليوم | {{name}} peut s’installer. Ensuite, fixez le jour | |
+| `staff: homes.problem.not_accepted` | The landlord has not accepted this application, so nobody can move in. | لم يقبل المؤجر هذا الطلب، لذلك لا يمكن لأحد أن ينتقل إليه. | Le propriétaire n’a pas accepté cette demande, donc personne ne peut s’installer. | |
+| `staff: homes.otherSent` | An application was sent on {{day}}. You cannot see who it is | أُرسل طلب في {{day}}. لا يمكنك أن ترى من هو | Une demande est partie le {{day}}. Vous ne pouvez pas voir qui c’est | |
+| `staff: moveIn.pays` | {{name}} pays {{part}} a month until {{day}}, and {{rent}} after that. | يدفع {{name}} {{part}} في الشهر حتى {{day}}، ثم {{rent}} بعد ذلك. | {{name}} paie {{part}} par mois jusqu’au {{day}}, puis {{rent}}. | |
+| `staff: moveIn.paysAll` | {{name}} pays {{rent}} a month. Leave the help empty if there is none. | يدفع {{name}} {{rent}} في الشهر. اترك المساعدة فارغة إن لم توجد. | {{name}} paie {{rent}} par mois. Laissez l’aide vide s’il n’y en a pas. | |
+| `staff: moveIn.onlyYesHint` | A guest can move in only when the landlord accepted the application. | يمكن للضيف أن ينتقل فقط عندما يقبل المؤجر الطلب. | Une personne peut s’installer seulement quand le propriétaire a accepté la demande. | |
+| `staff: moveIn.bed` | The bed at the shelter stays theirs until someone checks them out. | يبقى سرير الضيف في المأوى له حتى يسجل أحد خروجه. | Le lit au centre reste le sien jusqu’à ce que quelqu’un note son départ. | |
+| `staff: atHome.hint.home` | All is well | كل شيء بخير | Tout va bien | |
+| `staff: atHome.hint.needs_help` | Say below what is needed | اكتب في الأسفل ما المطلوب | Dites plus bas ce qu’il faut | |
+| `staff: atHome.hint.moved_out` | Rent help stops on that day | تتوقف مساعدة الإيجار في ذلك اليوم | L’aide au loyer s’arrête ce jour-là | |
+| `staff: atHome.wePay` | We pay {{part}} of {{rent}} a month, until {{day}}. | ندفع {{part}} من {{rent}} في الشهر، حتى {{day}}. | Nous payons {{part}} sur {{rent}} par mois, jusqu’au {{day}}. | |
+| `staff: atHome.helpFrom` | It counts from today. What we paid before stays as it was. | يسري من اليوم. ما دفعناه من قبل يبقى كما هو. | Cela compte à partir d’aujourd’hui. Ce que nous avons déjà payé ne change pas. | |
+| `staff: guestData.file.home` | {{address}}, from {{from}}. Rent: {{rent}} a month. | {{address}}، من {{from}}. الإيجار: {{rent}} في الشهر. | {{address}}, à partir du {{from}}. Loyer : {{rent}} par mois. | |
+| `staff: guestData.file.homeHelp` | We paid {{part}} a month until {{day}}. | دفعنا {{part}} في الشهر حتى {{day}}. | Nous avons payé {{part}} par mois jusqu’au {{day}}. | |
+
+## Money that people give
+
+Someone thinks that they gave real money, or that the receipt counts for their taxes.
+
+| Where | English | Arabic | French | Correct? |
+| --- | --- | --- | --- | --- |
+| `public: giveMoney.test` | This is a test. | هذه تجربة. | Ceci est un test. | |
+| `public: giveMoney.testHint` | No money moves, and no card is asked for. | لا ينتقل أي مال، ولا نطلب بطاقة. | Aucun argent ne bouge, et aucune carte n’est demandée. | |
+| `public: giveMoney.pay` | You pay on the page of the payment company. We never see your card. | تدفع على صفحة شركة الدفع. لا نرى بطاقتك أبدًا. | Vous payez sur la page de la société de paiement. Nous ne voyons jamais votre carte. | |
+| `public: given.proof` | {{money}}, given on {{day}} to Havana Home Residence. This is a test, so it is no proof for the tax office. | {{money}}، قُدّمت في {{day}} إلى Havana Home Residence. هذه تجربة، لذلك لا تصلح إثباتًا لدى الضرائب. | {{money}}, donnés le {{day}} à Havana Home Residence. Ceci est un test, donc ce n’est pas une preuve pour les impôts. | |
+| `public: gift.left` | {{money}} {n, plural, one {is} other {are}} not used yet. {n, plural, one {It} other {They}} will buy what runs low next. | {{money}} لم {n, plural, zero {تُستعمل} one {تُستعمل} two {تُستعمل} few {تُستعمل} many {تُستعمل} other {تُستعمل}} بعد. ستشتري ما ينقص بعد ذلك. | {{money}} {n, plural, one {n’est pas encore utilisé} other {ne sont pas encore utilisés}}. {n, plural, one {Il servira} other {Ils serviront}} à acheter ce qui manquera ensuite. | |
+| `public: gift.partOf` | Part of {{what}}, {{money}} | جزء من {{what}}، {{money}} | Une partie de {{what}}, {{money}} | |
 
 ## Emergency access
 

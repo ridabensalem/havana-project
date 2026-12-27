@@ -1,0 +1,184 @@
+<ng-container *transloco="let t">
+  @if (page.data(); as data) {
+    <hh-case-heading
+      [back]="{ to: '/homes', label: t('homes.heading') }"
+      [heading]="t('atHome.heading', { name: data.guest })"
+      [text]="about()"
+    />
+    <div class="columns">
+      <div class="wide">
+        <section hhCard>
+          <h2 hhSectionHeading tabindex="-1" id="visits">{{ t('atHome.visits') }}</h2>
+          @if (saved()) {
+            <p role="status">{{ t('atHome.saved') }}</p>
+          }
+          @for (visit of data.visits; track visit.id) {
+            <div class="row">
+              <div>
+                <strong>{{ t('atHome.after.' + visit.after) }}</strong>
+                <div class="muted">{{ visitText(visit) }}</div>
+              </div>
+            </div>
+          }
+        </section>
+        @if (next(); as visit) {
+          <section hhCard>
+            <h2 hhSectionHeading id="write">{{ t('atHome.write.' + visit.after) }}</h2>
+            <div class="choices" role="group" aria-labelledby="write">
+              @for (one of results; track one) {
+                <button
+                  type="button"
+                  hhChoice="compact"
+                  [pressed]="result() === one"
+                  (click)="result.set(one)"
+                >
+                  <strong>{{ t('atHome.result.' + one) }}</strong><br /><span>{{
+                    t('atHome.hint.' + one)
+                  }}</span>
+                </button>
+              }
+            </div>
+            @if (wrong() === 'result') {
+              <span class="wrong" role="alert">{{ t('atHome.choose') }}</span>
+            }
+            <label hhField
+              >{{ t('atHome.remember')
+              }}<input
+                hhInput
+                type="text"
+                autocomplete="off"
+                maxlength="500"
+                [readonly]="visiting.busy()"
+                [value]="note()"
+                (typed)="note.set($event)"
+            /></label>
+            @if (visiting.unanswered()) {
+              <hh-uncertain [heading]="t('cases.notSavedYet')">{{
+                t('cases.notSavedHint')
+              }}</hh-uncertain>
+            }
+            @if (visiting.problem(); as code) {
+              <hh-message kind="problem" icon="warning">{{ t(homeProblem(code)) }}</hh-message>
+            }
+            <div class="actions">
+              <button
+                type="button"
+                hhButton="primary"
+                [attr.aria-disabled]="visiting.busy() || null"
+                (click)="save(visit)"
+              >
+                {{ t('atHome.save') }}
+              </button>
+            </div>
+          </section>
+        }
+      </div>
+      <aside>
+        <section hhCard>
+          <h2 hhSectionHeading tabindex="-1" id="help">{{ t('atHome.help') }}</h2>
+          @if (changing()) {
+            <label hhField
+              >{{ t('moveIn.help')
+              }}<input
+                hhInput
+                id="cents"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                maxlength="9"
+                [readonly]="helping.busy()"
+                [attr.aria-invalid]="wrong() === 'cents' || null"
+                [value]="cents()"
+                (typed)="cents.set($event)"
+              />
+              @if (wrong() === 'cents') {
+                <span class="wrong">{{ t('moveIn.wrong.help') }}</span>
+              }
+            </label>
+            <label hhField
+              >{{ t('moveIn.helpUntil')
+              }}<input
+                hhInput
+                id="until"
+                type="date"
+                [min]="data.today"
+                [readonly]="helping.busy()"
+                [attr.aria-invalid]="wrong() === 'until' || null"
+                [value]="until()"
+                (typed)="until.set($event)"
+              />
+              @if (wrong() === 'until') {
+                <span class="wrong">{{ t('moveIn.wrong.until') }}</span>
+              }
+            </label>
+            <p class="small">{{ t('atHome.helpFrom') }}</p>
+            @if (helping.unanswered()) {
+              <hh-uncertain [heading]="t('cases.notSavedYet')">{{
+                t('cases.notSavedHint')
+              }}</hh-uncertain>
+            }
+            @if (helping.problem(); as code) {
+              <hh-message kind="problem" icon="warning">{{ t(homeProblem(code)) }}</hh-message>
+            }
+            <div class="actions">
+              <button
+                type="button"
+                hhButton="primary"
+                [attr.aria-disabled]="helping.busy() || null"
+                (click)="saveHelp(data)"
+              >
+                {{ t('donations.save') }}
+              </button>
+              <button
+                type="button"
+                hhButton="secondary"
+                [attr.aria-disabled]="helping.busy() || null"
+                (click)="leave()"
+              >
+                {{ t('cases.cancel') }}
+              </button>
+            </div>
+          } @else {
+            <p class="small">
+              @if (data.help; as help) {
+                {{
+                  t('atHome.wePay', {
+                    part: formats().money(help.cents),
+                    rent: euros(data.rent_cents),
+                    day: formats().date(help.until),
+                  })
+                }}
+              } @else {
+                {{ t('atHome.noHelp', { rent: euros(data.rent_cents) }) }}
+              }
+            </p>
+            @if (data.paid_months) {
+              <p class="small">
+                {{ t('atHome.paid', { paid: euros(data.paid_cents), n: data.paid_months }) }}
+              </p>
+            }
+            @if (!data.ended_on) {
+              <div class="actions">
+                <button type="button" hhButton="secondary" (click)="change(data)">
+                  {{ t('atHome.changeHelp') }}
+                </button>
+              </div>
+            }
+          }
+        </section>
+        <section hhCard>
+          <h2 hhSectionHeading>{{ t('atHome.contact') }}</h2>
+          <p class="small">{{ contact(data.team) }}</p>
+        </section>
+      </aside>
+    </div>
+  } @else {
+    <hh-not-loaded
+      what="page"
+      [back]="false"
+      [heading]="t('atHome.title')"
+      [failed]="page.failed()"
+      (again)="page.open()"
+    />
+  }
+</ng-container>

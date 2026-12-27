@@ -18,14 +18,17 @@ from modules.cases.models import (
     Area,
     Case,
     EmergencyAccess,
+    FollowUp,
     Goal,
     Note,
     NoteVersion,
     NoticeSeen,
     Paper,
     Referral,
+    Stage,
     Task,
     TeamMember,
+    Tenancy,
 )
 from modules.core import clock, rls
 from modules.core.demo import demo_id
@@ -125,8 +128,24 @@ def _days(stay: beds.Stay | None, site: SiteName) -> int | None:
     return (today(site) - day_of(stay.since, site)).days + 1 if stay else None
 
 
-def _step(task: Task) -> dict[str, Any]:
-    return {"id": task.pk, "text": task.text, "due": task.due, "done_on": task.done_on}
+def step(task: Task) -> dict[str, Any]:
+    return {
+        "id": task.pk,
+        "text": task.text,
+        "due": task.due,
+        "done_on": task.done_on,
+        "home": hasattr(task, "for_home"),
+    }
+
+
+def _stage(case: Case, site: SiteName) -> str:
+    """A day in the future is planned, not lived."""
+    if case.stage == Stage.MOVED_IN:
+        with rls.system():
+            row = Tenancy.objects.filter(case=case, ended_on=None).first()
+        if row and row.starts_on > today(site):
+            return Stage.APPLICATION_ACCEPTED
+    return case.stage
 
 
 def _without_plan(sites: dict[UUID, SiteName]) -> list[dict[str, Any]]:
@@ -181,7 +200,7 @@ def my_cases(actor: Actor) -> dict[str, Any]:
                 "bed": stay.bed if stay and stay.until is None else None,
                 "day": _days(stay, site),
                 "team": [short(staff[person]) for person in team[case.pk]],
-                "next": next_steps.get(case.pk) and _step(next_steps[case.pk]),
+                "next": next_steps.get(case.pk) and step(next_steps[case.pk]),
             }
             for case, site, name, stay in _with_guests(cases, sites)
         ],
@@ -215,14 +234,14 @@ def colleagues(site_id: str, *, but_not: set[UUID]) -> list[dict[str, Any]]:
 def _goals(case: Case) -> list[dict[str, Any]]:
     order = list(Area.values)
     goals = sorted(
-        Goal.objects.filter(case=case).prefetch_related("tasks"),
+        Goal.objects.filter(case=case).prefetch_related("tasks__for_home"),
         key=lambda goal: order.index(goal.area),
     )
     return [
         {
             "area": goal.area,
             "text": goal.text,
-            "steps": [_step(task) for task in sorted(goal.tasks.all(), key=_place)],
+            "steps": [step(task) for task in sorted(goal.tasks.all(), key=_place)],
         }
         for goal in goals
     ]
@@ -270,7 +289,7 @@ def plan(actor: Actor, case: Case, access: EmergencyAccess | None) -> dict[str, 
         "now": now,
         "stay": stay,
         "day": _days(stay, site),
-        "stage": case.stage,
+        "stage": _stage(case, site),
         "version": case.version,
         "goals": _goals(case),
         "team": [
@@ -358,6 +377,20 @@ def reminders(actor: Actor) -> dict[str, Any]:
         }
         for row in Referral.objects.filter(
             case_id__in=cases, answer=Answer.NONE, remind_on__isnull=False
+        )
+    ]
+    found += [
+        {
+            "kind": "at_home",
+            "id": row.pk,
+            "text": row.tenancy.home.address,
+            "area": Area.HOUSING,
+            "due": row.planned_on,
+            "case": row.case_id,
+            "tenancy": row.tenancy_id,
+        }
+        for row in FollowUp.objects.filter(case_id__in=cases, visited_on=None).select_related(
+            "tenancy__home"
         )
     ]
     for entry in found:

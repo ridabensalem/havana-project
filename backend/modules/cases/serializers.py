@@ -7,7 +7,7 @@ from rest_framework import serializers
 from modules.cases.models import Answer, Area, PaperKind, Stage
 
 HOW = ("team", "with_reason", "bed_details")
-REMINDER_KINDS = ("step", "referral")
+REMINDER_KINDS = ("step", "referral", "at_home")
 MOST_STEPS = 50
 BIGGEST_PAPER = 10 * 1024 * 1024
 # The first bytes decide. The name and type that a browser sends prove nothing.
@@ -30,6 +30,8 @@ class StepShownSerializer(Plain):
     text = serializers.CharField()
     due = serializers.DateField(allow_null=True)
     done_on = serializers.DateField(allow_null=True)
+    # A visit to a home that we know.
+    home = serializers.BooleanField()
 
 
 class MyCaseSerializer(Plain):
@@ -287,11 +289,13 @@ class AddPaperSerializer(Plain):
 class ReminderSerializer(Plain):
     kind = serializers.ChoiceField(choices=REMINDER_KINDS)
     id = serializers.UUIDField()
-    # The step, or where the referral went.
+    # The step, where the referral went, or the address of the new home.
     text = serializers.CharField()
     area = serializers.ChoiceField(choices=Area.choices)
     due = serializers.DateField()
     case = serializers.UUIDField()
+    # Set for a visit after moving in.
+    tenancy = serializers.UUIDField(default=None, allow_null=True)
     guest = serializers.CharField()
 
 
