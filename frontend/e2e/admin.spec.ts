@@ -280,6 +280,26 @@ test.describe('admin, auditor and reports', () => {
     }
   });
 
+  test('a manager reads the next nights by keyboard, and nobody else can', async ({ context }) => {
+    const page = await open(context, 'helena', '/staff/reports/next-nights');
+    await expect(page.getByRole('heading', { name: 'Next 7 nights' })).toBeVisible();
+    // She runs one shelter, so she sees the numbers of one.
+    await expect(page.getByText(/Most likely \d/)).toHaveCount(7);
+    await expect(page.getByText(/On past nights this was wrong by/)).toHaveCount(1);
+    await expect(page.getByText('Rowan House')).toHaveCount(0);
+    // The menu has the same word, so this goes on to the link in the page.
+    const back = page.getByRole('main').getByRole('link', { name: 'Reports' });
+    for (let i = 0; i < 20; i++) {
+      await page.keyboard.press('Tab');
+      if (await back.evaluate((element) => element === document.activeElement)) break;
+    }
+    await expect(back).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/staff\/reports$/);
+    const other = await open(context, 'dana', '/staff/reports/next-nights');
+    await expect(other.getByRole('heading', { name: 'Next 7 nights' })).toHaveCount(0);
+  });
+
   const pages: Record<string, string[]> = {
     vera: [
       '/staff/people',
@@ -293,7 +313,12 @@ test.describe('admin, auditor and reports', () => {
       '/staff/keeping',
     ],
     ivo: ['/staff/audit', '/staff/audit?draft=demo&state=none', '/staff/reports'],
-    helena: ['/staff/reports', '/staff/guest-data', '/staff/guest-data?draft=demo&state=delete'],
+    helena: [
+      '/staff/reports',
+      '/staff/reports/next-nights',
+      '/staff/guest-data',
+      '/staff/guest-data?draft=demo&state=delete',
+    ],
   };
   for (const width of [1360, 390, 320]) {
     test(`no accessibility violations or sideways scrolling at ${width}`, async ({ context }) => {

@@ -202,6 +202,12 @@ class TestPapers:
             f"/api/v1/cases/{case}/papers", {**data, **more}, headers={"idempotency-key": "k"}
         )
 
+    def test_the_public_demo_takes_no_files(self, amira, rosa, settings):
+        settings.DEMO_MODE, settings.DEMO_CLOCK = True, "running"
+        assert self.add(amira, rosa).status_code == 403
+        settings.DEMO_CLOCK = "frozen"
+        assert self.add(amira, rosa).status_code == 201
+
     def test_the_database_never_holds_the_picture_itself(self, world, amira, rosa, settings):
         from cryptography.fernet import Fernet
 

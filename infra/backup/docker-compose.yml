@@ -1,0 +1,52 @@
+# Backups. Add it to the first file: docker compose -f docker-compose.yml -f infra/backup/docker-compose.yml up
+# At most BACKUP_EVERY seconds of data are lost. Copy the volume "backups" to another place:
+# a backup on the same computer does not help when that computer breaks.
+x-with-backups: &with-backups
+  build: ./infra/backup
+  image: havana-db
+
+services:
+  db:
+    <<: *with-backups
+    environment:
+      BACKUP_PUBLIC_KEY: ${BACKUP_PUBLIC_KEY:?Make a key first. README.md says how.}
+    command:
+      - postgres
+      - -cmax_connections=300
+      - -cjit=off
+      - -clog_error_verbosity=terse
+      - -clog_min_error_statement=panic
+      - -carchive_mode=on
+      - -carchive_timeout=${BACKUP_EVERY:-600}
+      - -carchive_command=keep.sh %p %f
+    volumes:
+      - backups:/backups
+      - db-socket:/var/run/postgresql
+
+  backup:
+    <<: *with-backups
+    user: postgres
+    entrypoint: ["base.sh"]
+    environment:
+      BACKUP_PUBLIC_KEY: ${BACKUP_PUBLIC_KEY}
+    volumes:
+      - backups:/backups
+      - db-socket:/var/run/postgresql
+    depends_on:
+      db: { condition: service_healthy }
+    restart: unless-stopped
+
+  # docker compose … run --rm restore. Only with an empty database volume.
+  restore:
+    <<: *with-backups
+    profiles: ["restore"]
+    user: postgres
+    entrypoint: ["restore.sh"]
+    volumes:
+      - backups:/backups:ro
+      - db-data:/var/lib/postgresql/data
+      - ${BACKUP_PRIVATE_KEY_FILE:-/dev/null}:/key:ro
+
+volumes:
+  backups:
+  db-socket:

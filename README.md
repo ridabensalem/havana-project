@@ -1,16 +1,57 @@
 # Havana Home Residence
 
-A management system for homeless shelters:
+On a cold night a shelter has one free bed left, and two workers promise it to two people. An outreach worker meets someone under a bridge, and the phone has no connection. A guest is registered three times, in three alphabets. Someone who hides from a violent partner must not be found through a report.
 
-- **Staff console** for beds, guests, meals and case plans
+Havana Home Residence is a management system for homeless shelters that takes these problems seriously:
+
+- **Staff console** for beds, guests, meals, case plans and homes
 - **Outreach app** for phones, which keeps working without a connection
 - **Public site** for volunteers and donors
 
-This is a portfolio project. **All people and data are invented.** Never add real guest records.
+**This is a portfolio project. All people and data are invented.** No shelter uses it. Never add real guest records.
 
-It is being built step by step from [docs/PROMPTS.md](docs/PROMPTS.md). **Done so far: steps 1 to 16.** [docs/results.md](docs/results.md) shows how well it works, and where it does not. A guest can be registered, get a bed, check in and check out, and make a plan with a case worker. The kitchen knows how much to cook. Visitors see what is needed, promise something or take a shift. Outreach teams write down whom they meet and ask for a bed, also without a connection. On a cold night the forecast opens a plan, and managers see who asked for a bed and who got one. Case workers follow a guest into a home of their own and visit them there. Anyone can give money, without a name, and see what it paid for. Managers and auditors see reports, and an admin looks after staff and shelters. All three apps speak English, Arabic and French. The Arabic and French texts are drafts that [a native speaker still has to check](docs/TRANSLATIONS-TO-CHECK.md).
+Angular 22, Django 5.2, PostgreSQL 17 with row-level security, Celery, Redis, Docker. In English, Arabic and French. The Arabic and French texts are drafts that [a native speaker still has to check](docs/TRANSLATIONS-TO-CHECK.md).
 
-## What works now
+**Try it:** `cp .env.example .env`, then `docker compose up --build`, then open http://localhost:8080/staff/ and press one of the six demo buttons. There is no public demo yet. A [video script](docs/VIDEO.md) of 90 seconds is ready, the video is not.
+
+## Seven promises, each with a test
+
+| Promise | Result | Test |
+| --- | --- | --- |
+| 1. The last bed goes to one person | 200 requests at once, exactly one gets it | [last bed](backend/modules/beds/tests/test_proof_1_last_bed.py) |
+| 2. Nothing is lost without a connection | Repeated, mixed up or split: nothing lost, nothing twice | [offline sync](backend/tests/test_offline_sync.py) |
+| 3. One guest, one record | Finds 84% of the duplicates among names it never saw. 80% of the warnings are right | [duplicates](backend/tests/test_proof_3_duplicates.py) |
+| 4. Beds are offered fairly | Each rule has a test, and [a report shows who does worse](docs/results.md#4-fair-suggestions) | [fair matching](backend/tests/test_proof_4_fair_matching.py) |
+| 5. Staff see only what they should | Every role against every address and all 59 kinds of record | [in the API](backend/tests/test_proof_5_permissions.py), [in the database](backend/tests/test_proof_5_permissions_database.py) |
+| 6. A cold night opens one plan | A forecast that jumps around the limit all night: one plan, one message for each person | [cold plan](backend/tests/test_proof_6_cold_plan.py) |
+| 7. A forecast that knows its limits | Wrong by 4.7 people on average, "same night last week" by 6.0. Where the simple way is better, it uses that and says so | [forecast](backend/tests/test_proof_7_forecast.py) |
+
+**Fast enough:** with 50,000 guests and 200 people at work, 95% of reads take less than 85 ms and a bed is held in less than 42 ms. A destroyed database was back in 11 seconds. [All numbers, also the bad ones](docs/results.md).
+
+## What did not work
+
+- **People who cannot use stairs get a bed less than half as often.** The matching is fair, the building is not: 2 of 30 beds are step-free. No program fixes that.
+- **The first speed test failed.** Reads took 1.1 seconds, not 0.3. The rules that protect each row made PostgreSQL compile tiny queries for a quarter of a second.
+- **One in six duplicate guests is still missed,** most often Arabic and Slavic names.
+- **The forecast does not know the weather.** The first sudden cold night surprises it.
+- **A PIN of six digits stops a curious finder of a phone, not an expert.** [The threat model](docs/THREAT-MODEL.md) says so.
+- **18 security requirements are open,** for example nobody can change their own password. [The list](docs/SECURITY-CHECK.md).
+- **Not tried:** a real shelter, a real phone in airplane mode, a screen reader, a test by an outside attacker, a native speaker.
+
+## Main decisions
+
+| Choice | Why |
+| --- | --- |
+| [The database checks permissions too](docs/decisions/0001-two-database-users.md) | A mistake in one place must not show a guest to the wrong person |
+| [PostgreSQL refuses overlapping stays](docs/decisions/0005-beds.md) | Two workers can press at the same moment. Code alone cannot see that |
+| [Live updates say that something changed, not what](docs/decisions/0006-live-bed-board.md) | The page then asks as usual, so the usual rules apply |
+| [A phone never shows a bed as confirmed by itself](docs/decisions/0013-outreach-offline.md) | A false promise could leave someone in the cold |
+| [Small numbers are hidden](docs/decisions/0012-reports-and-records.md) | "1 woman, vegetarian" is a name to someone who looks for her |
+| [Traces and logs written by hand](docs/decisions/0019-traces-and-logs.md) | Ready-made ones write down names |
+
+[All decisions](docs/decisions).
+
+## The screens
 
 | | |
 | --- | --- |
@@ -37,8 +78,6 @@ It is being built step by step from [docs/PROMPTS.md](docs/PROMPTS.md). **Done s
 | ![A guest in a home of their own, with visits and rent help](docs/screenshots/home.png) | ![Gifts, what they paid for and what is left](docs/screenshots/donations.png) |
 | --- | --- |
 | **A home.** Nobody moves in before the landlord said yes. Four visits follow, and rent help ends on a day that everyone knows. | **Gifts.** Every cent of a purchase comes from a gift, and each giver sees their part. No money moves in this demo. |
-
-The other pages behind the menu are not built yet.
 
 ## Run it
 
@@ -113,6 +152,39 @@ Phone and computer must be in the same Wi-Fi, at home and not in a public place:
 
 If the phone cannot open the address, the Wi-Fi may keep devices apart, or the computer has more than one network. Then try `PHONE_HOST=192.168.… ./infra/phone.sh` with the right address.
 
+### See where a request goes
+
+```
+docker compose -f docker-compose.yml -f infra/tracing.yml up -d
+```
+
+Use the app, then open http://localhost:16686 and choose the service "havana". Each request shows its queries, without guests, ids or addresses. `docker compose up -d --remove-orphans` stops it.
+
+### Backups
+
+Backups are off here, because the data is invented. To switch them on, make a key once. **Keep the file `backup.key` away from the server:** without it nobody can read the backups, also not you.
+
+```
+docker compose -f docker-compose.yml -f infra/backup/docker-compose.yml build db      after setting BACKUP_PUBLIC_KEY=none in .env
+docker run --rm havana-db age-keygen > backup.key
+```
+
+Put the "public key" from the first lines of that file into `.env` as `BACKUP_PUBLIC_KEY`. Then start with both files:
+
+```
+docker compose -f docker-compose.yml -f infra/backup/docker-compose.yml up -d
+```
+
+It makes a full copy each day and saves the changes every 10 minutes into the volume `backups`. Copy that volume to another place. To get everything back into an empty database volume:
+
+```
+BACKUP_PRIVATE_KEY_FILE=./backup.key docker compose -f docker-compose.yml -f infra/backup/docker-compose.yml run --rm --no-deps restore
+```
+
+### A public demo
+
+[Where to put it, what it costs and how](docs/HOSTING.md).
+
 ### Email
 
 Volunteers get a link by email. The demo sends none and shows the link on the page. For a real installation, set `PUBLIC_URL` and the `EMAIL_` values in `.env`. Without them nobody can take a shift.
@@ -144,6 +216,7 @@ docker compose exec api pytest -s -k proof_3                    duplicate guests
 docker compose exec api pytest -s -k proof_4                    fair suggestions: what each group of guests gets
 docker compose exec api pytest -k proof_5                       every role against every type of record
 docker compose exec api pytest -k "proof_6 or simulated"        the cold night plan, and a whole cold night
+docker compose exec api pytest -s -k proof_7                    forecast: how far it is off, and how often the simple way wins
 docker compose exec api pytest -k "homes or donations"          nobody moves in without a yes, and gifts add up to the cent
 docker compose exec -e TEST_PART=_2 api pytest tests            a second run at the same time, with its own database
 docker compose exec api ruff check .
@@ -156,16 +229,19 @@ cd frontend && npm run api       writes the API client again
 cd frontend && npm run e2e       browser tests: keyboard, accessibility, real sign-in, live beds, new guest, arrivals,
                                  cases, kitchen, public site, admin pages, outreach offline, cold nights, homes and gifts, and one guest from registration to check out
 cd design/check && npm run check -- sign-in      compares a screen with the design
+./infra/load-test.sh             200 people, 50,000 guests: how fast it is. Uses a system of its own, about 2 minutes
+./infra/backup-test.sh           destroys a database of its own and brings it back, about 2 minutes
 ```
 
-The last three need the running system. The last two also need a browser: run `npx playwright install chromium` once in each folder, or set `CHROME_PATH` to an installed Chrome.
+The last two make their own system on port 8099 and delete it. The three before them need the running system. `e2e` and `check` also need a browser: run `npx playwright install chromium` once in each folder, or set `CHROME_PATH` to an installed Chrome.
 
-GitHub Actions runs all of these.
+GitHub Actions is set up to run all of these except the last two.
 
 ## Read more
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [What it must do](docs/REQUIREMENTS-TECHNICAL.md) and [why](docs/REQUIREMENTS-BUSINESS.md)
 - [Design guide](design/DESIGN.md)
-- [Threat model](docs/THREAT-MODEL.md), so far for the outreach phone
+- [Results](docs/results.md), with every number
+- [Threat model](docs/THREAT-MODEL.md) and [security check](docs/SECURITY-CHECK.md)
 - [Decisions](docs/decisions)

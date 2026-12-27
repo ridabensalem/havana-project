@@ -33,12 +33,13 @@ from modules.beds.forgetting import (
     sleeps_somewhere,
     stays_of,
 )
-from modules.beds.nights import Night, last_night, nights
+from modules.beds.nights import COUNTED_AT, Night, last_night, nights
 from modules.beds.selectors import BED_ROLES, Stay, Tonight, stays_at, tonight, who_has_a_bed
 from modules.beds.shelters import count_beds
 
 __all__ = [
     "BED_ROLES",
+    "COUNTED_AT",
     "BedNews",
     "ExtraBeds",
     "Found",

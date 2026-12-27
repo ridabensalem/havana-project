@@ -26,14 +26,15 @@ async function openAsJonas(browser: Browser): Promise<Page> {
     'from modules.core.demo import demo_id',
     'from testing import signed_in',
     "user = StaffUser.objects.get(id=demo_id('staff', 'jonas'))",
-    "print('session=' + signed_in(user).cookies['sessionid'].value)",
+    "print('session=' + signed_in(user).cookies['__Host-session'].value)",
   ].join('\n');
   const command = ['compose', 'exec', '-T', 'api', 'python', 'manage.py', 'shell', '-c', script];
   const output = execFileSync('docker', command, { cwd: '..', encoding: 'utf8' });
   const value = /session=(\w+)/.exec(output)?.[1] ?? '';
   const context = await browser.newContext();
-  const url = test.info().project.use.baseURL ?? '';
-  await context.addCookies([{ name: 'sessionid', value, url }]);
+  // Playwright sets such a cookie only for https. The browser then sends it to localhost too.
+  const url = (test.info().project.use.baseURL ?? '').replace('http:', 'https:');
+  await context.addCookies([{ name: '__Host-session', value, url, secure: true }]);
   await context.request.get('/api/v1/settings'); // Brings the CSRF cookie, as signing in does.
   return context.newPage();
 }

@@ -1,12 +1,15 @@
 # Results
 
-What the six proofs measure, and what does not work well. All names, guests and evenings are invented. Nothing here says how the system does with real people.
+What the seven proofs measure, how fast and how safe the system is, and what does not work well. All names, guests and evenings are invented. Nothing here says how the system does with real people.
 
 Print the numbers yourself:
 
 ```
 docker compose exec api pytest -s -k proof_3
 docker compose exec api pytest -s -k proof_4
+docker compose exec api pytest -s -k proof_7
+./infra/load-test.sh
+./infra/backup-test.sh
 ```
 
 ## 1. The last bed
@@ -109,3 +112,78 @@ What does not work well:
 - **The weather is invented.** No real forecast has opened a plan yet, and no real SMS was sent.
 - **The numbers know only who asked.** Someone who gave up before asking is not counted.
 - **A planned ride counts as "on the way"** until it is an hour late. Nobody confirms that people got into the van.
+
+## 7. Forecast for the next 7 nights
+
+We invented winters for 260 shelters: weekdays, slow changes, cold spells and chance. We adjusted the model with 60 of them. The other 200 stayed unseen.
+
+| On average, wrong by | Seen shelters | Unseen shelters |
+| --- | --- | --- |
+| The same night last week | 5.6 people | 6.0 people |
+| **What the page shows** | 4.3 people | **4.7 people** |
+| Nights inside the range | 81% | 80% |
+
+The page tries both ways on the last 28 evenings of each shelter and takes the better one. That was the model for 95% of the unseen shelters.
+
+**In our own demo the model is not always better.** At Harbour Street "the same night last week" was wrong by 0.8 people and the model by 1.2, so the page uses last week and says so.
+
+What does not work well:
+
+- **It does not know the weather.** A sudden cold night is a surprise, and that is the night that matters most.
+- **The range is wide,** 15 people on average. A narrow one would be a false promise.
+- **A small shelter gets no forecast,** because the numbers would tell too much about few guests. A new one waits 7 weeks.
+- **The winters are invented by the same author as the model.** Real demand will be harder.
+
+## Quality targets
+
+Measured on 27 December 2026 on one laptop (14 processor cores, 8 GB of memory for Docker), with 20 shelters, 1,000 beds and 50,000 invented guests. Server and visitors ran on the same laptop.
+
+| Target | Result | |
+| --- | --- | --- |
+| 95% of common reads under 300 ms, 200 people | **85 ms** | Met |
+| 95% of bed assignments under 500 ms, 200 people | **42 ms** | Met |
+| A bed change on other screens within 2 seconds | **68 ms** (95%), 105 ms at most | Met |
+| 12 hours outreach without a connection | A browser test moves the phone's clock through 12 hours, saves someone each hour, closes the app in between, then sends everything | Met in a browser. **Not yet tried on a real phone in airplane mode.** After exactly 12 hours the sign-in ends too, so the worker may have to sign in before the records go out |
+| Restore in under 1 hour | **11 seconds** for 50,000 guests | Met |
+| At most 15 minutes of data lost | At most 10 minutes by the settings. In the test, with 5 seconds, 1 second was lost | Met |
+| WCAG 2.2 AA | The automatic check finds nothing on any screen, in three languages and three widths. Every flow works by keyboard | **Partly.** An automatic check finds only some problems. Nobody has tried it with a screen reader |
+| Three languages, one from right to left | English, Arabic, French | **Partly.** The Arabic and French texts are drafts that no native speaker has read |
+| Every proof runs automatically before a release | All seven are in the checks that GitHub runs on every push to `main` | Set up. The Actions page on GitHub shows the last result |
+| Each request traceable, no guest details | From the app to each query. Tests look for names, ids and numbers in traces and logs | Met |
+
+### Speed
+
+`./infra/load-test.sh`: 200 people who each look, think for 2 to 8 seconds and look again, and 140 open screens that wait for live updates. 53 requests a second, none failed.
+
+| What | How often | Half under | 95% under | Slowest |
+| --- | --- | --- | --- | --- |
+| **All common reads** | 1359 | 39 ms | 85 ms | 142 ms |
+| assign a bed | 100 | 29 ms | 42 ms | 66 ms |
+| give a bed back | 100 | 26 ms | 34 ms | 58 ms |
+| read: arrivals | 152 | 29 ms | 43 ms | 82 ms |
+| read: bed board | 508 | 38 ms | 57 ms | 120 ms |
+| read: case plan | 141 | 41 ms | 88 ms | 117 ms |
+| read: check for duplicates | 94 | 82 ms | 95 ms | 110 ms |
+| read: kitchen | 114 | 29 ms | 38 ms | 94 ms |
+| read: my cases | 233 | 52 ms | 103 ms | 142 ms |
+| read: reminders | 78 | 28 ms | 40 ms | 96 ms |
+| read: tonight | 39 | 33 ms | 49 ms | 57 ms |
+| report: 7 nights | 15 | 28 ms | 35 ms | 44 ms |
+| report: 90 nights | 10 | 85 ms | 91 ms | 99 ms |
+| report: next nights | 9 | 82 ms | 102 ms | 126 ms |
+| A bed change on another screen | 1400 | 44 ms | 68 ms | 105 ms |
+
+**The first try missed the target by far:** 95% of reads took 1,132 ms, not 300. Two causes:
+
+- PostgreSQL compiled small queries because the row rules made them look big. That cost about 250 ms each time. It is now off, and the search for duplicates went from 593 to 71 ms.
+- One API process could not serve 200 people. The test uses 4. The number is a setting, and 1 is still the default on a developer's computer.
+
+What the numbers do not say: real people are far away from the server, so their network comes on top. The test ran for less than a minute, not for a whole night.
+
+### Backup
+
+`infra/backup-test.sh` fills a database, copies it, writes one line each second, destroys everything and restores it. A copy took 1 second and 15 MB. A real shelter also has papers and years of records, so it will take longer.
+
+### Security
+
+[The security check](SECURITY-CHECK.md) lists each requirement of OWASP ASVS 5.0.0, levels 1 and 2. Of 253, 142 are met, 14 partly, 18 are open and 79 do not apply.

@@ -37,6 +37,7 @@ from modules.cases.serializers import (
     ToStartSerializer,
     WriteNoteSerializer,
 )
+from modules.core.errors import ApiError
 from modules.core.idempotency import KEY_HEADER, once
 
 
@@ -339,6 +340,8 @@ class PapersView(CaseView):
     def post(self, request: Request, case_ref: str) -> Response:
         actor = actor_of(request)
         case = selectors.team_case(actor, case_ref)
+        if settings.DEMO_MODE and settings.DEMO_CLOCK == "running":
+            raise ApiError("demo", "The public demo takes no files from visitors.", status=403)
         body = read(AddPaperSerializer, request.data)
         return once(
             request,

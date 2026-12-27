@@ -280,6 +280,8 @@ class NightCount(models.Model):
     night = models.DateField()
     beds = models.PositiveIntegerField()
     people = models.PositiveIntegerField()
+    # People on the list of this shelter who got no bed that night. Only the forecast uses it.
+    waiting = models.PositiveIntegerField(default=0)
     # Minutes from asking for a bed to getting one, for each guest who got one that day.
     waits = ArrayField(models.PositiveIntegerField(), default=list)
 

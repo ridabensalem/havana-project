@@ -7,3 +7,4 @@ export * from './lib/live-events';
 export * from './lib/answers';
 export * from './lib/demo';
 export * from './lib/sending';
+export * from './lib/trace';

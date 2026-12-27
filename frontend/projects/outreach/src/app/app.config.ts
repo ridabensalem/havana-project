@@ -2,7 +2,7 @@ import { provideHttpClient, withInterceptors, withXsrfConfiguration } from '@ang
 import { ApplicationConfig, isDevMode, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
-import { markBackground } from 'api';
+import { markBackground, traced } from 'api';
 import { routes } from './app.routes';
 import { provideTranslations } from './translations';
 
@@ -10,8 +10,8 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideHttpClient(
-      withInterceptors([markBackground]),
-      withXsrfConfiguration({ cookieName: 'csrftoken', headerName: 'X-CSRFToken' }),
+      withInterceptors([markBackground, traced]),
+      withXsrfConfiguration({ cookieName: '__Host-csrf', headerName: 'X-CSRFToken' }),
     ),
     provideRouter(routes),
     provideTranslations(),

@@ -1,0 +1,14 @@
+# Shows traces at http://localhost:16686
+# docker compose -f docker-compose.yml -f infra/tracing.yml up -d
+# Nobody signs in to that page, so it opens on this computer only.
+x-traced: &traced
+  environment:
+    OTEL_EXPORTER_OTLP_ENDPOINT: http://traces:4318
+
+services:
+  api: *traced
+  worker: *traced
+  traces:
+    image: jaegertracing/jaeger:2.23.0
+    ports:
+      - "127.0.0.1:16686:16686"

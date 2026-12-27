@@ -22,3 +22,5 @@ expect "health" '{"status":"ok","database":"ok","redis":"ok"}' "$(curl -s "$url/
 expect "API description" 200 "$(status "$url/api/v1/schema/")"
 expect "demo reset" 204 "$(status -X POST "$url/api/v1/demo/reset")"
 expect "unknown API address is a 404" 404 "$(status "$url/api/v1/nothing-here")"
+expect "answers are not kept by the browser" 1 "$(curl -sI "$url/api/v1/settings" | grep -ic 'cache-control: no-store')"
+expect "only our own scripts may run" 1 "$(curl -sI "$url/staff/" | grep -ic "content-security-policy: default-src 'none'; script-src 'self' 'sha256-")"

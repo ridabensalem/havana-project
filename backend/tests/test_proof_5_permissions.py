@@ -67,6 +67,7 @@ TABLE = {
     ("POST", "sites/<slug:slug>/guest-data/<uuid:who_id>/copy"): MANAGER,
     ("POST", "sites/<slug:slug>/guest-data/<uuid:who_id>/delete"): MANAGER,
     ("GET", "reports"): MANAGER | ADMIN | {Role.AUDITOR},
+    ("GET", "reports/next-nights"): MANAGER,
     ("GET", "sites/<slug:slug>/board"): BED_STAFF,
     ("GET", "sites/<slug:slug>/arrivals"): BED_STAFF,
     ("GET", "sites/<slug:slug>/bed-suggestions/<uuid:who_id>"): BED_STAFF,

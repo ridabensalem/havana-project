@@ -17,6 +17,13 @@ interface Screen {
 const { viewports, screens } = JSON.parse(
   readFileSync(join(__dirname, '../../design/check/screens.json'), 'utf8'),
 ) as { viewports: Record<'console' | 'phone', [number, number]>; screens: Screen[] };
+/** Built, but not drawn yet. */
+screens.push({
+  id: 'next-nights',
+  route: '/staff/reports/next-nights',
+  persona: 'helena',
+  at: ['console', 'phone'],
+});
 
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 /** Drawn in Arabic, so it has its own check. */
@@ -98,6 +105,11 @@ for (const language of ['ar', 'fr']) {
             language,
           );
           const page = await context.newPage();
+          // The content security policy must allow everything that our own pages need.
+          const refused: string[] = [];
+          page.on('console', (message) => {
+            if (/content security policy/i.test(message.text())) refused.push(message.text());
+          });
           await page.goto((isPublic(screen) ? `/${language}` : '') + screen.route);
           await page.locator('html[data-ready="true"]').waitFor({ state: 'attached' });
           if (screen.offline) await context.setOffline(true);
@@ -108,6 +120,7 @@ for (const language of ['ar', 'fr']) {
           await expect(html, name).toHaveAttribute('lang', language);
           await expect(html, name).toHaveAttribute('dir', language === 'ar' ? 'rtl' : 'ltr');
           expect.soft(await problemsOn(page), name).toEqual([]);
+          expect.soft(refused, name).toEqual([]);
           // The narrow size has every part of the wide one.
           if (size === 'phone' || screen.at.length === 1) {
             const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze();
@@ -166,3 +179,20 @@ test('a public visitor moves through the site in their language', async ({ page 
   await page.locator('a[href*="/shifts/"]').first().click();
   await expect(page).toHaveURL(/\/fr\/shifts\//);
 });
+
+for (const address of ['/', '/staff/sign-in', '/outreach/']) {
+  test(`a script that someone else puts into ${address} does not run`, async ({ page }) => {
+    await page.goto(address);
+    await page.locator('html[data-ready="true"]').waitFor({ state: 'attached' });
+    const ran = await page.evaluate(async () => {
+      const script = document.createElement('script');
+      script.textContent = 'window.harm = true';
+      const image = document.createElement('div');
+      image.innerHTML = '<img src="/missing.png" onerror="window.harm = true">';
+      document.body.append(script, image);
+      await new Promise((done) => setTimeout(done, 500));
+      return 'harm' in window;
+    });
+    expect(ran).toBe(false);
+  });
+}

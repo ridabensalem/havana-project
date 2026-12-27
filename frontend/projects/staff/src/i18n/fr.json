@@ -1782,5 +1782,21 @@
       "brought_already": "Cette promesse a déjà un reçu.",
       "other": "Ce n’est pas enregistré. Veuillez réessayer."
     }
+  },
+  "forecast": {
+    "heading": "Les 7 prochaines nuits",
+    "text": "Combien de personnes auront peut-être besoin d’un lit. Personne ne peut le savoir exactement.",
+    "tonight": "Cette nuit",
+    "people": "{n, plural, one {{{n}} personne} other {{{n}} personnes}}",
+    "range": "{{low}} à {n, plural, one {{{n}} personne} other {{{n}} personnes}}",
+    "likely": "Sans doute {{n}}",
+    "full": "Peut-être plus de personnes que de lits.",
+    "sure": "Est-ce que c’est sûr ?",
+    "inside": "Pour les nuits passées, environ 8 sur 10 étaient dans cet écart.",
+    "model": "Pour {{name}}, nous regardons les dernières semaines ensemble. Pour les nuits passées, l’erreur moyenne était de {{ours}}. Avec « la même nuit la semaine dernière », elle était de {{other}}.",
+    "same": "Pour {{name}}, nous prenons la même nuit la semaine dernière. Pour les nuits passées, l’erreur moyenne était de {{ours}}. Regarder les dernières semaines ensemble n’était pas mieux : {{other}}.",
+    "counts": "Nous comptons les personnes qui ont un lit et celles qui en ont attendu un. La prévision ne connaît pas la météo.",
+    "few": "Une des 90 dernières nuits, ou cette nuit, a moins de 5 personnes. Il n’y a donc pas de nombres.",
+    "short": "La prévision commence quand il y a {n, plural, one {{{n}} nuit} other {{{n}} nuits}} à comparer."
   }
 }

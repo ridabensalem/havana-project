@@ -22,7 +22,7 @@ export class Following {
   closed = false;
 
   private refreshing: Promise<void> | null = null;
-  private again = false;
+  private next: Promise<void> | null = null;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private stop: (() => void) | undefined;
 
@@ -58,19 +58,21 @@ export class Following {
     this.later();
   }
 
-  /** Looks once. A call during another one looks once more afterwards. */
+  /**
+   * Looks once. An answer that is already on its way may be older than the call, so such a
+   * call waits for one more look.
+   */
   refresh(): Promise<void> {
     if (this.refreshing) {
-      this.again = true;
-      return this.refreshing;
+      this.next ??= this.refreshing.then(() => {
+        this.next = null;
+        return this.closed ? undefined : this.refresh();
+      });
+      return this.next;
     }
     this.refreshing = this.look().finally(() => {
       this.refreshing = null;
-      const again = this.again;
-      this.again = false;
-      if (this.closed) return;
-      if (again) void this.refresh();
-      else this.later();
+      if (!this.closed && !this.next) this.later();
     });
     return this.refreshing;
   }

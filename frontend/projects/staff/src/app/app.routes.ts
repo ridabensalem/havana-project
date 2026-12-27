@@ -208,6 +208,10 @@ const READY: Partial<Record<string, Routes>> = {
       resolve: { demo: isDraftInDemo },
       loadComponent: () => import('./reports/reports').then((m) => m.ReportsPage),
     },
+    {
+      path: 'next-nights',
+      loadComponent: () => import('./reports/next-nights').then((m) => m.NextNightsPage),
+    },
   ],
   people: [
     {

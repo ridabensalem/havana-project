@@ -227,6 +227,8 @@ export type { AskForShift$Params as AskForShift$Params } from './fn/public/ask-f
 export { askForShift as askForShift } from './fn/public/ask-for-shift';
 export type { Reports$Params as Reports$Params } from './fn/reports/reports';
 export { reports as reports } from './fn/reports/reports';
+export type { NextNights$Params as NextNights$Params } from './fn/reports/next-nights';
+export { nextNights as nextNights } from './fn/reports/next-nights';
 export type { CancelShift$Params as CancelShift$Params } from './fn/volunteers/cancel-shift';
 export { cancelShift as cancelShift } from './fn/volunteers/cancel-shift';
 export type { SawSkill$Params as SawSkill$Params } from './fn/volunteers/saw-skill';

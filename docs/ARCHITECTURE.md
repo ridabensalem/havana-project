@@ -195,6 +195,13 @@ The screens for both are in step 6, before the full versions planned for phase 3
 
 A scheduled job fetches the forecast every 30 minutes. The rule opens the plan at or below one temperature and closes it above a higher one, with a minimum duration. The decision is a plain function from (forecast, current state, time) to (new state, reason). Each person gets one alert per opening, enforced by a unique constraint. A manual override needs a reason and wins until the plan closes.
 
+## Traces, logs and backups
+
+- **Traces:** the app sends a random `traceparent`, the API continues it down to each query. Names of spans come from fixed lists, never from data. `infra/tracing.yml` shows them.
+- **Logs:** `modules/core/logs.py` writes the kind and place of an error, never its words.
+- **Backups:** `infra/backup/` adds a daily copy and the log of the database, encrypted. `infra/backup-test.sh` destroys a database and brings it back.
+- See `docs/decisions/0019-traces-and-logs.md` and `0020-speed-backups-and-demo.md`.
+
 ## Demo mode
 
 Exists only when `DEMO_MODE=1`. Otherwise these addresses answer 404.
@@ -205,6 +212,7 @@ Exists only when `DEMO_MODE=1`. Otherwise these addresses answer 404.
 | `POST /api/v1/demo/login` with `{"persona": "dana"}` | Signs in as an invented staff member, without a code |
 
 - Both accept a request without a CSRF token, because the design check calls them directly. Limit how often they can be called.
+- `DEMO_CLOCK=running` is for a public demo. The clock runs from 18:40, and every `DEMO_ROUND_MINUTES` it begins again and a job restores the data. Visitors can then reset only 6 times an hour and cannot upload files. See `docs/decisions/0020-speed-backups-and-demo.md`.
 - `?draft=demo` opens the new guest or new contact form with the example answers from `demo-data.json`. The normal form starts empty.
 - In the outreach app, signing in as the demo worker also places the two unsent example records on the phone. Sync ignores those two, so the first screen looks like the design.
 

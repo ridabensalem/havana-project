@@ -1,0 +1,15 @@
+# A second system next to yours, with its own empty database. Only for load-test.sh.
+services:
+  api:
+    volumes: !reset []
+    command: ["./start-api.sh"]
+    environment:
+      WEB_PROCESSES: ${WEB_PROCESSES:-4}
+  worker:
+    volumes: !reset []
+  scheduler:
+    volumes: !reset []
+  web:
+    image: havana-project-web
+    ports: !override
+      - "127.0.0.1:8099:80"

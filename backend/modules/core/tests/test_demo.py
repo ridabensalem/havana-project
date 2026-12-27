@@ -1,5 +1,7 @@
 import pytest
 
+from modules.core import clock, demo
+
 pytestmark = pytest.mark.django_db
 
 URL = "/api/v1/demo/reset"
@@ -28,3 +30,34 @@ def test_reset_can_only_be_called_so_often(client, settings, monkeypatch):
     settings.DEMO_MODE = True
     codes = {client.post(URL).status_code for _ in range(130)}
     assert codes == {204, 429}
+
+
+@pytest.fixture
+def running(settings, monkeypatch):
+    settings.DEMO_MODE, settings.DEMO_CLOCK = True, "running"
+    resets = []
+    monkeypatch.setattr(demo, "reset", lambda: resets.append(clock.demo_round()))
+    return resets
+
+
+def test_a_running_demo_begins_again_once_each_round(running, monkeypatch):
+    for number in (7, 7, 8, 8):
+        monkeypatch.setattr(clock, "demo_round", lambda number=number: number)
+        demo.begin_again()
+    assert running == [7, 8]
+
+
+def test_a_failed_beginning_is_tried_again(running, monkeypatch):
+    monkeypatch.setattr(demo, "reset", lambda: 1 / 0)
+    with pytest.raises(ZeroDivisionError):
+        demo.begin_again()
+    monkeypatch.setattr(demo, "reset", lambda: running.append("again"))
+    demo.begin_again()
+    assert running == ["again"]
+
+
+@pytest.mark.parametrize(("mode", "clock_is"), [(False, "running"), (True, "frozen")])
+def test_nothing_begins_again_by_itself_elsewhere(running, settings, mode, clock_is):
+    settings.DEMO_MODE, settings.DEMO_CLOCK = mode, clock_is
+    demo.begin_again()
+    assert running == []

@@ -5,7 +5,7 @@ from rest_framework import serializers
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from modules.access.api import HasRole, StaffView, actor_of
+from modules.access.api import HasRole, Role, StaffView, actor_of
 from modules.reports import selectors
 
 Plain = serializers.Serializer[Any]
@@ -58,6 +58,34 @@ class ReportSerializer(Plain):
     shelters = ReportShelterSerializer(many=True)
 
 
+class ForecastNightSerializer(Plain):
+    night = serializers.DateField()
+    low = serializers.IntegerField()
+    likely = serializers.IntegerField()
+    high = serializers.IntegerField()
+
+
+class ForecastShelterSerializer(Plain):
+    slug = serializers.CharField()
+    name = serializers.CharField()
+    beds = serializers.IntegerField()
+    few_guests = serializers.BooleanField()
+    # Empty when the past is too short, or a night had few guests.
+    nights = ForecastNightSerializer(many=True)
+    # Otherwise it is the same night last week, because that was closer here.
+    uses_model = serializers.BooleanField()
+    model_error = serializers.FloatField(allow_null=True)
+    same_night_error = serializers.FloatField(allow_null=True)
+
+
+class NextNightsSerializer(Plain):
+    now = serializers.DateTimeField()
+    # On how many past nights both ways were tried, and how many nights that needs.
+    tries = serializers.IntegerField()
+    enough = serializers.IntegerField()
+    shelters = ForecastShelterSerializer(many=True)
+
+
 class ReportsView(StaffView):
     policy = HasRole(*selectors.READERS)
 
@@ -73,3 +101,16 @@ class ReportsView(StaffView):
         query.is_valid(raise_exception=True)
         found = selectors.report(actor_of(request), int(query.validated_data["nights"]))
         return Response(ReportSerializer(found).data)
+
+
+class NextNightsView(StaffView):
+    policy = HasRole(Role.SHELTER_MANAGER)
+
+    @extend_schema(
+        operation_id="nextNights",
+        summary="How many people may need a bed on the next 7 nights, as a range",
+        responses={200: NextNightsSerializer},
+        tags=["reports"],
+    )
+    def get(self, request: Request) -> Response:
+        return Response(NextNightsSerializer(selectors.next_nights(actor_of(request))).data)

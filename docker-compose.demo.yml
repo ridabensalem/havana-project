@@ -1,0 +1,49 @@
+# The public demo, on a server with a public address. See docs/HOSTING.md.
+# docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build
+x-public: &public
+  build:
+    context: ./backend
+    args: !override
+      DEV: 0
+  image: havana-backend-public
+  # The code is inside the image. Only the invented data comes from outside.
+  volumes: !override
+    - ./design/demo-data.json:/srv/demo-data.json:ro
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
+  mem_limit: 700m
+  logging: &small-logs
+    options: { max-size: 10m, max-file: "3" }
+
+services:
+  api:
+    <<: *public
+    command: !override ["./start-api.sh"]
+  worker: *public
+  scheduler:
+    <<: *public
+    mem_limit: 250m
+  db:
+    mem_limit: 700m
+    logging: *small-logs
+  redis:
+    mem_limit: 150m
+    logging: *small-logs
+  web:
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?The public name, for example demo.example.org}
+      # Search engines should not send people who need a bed to an invented shelter.
+      ROBOTS: noindex, nofollow
+    ports: !override
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - certificates:/data
+    healthcheck:
+      # Over HTTP this address only sends visitors to HTTPS.
+      test: !override ["CMD", "nc", "-z", "127.0.0.1", "443"]
+    mem_limit: 150m
+    logging: *small-logs
+
+volumes:
+  certificates:

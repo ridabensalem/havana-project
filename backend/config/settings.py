@@ -30,6 +30,11 @@ DEMO_CLOCK = env("DEMO_CLOCK", "running")
 if DEMO_CLOCK not in {"frozen", "running"}:
     raise RuntimeError("DEMO_CLOCK must be frozen or running.")
 
+# With a running clock each round starts at 18:40 with fresh data. A round must fit into a day.
+DEMO_ROUND_MINUTES = int(env("DEMO_ROUND_MINUTES", "60"))
+if DEMO_ROUND_MINUTES <= 0 or 24 * 60 % DEMO_ROUND_MINUTES:
+    raise RuntimeError("DEMO_ROUND_MINUTES must divide a day into equal parts.")
+
 DEMO_DATA = env("DEMO_DATA", "/srv/demo-data.json")
 # Each function restores the tables of its own module.
 DEMO_SEEDERS = [
@@ -76,6 +81,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "modules.core.tracing.Traced",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -113,6 +119,20 @@ def database(role: str) -> dict[str, Any]:
 
 
 DATABASES = {"default": database(env("DATABASE_ROLE", "app"))}
+
+# Where traces go, for example http://jaeger:4318. Empty: nothing is traced.
+OTEL_EXPORTER_OTLP_ENDPOINT = env("OTEL_EXPORTER_OTLP_ENDPOINT", "")
+TRACE_SHARE = float(env("TRACE_SHARE", "1"))
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"plain": {"()": "modules.core.logs.Plain"}},
+    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "plain"}},
+    "root": {"handlers": ["console"], "level": "WARNING"},
+    # Django would print nothing here, because its own handlers are for development and email.
+    "loggers": {"django": {"handlers": [], "level": "WARNING", "propagate": True}},
+}
 
 REDIS_URL = env("REDIS_URL", "redis://redis:6379/0")
 CACHES = {
@@ -164,6 +184,9 @@ EMAIL_TIMEOUT = 10
 DEFAULT_FROM_EMAIL = env("EMAIL_FROM", "volunteers@localhost")
 PUBLIC_URL = env("PUBLIC_URL", "http://localhost:8080")
 
+# Browsers accept these names only from this very address, over a safe connection.
+SESSION_COOKIE_NAME = "__Host-session"
+CSRF_COOKIE_NAME = "__Host-csrf"
 SESSION_COOKIE_AGE = 12 * 60 * 60
 SESSION_COOKIE_SECURE = True
 SESSION_COOKIE_HTTPONLY = True
@@ -186,6 +209,8 @@ REST_FRAMEWORK = {
     # A full design check resets the demo 107 times, so the limit leaves room for that.
     "DEFAULT_THROTTLE_RATES": {
         "demo": "120/min",
+        # In a public demo a visitor must not wipe the work of the others all the time.
+        "demo_reset": "120/min" if DEMO_CLOCK == "frozen" else "6/hour",
         "visitor_forms": "10/hour",
         "visitor_lookups": "30/min",
     },
@@ -253,6 +278,11 @@ CELERY_BEAT_SCHEDULER = "django_celery_beat.schedulers:DatabaseScheduler"
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 # A run that waited longer than its interval is dropped, because a newer one does the same work.
 CELERY_BEAT_SCHEDULE = {
+    "begin-demo-again": {
+        "task": "modules.core.tasks.begin_demo_again",
+        "schedule": 5.0,
+        "options": {"expires": 5},
+    },
     "publish-due-events": {
         "task": "modules.core.tasks.publish_due_events",
         "schedule": 5.0,

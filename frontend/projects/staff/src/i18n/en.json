@@ -1781,5 +1781,21 @@
       "brought_already": "This promise has a receipt already.",
       "other": "This was not saved. Try again."
     }
+  },
+  "forecast": {
+    "heading": "Next 7 nights",
+    "text": "How many people may need a bed. Nobody can know it exactly.",
+    "tonight": "Tonight",
+    "people": "{n, plural, one {1 person} other {{{n}} people}}",
+    "range": "{{low}} to {n, plural, one {1 person} other {{{n}} people}}",
+    "likely": "Most likely {{n}}",
+    "full": "Perhaps more people than beds.",
+    "sure": "How sure is this?",
+    "inside": "On past nights, about 8 of 10 were inside such a range.",
+    "model": "For {{name}} we look at the last weeks together. On past nights this was wrong by {{ours}} on average. “The same night last week” was wrong by {{other}}.",
+    "same": "For {{name}} we use the same night last week. On past nights this was wrong by {{ours}} on average. Looking at the last weeks together was no better: {{other}}.",
+    "counts": "We count people who have a bed and people who waited for one. The forecast does not know the weather.",
+    "few": "One of the last 90 nights, or tonight, had fewer than 5 guests. So there are no numbers.",
+    "short": "The forecast begins when there are {n, plural, one {1 night} other {{{n}} nights}} to compare."
   }
 }

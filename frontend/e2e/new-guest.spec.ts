@@ -27,7 +27,7 @@ async function hold(context: BrowserContext, label: string, name: string): Promi
   const { rooms, waiting } = await board(context);
   const bed = rooms.flatMap((room) => room.beds).find((item) => item.label === label)?.id;
   const guest = waiting.find((entry) => entry.who.name === name)?.who.id;
-  const token = (await context.cookies()).find((cookie) => cookie.name === 'csrftoken')?.value;
+  const token = (await context.cookies()).find((cookie) => cookie.name === '__Host-csrf')?.value;
   const answer = await context.request.post('/api/v1/bed-holds', {
     data: { bed, guest },
     headers: { 'Idempotency-Key': crypto.randomUUID(), 'X-CSRFToken': token ?? '' },

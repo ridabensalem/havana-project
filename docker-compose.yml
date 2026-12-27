@@ -28,6 +28,9 @@ x-backend-env: &backend-env
   COLD_PLAN_CLOSES_ABOVE: ${COLD_PLAN_CLOSES_ABOVE:--2}
   DEMO_MODE: ${DEMO_MODE}
   DEMO_CLOCK: ${DEMO_CLOCK}
+  DEMO_ROUND_MINUTES: ${DEMO_ROUND_MINUTES:-60}
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+  TRACE_SHARE: ${TRACE_SHARE:-1}
   DB_NAME: ${DB_NAME}
   DB_APP_USER: ${DB_APP_USER}
   DB_APP_PASSWORD: ${DB_APP_PASSWORD}
@@ -36,7 +39,14 @@ services:
   db:
     image: postgres:17-alpine
     # test_proof_1_last_bed opens 200 connections at once.
-    command: ["postgres", "-c", "max_connections=300"]
+    # Row-level security makes short queries look long, and compiling them took 200 ms each.
+    # An error message of the database can hold the values of a guest. So it says only what failed.
+    command:
+      - postgres
+      - -cmax_connections=300
+      - -cjit=off
+      - -clog_error_verbosity=terse
+      - -clog_min_error_statement=panic
     environment:
       POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?Copy .env.example to .env first}
       DB_NAME: ${DB_NAME}
@@ -67,6 +77,7 @@ services:
     command: ["./start-api.sh", "--reload"]
     environment:
       <<: *backend-env
+      WEB_PROCESSES: ${WEB_PROCESSES:-1}
       DB_OWNER_USER: ${DB_OWNER_USER}
       DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD}
     depends_on:

@@ -143,6 +143,33 @@ test.describe('outreach', () => {
     line.remove();
   });
 
+  test('a 12-hour shift without a connection loses nothing', async ({ context, page: other }) => {
+    test.setTimeout(60_000);
+    await other.close();
+    const page = await demoPhone(context);
+    await appIsStored(page);
+    await page.clock.install();
+    await context.setOffline(true);
+    const hours = Array.from({ length: 12 }, (_, hour) => `Met in hour ${hour + 1}.`);
+    for (const [hour, name] of hours.entries()) {
+      await page.clock.fastForward('01:00:00');
+      await meet(page, name, 'Old harbour', hour === 11);
+      if (hour % 4 === 3) await page.reload(); // The phone closed the app to save power.
+    }
+    await expect(page.getByRole('status')).toContainText('No connection. 14 records wait');
+    for (const name of hours) await expect(card(page, name)).toBeVisible();
+    await expect(card(page, hours[11]!)).toContainText('Bed asked for, not sent yet');
+
+    await context.setOffline(false);
+    await page.clock.fastForward('00:01:00');
+    await expect(page.getByRole('status')).toContainText('The 2 example records');
+    for (const name of hours.slice(0, 11)) await expect(card(page, name)).toContainText('Sent');
+    await expect(card(page, hours[11]!)).toContainText('No bed is confirmed yet');
+    const answer = await context.request.get('/api/v1/outreach/tonight');
+    const text = await answer.text();
+    for (const name of hours) expect(text.split(name).length, name).toBe(2);
+  });
+
   test('two phones change one record, and a person chooses', async ({ browser }) => {
     const [one, two] = await Promise.all([
       browser.newContext({ viewport: PHONE }),

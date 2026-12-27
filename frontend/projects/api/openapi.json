@@ -3454,6 +3454,33 @@
                 }
             }
         },
+        "/api/v1/reports/next-nights": {
+            "get": {
+                "operationId": "nextNights",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "How many people may need a bed on the next 7 nights, as a range",
+                "tags": [
+                    "reports"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NextNights"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/roles/{role_id}/end": {
             "post": {
                 "operationId": "endRole",
@@ -7191,6 +7218,76 @@
                     "few_guests"
                 ]
             },
+            "ForecastNight": {
+                "type": "object",
+                "properties": {
+                    "night": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "low": {
+                        "type": "integer"
+                    },
+                    "likely": {
+                        "type": "integer"
+                    },
+                    "high": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "high",
+                    "likely",
+                    "low",
+                    "night"
+                ]
+            },
+            "ForecastShelter": {
+                "type": "object",
+                "properties": {
+                    "slug": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "beds": {
+                        "type": "integer"
+                    },
+                    "few_guests": {
+                        "type": "boolean"
+                    },
+                    "nights": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ForecastNight"
+                        }
+                    },
+                    "uses_model": {
+                        "type": "boolean"
+                    },
+                    "model_error": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "same_night_error": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "beds",
+                    "few_guests",
+                    "model_error",
+                    "name",
+                    "nights",
+                    "same_night_error",
+                    "slug",
+                    "uses_model"
+                ]
+            },
             "FoundGuest": {
                 "type": "object",
                 "properties": {
@@ -8677,6 +8774,33 @@
                 },
                 "required": [
                     "email"
+                ]
+            },
+            "NextNights": {
+                "type": "object",
+                "properties": {
+                    "now": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "tries": {
+                        "type": "integer"
+                    },
+                    "enough": {
+                        "type": "integer"
+                    },
+                    "shelters": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ForecastShelter"
+                        }
+                    }
+                },
+                "required": [
+                    "enough",
+                    "now",
+                    "shelters",
+                    "tries"
                 ]
             },
             "NightTeam": {
@@ -11662,7 +11786,7 @@
             "cookieAuth": {
                 "type": "apiKey",
                 "in": "cookie",
-                "name": "sessionid"
+                "name": "__Host-session"
             }
         }
     }

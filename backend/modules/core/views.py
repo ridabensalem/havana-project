@@ -67,6 +67,8 @@ class DemoView(APIView):
 
 
 class DemoResetView(DemoView):
+    throttle_scope = "demo_reset"
+
     @extend_schema(
         operation_id="demoReset",
         summary="Restore the invented data (demo mode only)",

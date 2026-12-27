@@ -22,3 +22,5 @@ frontend/e2e/results/
 
 # Certificate for ./infra/phone.sh
 infra/phone/
+infra/load/people.json
+backup.key
