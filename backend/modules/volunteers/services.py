@@ -49,8 +49,11 @@ def can_email() -> bool:
 def _send_link(email: str, subject: str, text: str, language: str, **more: Any) -> str | None:
     """Email a link. Only the demo, which has no mail server, answers with it."""
     now = clock.now()
-    recent = Link.objects.filter(email=email, created_at__gt=now - LINK_LASTS).count()
-    if not settings.DEMO_MODE and recent >= EMAILS_PER_HOUR:
+    recent = Link.objects.filter(
+        email=email, created_at__gt=now - LINK_LASTS, is_offer=False
+    ).count()
+    is_offer = more.get("is_offer", False)
+    if not settings.DEMO_MODE and not is_offer and recent >= EMAILS_PER_HOUR:
         return None  # The visitor sees the same answer, and nobody's mailbox fills up.
     key = secrets.token_urlsafe(24)
     Link.objects.create(
@@ -135,7 +138,9 @@ def _open(key: str) -> tuple[Volunteer, Link]:
         .first()
     )
     now = clock.now()
-    if link is None or (link.used_at is None and now - link.created_at > LINK_LASTS):
+    if link is None or (
+        link.used_at is None and not link.is_offer and now - link.created_at > LINK_LASTS
+    ):
         raise OLD_LINK
     if link.used_at is None:
         if link.shift_id:
@@ -164,10 +169,51 @@ def open_link(key: str) -> dict[str, Any]:
 def give_back(key: str, code: str) -> dict[str, Any]:
     volunteer, link = _open(key)
     now = clock.now()
-    Signup.objects.filter(
-        volunteer=volunteer, shift__code=code, shift__starts_at__gt=now, ended_at=None
-    ).update(ended_at=now)
+    signup = (
+        Signup.objects.select_for_update(of=("self",))
+        .select_related("shift__site")
+        .filter(volunteer=volunteer, shift__code=code, shift__starts_at__gt=now, ended_at=None)
+        .first()
+    )
+    if signup:
+        signup.ended_at = now
+        signup.save(update_fields=["ended_at"])
+        if selectors.is_at_night(signup.shift, signup.shift.site.timezone):
+            _look_for_someone(signup.shift, volunteer)
     return selectors.my_shifts(volunteer, link)
+
+
+def _look_for_someone(shift: Shift, cannot_come: Volunteer) -> None:
+    """A night needs its people. Asks every volunteer who can and is free. The first one has it."""
+    if not can_email():
+        return
+    period = DateTimeTZRange(shift.starts_at, shift.ends_at)
+    busy = Signup.objects.filter(ended_at=None, period__overlap=period).values("volunteer_id")
+    # An open question is enough. Nobody gets the same one twice.
+    asked = Link.objects.filter(shift=shift, is_offer=True, used_at=None).values("email")
+    free = (
+        Volunteer.objects.filter(signups__shift__site__organisation_id=shift.site.organisation_id)
+        .exclude(pk=cannot_come.pk)
+        .exclude(pk__in=busy)
+        .exclude(email__in=asked)
+        .distinct()
+    )
+    if shift.skill:
+        free = free.filter(skills__skill=shift.skill)
+    starts = shift.starts_at.astimezone(ZoneInfo(shift.site.timezone))
+    for person in free:
+        texts = EMAILS[person.language]
+        text = texts.offer_text.replace("{time}", f"{starts:%H:%M}")
+        _send_link(
+            person.email,
+            texts.offer_subject,
+            text.replace("{day}", f"{starts:%d.%m.%Y}"),
+            person.language,
+            name=person.name,
+            shift=shift,
+            has_skill=bool(shift.skill),
+            is_offer=True,
+        )
 
 
 def code_for(name: str, start: datetime) -> str:
@@ -250,4 +296,6 @@ def forget_volunteers() -> None:
         gone = [person for person in old if (person.last or person.created_at) < limit]
         Link.objects.filter(email__in=[person.email for person in gone]).delete()
         Volunteer.objects.filter(pk__in=[person.pk for person in gone]).delete()
-        Link.objects.filter(used_at=None, created_at__lt=clock.now() - LINK_LASTS).delete()
+        unused = Link.objects.filter(used_at=None)
+        unused.filter(is_offer=False, created_at__lt=clock.now() - LINK_LASTS).delete()
+        unused.filter(is_offer=True, shift__starts_at__lt=clock.now()).delete()

@@ -2,7 +2,16 @@ from typing import Any
 
 from rest_framework import serializers
 
-from modules.beds.models import STEPS, Allocation, Destination, Direction, Kind, RoomKind, Source
+from modules.beds.models import (
+    ROOMS_THAT_SUIT,
+    STEPS,
+    Allocation,
+    Destination,
+    Direction,
+    Kind,
+    RoomKind,
+    Source,
+)
 from modules.core import clock
 from modules.guests.api import FoodNeed, Need, Purpose, Recipient
 
@@ -89,7 +98,7 @@ class WaitingSerializer(Plain):
     who = WhoSerializer()
     adults = serializers.IntegerField(allow_null=True)
     children = serializers.IntegerField(allow_null=True)
-    fits = serializers.ListField(child=serializers.ChoiceField(choices=RoomKind.choices))
+    fits = serializers.ListField(child=serializers.ChoiceField(choices=ROOMS_THAT_SUIT))
     source = serializers.ChoiceField(  # type: ignore[assignment]
         choices=Source.choices, allow_null=True
     )
@@ -242,7 +251,7 @@ class DraftSerializer(Plain):
     )
     # The kinds of room that suit them. Empty if nobody has asked yet.
     fits = serializers.ListField(
-        child=serializers.ChoiceField(choices=RoomKind.choices), max_length=4, default=list
+        child=serializers.ChoiceField(choices=ROOMS_THAT_SUIT), max_length=4, default=list
     )
     family = FamilyMemberSerializer(many=True, default=list)
 

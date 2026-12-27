@@ -19,5 +19,5 @@ Guests, volunteers and staff do not all read English. A wrong word about a bed c
 - An outreach worker cannot change the language during a shift, only when signing in.
 - Nineteen approved screens got the language links, with the user's permission. The page `language` is new.
 - Only the van, the plan and the chart icon are mirrored. The others have no direction.
-- The temperature chart belongs to the cold night plan in step 15. It has to be checked in Arabic there.
+- The temperature chart belongs to the cold night plan in step 15. There it runs from right to left in Arabic, and a browser test checks it.
 - The first language of a volunteer's email is the one of the page where they filled in the form.

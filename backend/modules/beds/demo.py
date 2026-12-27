@@ -14,6 +14,7 @@ from modules.beds.models import (
     Checklist,
     Destination,
     Direction,
+    ExtraSpace,
     Kind,
     NightCount,
     Room,
@@ -38,6 +39,7 @@ def clear(data: dict[str, Any]) -> None:
     Checklist.objects.filter(site__organisation_id=ours).delete()
     Allocation.objects.filter(bed__room__site__organisation_id=ours).delete()
     WaitlistEntry.objects.filter(site__organisation_id=ours).delete()
+    ExtraSpace.objects.filter(site__organisation_id=ours).delete()
     Bed.objects.filter(room__site__organisation_id=ours).delete()
     Room.objects.filter(site__organisation_id=ours).delete()
     NightCount.objects.filter(site__organisation_id=ours).delete()
@@ -214,7 +216,28 @@ def _seed_old_records() -> None:
         )
 
 
+def _seed_extra_space(data: dict[str, Any]) -> None:
+    """Harbour Street has its beds ready, but not on the bed board yet."""
+    harbour = data["harbour_street"]
+    spaces = {
+        "harbour-street": (harbour["extra_beds_place"], harbour["extra_beds_open"], True),
+        **{
+            row["slug"]: ("Day room", row["extra_beds_available"], False)
+            for row in data["sites"]
+            if row.get("extra_beds_available")
+        },
+    }
+    for slug, (place, at_most, is_ready) in spaces.items():
+        ExtraSpace.objects.create(
+            site_id=demo_id("site", slug),
+            place=place,
+            at_most=at_most,
+            ready=at_most if is_ready else 0,
+        )
+
+
 def seed(data: dict[str, Any]) -> None:
+    _seed_extra_space(data)
     harbour = data["harbour_street"]
     # The design gives one arrival date. The others only need to be before tonight.
     rosa_arrived = datetime.fromisoformat(f"{data['case_rosa']['arrived']}T18:00:00Z")

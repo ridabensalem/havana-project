@@ -9,7 +9,7 @@ from modules.access.api import Actor, Role, staff_names
 from modules.beds import api as beds
 from modules.core import clock, rls
 from modules.core.demo import demo_id
-from modules.outreach.models import BedAsk, ColdPlan, Contact, Team
+from modules.outreach.models import BedAsk, ColdPlan, Contact, Team, TeamMember
 
 SHOWN_FOR = timedelta(hours=24)
 
@@ -27,7 +27,8 @@ def cold_plan_is_open(organisation_id: str) -> bool:
 
 def my_team() -> Team | None:
     """Row-level security shows a person only their own membership."""
-    return Team.objects.filter(members__isnull=False).first()
+    mine = TeamMember.objects.select_related("team").first()
+    return mine.team if mine else None
 
 
 def _teams_of(staff_ids: Collection[UUID]) -> dict[UUID, str]:

@@ -26,6 +26,7 @@
     "heading": "Ce soir, {{team}}",
     "headingAlone": "Ce soir",
     "plan": "Plan grand froid ouvert, {{degrees}} à {{time}}",
+    "planOnly": "Plan grand froid ouvert",
     "new": "Rencontrer quelqu’un",
     "signOut": "Se déconnecter",
     "none": "Personne encore ce soir",

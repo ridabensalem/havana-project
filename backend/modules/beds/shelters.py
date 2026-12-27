@@ -11,7 +11,7 @@ from django.db.models import Count, Q
 from django.http import Http404
 
 from modules.access.api import Actor, SiteName, add_site, admin_sites, record
-from modules.beds.models import Allocation, Bed, BedState, Room
+from modules.beds.models import Allocation, Bed, BedState, Room, RoomKind
 from modules.beds.selectors import active
 from modules.beds.services import BEDS_CHANGED
 from modules.core import clock, live, rls
@@ -21,8 +21,9 @@ ROOM_AT_MOST = 60
 
 
 def count_beds(site_ids: Collection[str]) -> dict[str, int]:
-    """Closed beds too. Call it as the system."""
-    rows = Bed.objects.filter(room__site_id__in=site_ids).order_by()
+    """Closed beds too, but no extra beds of a cold night. Call it as the system."""
+    regular = Bed.objects.exclude(room__kind=RoomKind.EXTRA)
+    rows = regular.filter(room__site_id__in=site_ids).order_by()
     counts = rows.values_list("room__site_id").annotate(Count("id"))
     return {str(site_id): number for site_id, number in counts}
 
@@ -38,7 +39,7 @@ def shelters(actor: Actor) -> dict[str, Any]:
     sites = admin_sites(actor)
     ids = [site.id for site in sites]
     rooms = Counter(str(key) for key in _rooms(ids).values_list("site_id", flat=True))
-    closed = Bed.objects.filter(room__site_id__in=ids, state=BedState.CLOSED)
+    closed = Bed.objects.filter(room__in=_rooms(ids), state=BedState.CLOSED)
     closed_at = Counter(str(key) for key in closed.values_list("room__site_id", flat=True))
     beds = count_beds(ids)
     rows = [
@@ -57,7 +58,8 @@ def shelters(actor: Actor) -> dict[str, Any]:
 
 
 def _rooms(site_ids: Collection[str]) -> Any:
-    return Room.objects.filter(site_id__in=site_ids)
+    """The manager looks after the extra beds of a cold night, not the admin."""
+    return Room.objects.filter(site_id__in=site_ids).exclude(kind=RoomKind.EXTRA)
 
 
 def shelter(actor: Actor, slug: str) -> dict[str, Any]:
@@ -139,7 +141,7 @@ def _site_of(actor: Actor, site_id: UUID) -> SiteName:
 
 
 def add_bed(actor: Actor, room_id: UUID, label: str) -> dict[str, Any]:
-    room = Room.objects.filter(pk=room_id).first()
+    room = Room.objects.exclude(kind=RoomKind.EXTRA).filter(pk=room_id).first()
     if room is None:
         raise Http404
     site = _site_of(actor, room.site_id)

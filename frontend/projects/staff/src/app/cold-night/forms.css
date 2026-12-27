@@ -1,0 +1,33 @@
+.back {
+  align-self: flex-start;
+  font-weight: 700;
+}
+
+header p {
+  margin-top: 4px;
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.choices button {
+  min-height: 60px;
+  border-radius: var(--radius-choice);
+}
+
+.choices button span {
+  color: var(--text-soft);
+  font-size: 15px;
+}
+
+.choices button[aria-disabled='true'] {
+  background: var(--surface-soft);
+  cursor: default;
+}
+
+label {
+  max-width: 160px;
+}

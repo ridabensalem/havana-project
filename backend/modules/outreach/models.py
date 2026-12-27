@@ -20,8 +20,13 @@ class ActionKind(models.TextChoices):
     ASK_AGAIN = "ask_again"
 
 
+class AlertKind(models.TextChoices):
+    OPEN = "open"
+    CLOSE = "closed"
+
+
 class ColdPlan(models.Model):
-    """One night of extra care. The forecast opens and closes it from step 15 on."""
+    """Extra care on a cold night. The forecast opens and closes it, or a manager does."""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     organisation = models.ForeignKey(
@@ -29,8 +34,18 @@ class ColdPlan(models.Model):
     )
     opened_at = models.DateTimeField()
     closed_at = models.DateTimeField(null=True, blank=True)
-    lowest_temperature = models.DecimalField(max_digits=4, decimal_places=1)
-    lowest_at = models.DateTimeField()
+    # Empty when someone opened it by hand and no forecast came.
+    lowest_temperature = models.DecimalField(max_digits=4, decimal_places=1, null=True)
+    lowest_at = models.DateTimeField(null=True)
+    # Empty means that the forecast did it.
+    opened_by = models.ForeignKey(
+        "access.StaffUser", on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
+    open_reason = models.CharField(max_length=200, blank=True)
+    closed_by = models.ForeignKey(
+        "access.StaffUser", on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
+    close_reason = models.CharField(max_length=200, blank=True)
 
     class Meta:
         constraints: ClassVar = [
@@ -45,12 +60,75 @@ class ColdPlan(models.Model):
         return str(self.id)
 
 
+class NightResult(models.Model):
+    """What became of everyone who asked, counted once in the morning. Nobody can change it."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    organisation = models.ForeignKey(
+        "access.Organisation", on_delete=models.CASCADE, related_name="+"
+    )
+    # The date of the evening.
+    night = models.DateField()
+    asked = models.PositiveIntegerField()
+    have_bed = models.PositiveIntegerField()
+    on_the_way = models.PositiveIntegerField()
+    turned_away = models.PositiveIntegerField()
+    counted_at = models.DateTimeField()
+
+    class Meta:
+        constraints: ClassVar = [
+            models.UniqueConstraint(fields=["organisation", "night"], name="one_result_a_night")
+        ]
+
+    def __str__(self) -> str:
+        return str(self.night)
+
+
+class Forecast(models.Model):
+    """The newest one, as [moment, degrees] for each hour."""
+
+    organisation = models.OneToOneField(
+        "access.Organisation", on_delete=models.CASCADE, primary_key=True, related_name="+"
+    )
+    fetched_at = models.DateTimeField()
+    readings = models.JSONField()
+
+    def __str__(self) -> str:
+        return str(self.pk)
+
+
+class Alert(models.Model):
+    """Who was told about a plan. The constraint makes a second message impossible."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    plan = models.ForeignKey(ColdPlan, on_delete=models.CASCADE, related_name="alerts")
+    staff = models.ForeignKey("access.StaffUser", on_delete=models.CASCADE, related_name="+")
+    kind = models.CharField(max_length=10, choices=AlertKind.choices)
+    channel = models.CharField(max_length=10)
+    at = models.DateTimeField()
+
+    class Meta:
+        constraints: ClassVar = [
+            models.UniqueConstraint(fields=["plan", "staff", "kind"], name="told_once")
+        ]
+
+    def __str__(self) -> str:
+        return str(self.id)
+
+
 class Team(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     organisation = models.ForeignKey(
         "access.Organisation", on_delete=models.PROTECT, related_name="+"
     )
     name = models.CharField(max_length=60)
+    # What they hand out tonight, and when they are back. `manage.py team_tonight` sets it.
+    hands_out = ArrayField(
+        models.CharField(max_length=20, choices=Gift.choices), default=list, blank=True
+    )
+    back_at = models.DateTimeField(null=True, blank=True)
+    # The last time that a phone of this team reached the server.
+    seen_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         constraints: ClassVar = [
@@ -71,6 +149,22 @@ class TeamMember(models.Model):
 
     def __str__(self) -> str:
         return str(self.staff_id)
+
+
+class Trip(models.Model):
+    """A team brings people to a shelter with enough free beds. The people are the contacts."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name="trips")
+    site = models.ForeignKey("access.Site", on_delete=models.PROTECT, related_name="+")
+    arrives_at = models.DateTimeField()
+    planned_by = models.ForeignKey(
+        "access.StaffUser", on_delete=models.PROTECT, null=True, related_name="+"
+    )
+    planned_at = models.DateTimeField()
+
+    def __str__(self) -> str:
+        return str(self.id)
 
 
 class Contact(models.Model):
@@ -100,6 +194,9 @@ class Contact(models.Model):
         Team, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
     )
     ride_at = models.DateTimeField(null=True, blank=True)
+    trip = models.ForeignKey(
+        Trip, on_delete=models.SET_NULL, null=True, blank=True, related_name="riders"
+    )
 
     def __str__(self) -> str:
         return str(self.id)  # Never a name, because this text ends up in logs.

@@ -18,9 +18,10 @@ from django.test import Client
 from django.urls import URLResolver, get_resolver
 
 from modules.access.models import PhoneNotice, Role, RoleAssignment
+from modules.beds.models import ExtraSpace
 from modules.core import clock, rls
 from modules.core.policies import Policy
-from modules.outreach.models import BedAsk
+from modules.outreach.models import BedAsk, ColdPlan, Contact, Team
 from testing import send, signed_in
 
 EVERYONE = set(Role) | {"visitor"}
@@ -72,6 +73,15 @@ TABLE = {
     ("PUT", "arrivals/<uuid:who_id>/food-needs"): BED_STAFF,
     ("GET", "live"): BED_STAFF,
     ("GET", "cold-plans/current"): BED_STAFF | {Role.OUTREACH_WORKER},
+    ("GET", "cold-plans/tonight"): MANAGER,
+    ("POST", "cold-plans"): MANAGER,
+    ("POST", "cold-plans/<uuid:plan_id>/override"): MANAGER,
+    ("GET", "cold-plans/rides/<uuid:team_id>"): MANAGER,
+    ("POST", "cold-plans/rides/<uuid:team_id>"): MANAGER,
+    ("GET", "cold-plans/extra-beds/<slug:slug>"): MANAGER,
+    ("PUT", "cold-plans/extra-beds/<slug:slug>"): MANAGER,
+    ("DELETE", "cold-plans/extra-beds/<slug:slug>"): MANAGER,
+    ("POST", "cold-plans/extra-beds/<slug:slug>/show"): MANAGER,
     ("GET", "outreach/tonight"): OUTREACH,
     ("POST", "sync/actions"): OUTREACH,
     ("GET", "outreach/requests"): BED_STAFF,
@@ -297,10 +307,33 @@ def outreach_example(world, route, user):
     return route, {"staff": user.pk if user else uuid4(), "actions": [action]}
 
 
+def cold_night_example(world, route):
+    now = clock.now()
+    body = {"reason": "An invented reason", "ready": 3, "to": "here", "arrives": f"{now:%H:%M}"}
+    with rls.system():
+        ours = world.ours.pk
+        if route != "cold-plans":
+            plan = ColdPlan.objects.create(organisation_id=ours, opened_at=now)
+            route = route.replace("<uuid:plan_id>", str(plan.pk))
+        team = Team.objects.create(organisation_id=ours, name="Team North")
+        worker = world.staff(Role.OUTREACH_WORKER).pk
+        contact = Contact.objects.create(
+            id=uuid4(), organisation_id=ours, team=team, made_by=worker, changed_by=worker,
+            name="Invented", place="Here", wants_bed=True, met_at=now, asked_at=now,
+            changed_at=now, version=uuid4(),
+        )  # fmt: skip
+        ExtraSpace.objects.create(site=world.here, place="Hall", at_most=5, ready=2)
+    world.bed("1-01")
+    address = route.replace("<uuid:team_id>", str(team.pk)).replace("<slug:slug>", "here")
+    return address, {**body, "people": [contact.pk]}
+
+
 def example(world, method, route, user=None):
     """A real address and body, so that a role that is allowed gets a real answer."""
     if route.startswith(("outreach/", "sync/")):
         return outreach_example(world, route, user)
+    if route.startswith("cold-plans") and not route.endswith("current"):
+        return cold_night_example(world, route)
     if route.startswith("public/"):
         return public_example(route)
     if TABLE[method, route] == ADMIN:

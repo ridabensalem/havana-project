@@ -134,6 +134,7 @@
     "noneHint": "An administrator adds the rooms and beds of this shelter. They appear here by themselves.",
     "noConnection": "No connection. You see the beds as they were at {{time}}. We keep trying.",
     "coldNight": "Cold night plan open, {{temperature}} by {{time}}",
+    "coldNightOnly": "Cold night plan open",
     "register": "Register a guest",
     "board": "Bed board",
     "filters": "Show beds",
@@ -149,13 +150,15 @@
       "men": "Men",
       "women": "Women",
       "family": "Family",
-      "step_free": "Step-free"
+      "step_free": "Step-free",
+      "extra": "Extra beds"
     },
     "kindInRoom": {
       "men": "{{room}}, men",
       "women": "{{room}}, women",
       "family": "{{room}}, family",
-      "step_free": "{{room}}, step-free"
+      "step_free": "{{room}}, step-free",
+      "extra": "{{room}}, extra beds"
     },
     "tile": {
       "free": "Free",
@@ -974,6 +977,160 @@
       "places": "Write a number from 1 to 100."
     }
   },
+  "tonight": {
+    "heading": {
+      "open": "The cold night plan is open",
+      "closed": "The cold night plan is closed",
+      "none": "No cold night plan tonight"
+    },
+    "plan": {
+      "opened": "Opened by the forecast at {{time}} on {{day}}. Everyone on duty was told once.",
+      "openedBy": "Opened by {{name}} at {{time}} on {{day}}: “{{reason}}” Everyone on duty was told once.",
+      "closed": "Closed by the forecast at {{time}} on {{day}}. The teams were told.",
+      "closedBy": "Closed early by {{name}} at {{time}} on {{day}}: “{{reason}}” The teams were told.",
+      "mild": "The forecast stays above {{degrees}}. The plan opens by itself if that changes.",
+      "soon": "The forecast goes down to {{degrees}} or less. The plan opens by itself in the next half hour.",
+      "noForecast": "There is no forecast now. Open the plan yourself if the night gets cold."
+    },
+    "change": {
+      "open": "Close the plan early",
+      "closed": "Open it again",
+      "none": "Open the plan now"
+    },
+    "leave": {
+      "open": "Keep it open",
+      "closed": "Keep it closed",
+      "none": "Not now"
+    },
+    "whyClose": "Why should the plan close early?",
+    "whyOpen": "Why should the plan open now?",
+    "reasonMissing": "Write a short reason. Everyone can read it.",
+    "closeNow": "Close and tell the teams",
+    "openNow": "Open and tell the teams",
+    "notToldYet": "The teams are not told yet. We keep trying. Do not close this page.",
+    "changedMeanwhile": "Someone else changed the plan. Look at it again.",
+    "notSaved": "This was not saved. Please try again.",
+    "noConnection": "No connection. This page shows {{time}}.",
+    "failed": "We could not load this page",
+    "back": "Back to tonight",
+    "gone": {
+      "heading": "{count, plural, one {1 person was} other {{{count}} people were}} turned away tonight",
+      "who": "{{name}}, at {{place}}.",
+      "refused": "No shelter had a bed for them at {{time}}.",
+      "planClosed": "The plan closed before they got a bed.",
+      "team": "{{team}} met them last.",
+      "atDoor": "{count, plural, one {1 person} other {{{count}} people}} waited at a door or on a list until the morning.",
+      "help": "You can still help. Open extra beds, then ask the team to look for them.",
+      "helpClosed": "You can still help. Open the plan again, then ask the team to look for them."
+    },
+    "remind": "Someone at {{site}} needs a bed, and no regular bed that suits them is free. {count, plural, one {1 extra bed is} other {{{count}} extra beds are}} ready, but not on the bed board.",
+    "remindLink": "Go to the extra beds",
+    "promise": {
+      "heading": "Warm Night Promise",
+      "text": "Nobody who asks tonight is sent away without a bed or a ride to one.",
+      "broken": "We did not keep it tonight. {count, plural, one {1 person was} other {{{count}} people were}} sent away without a bed or a ride.",
+      "moreWait": "{count, plural, one {1 more still waits} other {{{count}} more still wait}} for an answer.",
+      "wait": "{count, plural, one {1 person still waits} other {{{count}} people still wait}} for an answer.",
+      "asked": "asked for a bed",
+      "have_bed": "{count, plural, one {has one} other {have one}}",
+      "on_the_way": "on the way",
+      "turned_away": "turned away"
+    },
+    "temperature": "Temperature tonight",
+    "hour": "Temperature by hour",
+    "everyHour": "Temperature of every hour",
+    "noForecast": "There is no forecast for tonight yet.",
+    "plansOpens": "Plan opens at {{degrees}}",
+    "plansCloses": "Plan closes above {{degrees}}",
+    "coldest": "{{degrees}} at {{time}}",
+    "beds": "Beds across the shelters",
+    "shelter": {
+      "opened": "{{place}} opened for {{count}} more",
+      "regular": "Regular rooms only",
+      "protected": "Protected, address hidden",
+      "free": "{{count}} free",
+      "plus": "plus {{count}} extra",
+      "canOpen": "can open {{count}} extra",
+      "noSpace": "no extra space"
+    },
+    "teams": "Teams outside",
+    "rideWith": "{{team}}, plan a ride",
+    "team": {
+      "brings": "Bringing {{name}} to {{site}}",
+      "bringsMore": "Bringing {{name}} and {count, plural, one {one more} other {{{count}} more}} to {{site}}",
+      "handsOut": "Handing out {{things}}",
+      "outside": "Outside",
+      "offline": "Phone offline, last seen {{time}}",
+      "neverSeen": "Phone not seen yet",
+      "arrives": "Arrives {{time}}",
+      "back": "Back {{time}}"
+    },
+    "gift": {
+      "hot_drink": "tea",
+      "blanket": "blankets",
+      "coat": "coats",
+      "socks": "socks",
+      "hygiene_kit": "hygiene kits"
+    },
+    "nightTeam": "Night staff",
+    "onSite": "{count, plural, =0 {Nobody comes tonight yet} one {{{names}} is on site all night} other {{{names}} are on site all night}}",
+    "ofNeeded": "{{count}} of {{needed}}"
+  },
+  "ride": {
+    "heading": "Plan a ride",
+    "who": "Who comes along?",
+    "where": "Where to, and when?",
+    "when": "When do they arrive?",
+    "plan": "Plan this ride",
+    "asked": "{{place}}, asked at {{time}}",
+    "notHeld": "No bed held yet",
+    "heldAt": "Bed held at {{site}}",
+    "heldElsewhere": "Bed held at another shelter",
+    "with": "Rides with {{team}} at {{time}}",
+    "free": "{count, plural, one {1 free bed} other {{{count}} free beds}}",
+    "tooFew": "{count, plural, =0 {No free bed} one {1 free bed. That is not enough} other {{{count}} free beds. That is not enough}}",
+    "toBed": "A ride goes to a bed",
+    "enoughBeds": "You can only choose a shelter with enough free beds for everyone who comes along.",
+    "holdsNothing": "A ride does not hold a bed. Hold one on the bed board, so that nobody else gets it.",
+    "protected": "For a protected shelter, call them. They agree on a safe place to meet.",
+    "nobody": "Nobody needs a ride now",
+    "nobodyHint": "People who ask a team for a bed tonight appear here.",
+    "notSavedYet": "The team does not know about this ride yet. We keep trying. Do not close this page.",
+    "missing": {
+      "who": "Choose who comes along.",
+      "where": "Choose a shelter with enough free beds.",
+      "when": "Write a time, for example 19:10."
+    },
+    "problem": {
+      "changed_meanwhile": "Something changed. Look at the list again.",
+      "not_enough_beds": "This shelter no longer has enough free beds. Choose another one.",
+      "too_late": "This time has passed, or it is too far away.",
+      "other": "This ride was not saved. Please try again."
+    }
+  },
+  "extraBeds": {
+    "heading": "Extra beds",
+    "howMany": "How many extra beds are ready?",
+    "save": "Save",
+    "show": "Show them on the bed board",
+    "close": "Close the extra beds",
+    "open": "{count, plural, one {1 extra bed is} other {{{count}} extra beds are}} open tonight.",
+    "taken": "{{count}} of them {count, plural, one {is} other {are}} taken.",
+    "notOnBoard": "They are not on the bed board yet.",
+    "onBoard": "They are on the bed board.",
+    "none": "No extra beds are ready. There is space for {{count}}.",
+    "before": "Before you open them",
+    "countWarm": "Count only beds that are made up and warm.",
+    "until": "Staff can hold them once they are on the bed board. When the plan closes, no new guest gets one. Whoever sleeps there stays until morning.",
+    "wrong": "Write a number from 1 to {{count}}.",
+    "noSpace": "This shelter has no space for extra beds",
+    "noSpaceHint": "Someone who runs the server can add a place.",
+    "problem": {
+      "no_plan": "Open the cold night plan first.",
+      "beds_taken": "More guests than that sleep there.",
+      "other": "This was not saved. Please try again."
+    }
+  },
   "ownPassword": {
     "heading": "Choose your own password",
     "next": "After this, only you know it. Next, you set up your phone.",
@@ -1209,8 +1366,8 @@
       "account_ended": "Account ended",
       "account_made": "Account made",
       "arrivals_viewed": "Arrivals looked at",
-      "bed_asked_for": "Outreach asked for a bed",
       "bed_added": "Bed added",
+      "bed_asked_for": "Outreach asked for a bed",
       "bed_closed": "Bed closed",
       "bed_held": "Bed held",
       "bed_opened": "Bed opened again",
@@ -1228,6 +1385,11 @@
       "case_team_left": "Left a case team",
       "checked_in": "Guest checked in",
       "checked_out": "Guest checked out",
+      "cold_plan_closed": "Cold night plan closed",
+      "cold_plan_opened": "Cold night plan opened",
+      "extra_beds_closed": "Extra beds closed",
+      "extra_beds_counted": "Extra beds counted",
+      "extra_beds_shown": "Extra beds put on the bed board",
       "food_needs_saved": "Food needs saved",
       "guest_completed": "Guest details completed",
       "guest_data_copied": "Copy made for a guest",
@@ -1254,6 +1416,7 @@
       "plan_step_undone": "Plan step not done after all",
       "referral_answered": "Referral answered",
       "referral_made": "Referral made",
+      "ride_planned": "Ride planned",
       "role_ended": "Role ended",
       "role_given": "Role given",
       "room_added": "Room added",

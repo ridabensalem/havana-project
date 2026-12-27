@@ -10,7 +10,7 @@ from rest_framework.response import Response
 
 from modules.access.api import AdminView, TimeZoneField, actor_of
 from modules.beds import shelters
-from modules.beds.models import ClosedReason, RoomKind
+from modules.beds.models import ROOMS_THAT_SUIT, ClosedReason
 from modules.beds.serializers import read
 from modules.core.idempotency import KEY_HEADER, once
 
@@ -41,7 +41,7 @@ class ShelterBedSerializer(Plain):
 class ShelterRoomSerializer(Plain):
     id = serializers.UUIDField()
     name = serializers.CharField()
-    kind = serializers.ChoiceField(choices=RoomKind.choices)
+    kind = serializers.ChoiceField(choices=ROOMS_THAT_SUIT)
     beds = ShelterBedSerializer(many=True)
     next_label = serializers.CharField()
 
@@ -68,7 +68,7 @@ class ShelterAddedSerializer(Plain):
 
 class AddRoomSerializer(Plain):
     name = serializers.CharField(max_length=60)
-    kind = serializers.ChoiceField(choices=RoomKind.choices)
+    kind = serializers.ChoiceField(choices=ROOMS_THAT_SUIT)
     beds = serializers.IntegerField(min_value=1, max_value=shelters.ROOM_AT_MOST)
 
 

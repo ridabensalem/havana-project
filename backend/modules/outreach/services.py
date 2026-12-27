@@ -6,6 +6,7 @@ See docs/decisions/0013-outreach-offline.md.
 """
 
 from collections.abc import Collection, Mapping, Sequence
+from datetime import timedelta
 from typing import Any
 from uuid import UUID
 
@@ -17,7 +18,7 @@ from modules.beds import api as beds
 from modules.core import clock, rls
 from modules.core.errors import ApiError
 from modules.guests import api as guests
-from modules.outreach.models import ActionKind, BedAsk, Contact, SyncAction
+from modules.outreach.models import ActionKind, BedAsk, Contact, SyncAction, Team
 from modules.outreach.selectors import my_team, version_shown
 from modules.outreach.serializers import AskAgainSerializer, ContactActionSerializer
 
@@ -38,6 +39,16 @@ def sync(actor: Actor, actions: Sequence[Any]) -> list[dict[str, Any]]:
     # Always in the same order, so that two phones never wait for each other.
     list(Contact.objects.select_for_update().filter(pk__in=wanted).order_by("pk"))
     return [_answer(actor, raw, item) for raw, item in zip(actions, checked, strict=True)]
+
+
+def note_seen() -> None:
+    """The phone of this team has a connection. Once a minute is enough."""
+    team, now = my_team(), clock.now()
+    if team:
+        with rls.system():
+            Team.objects.filter(pk=team.pk).exclude(seen_at__gt=now - timedelta(minutes=1)).update(
+                seen_at=now
+            )
 
 
 def _checked(raw: Any) -> dict[str, Any] | str:

@@ -6,7 +6,8 @@ from modules.outreach.models import ActionKind, ColdPlan, Gift
 
 
 class ColdPlanSerializer(serializers.ModelSerializer[ColdPlan]):
-    lowest_temperature = serializers.FloatField()
+    lowest_temperature = serializers.FloatField(allow_null=True)
+    lowest_at = serializers.DateTimeField(allow_null=True)
 
     class Meta:
         model = ColdPlan
@@ -153,3 +154,150 @@ class BedRequestSerializer(Plain):
 
 class BedRequestsSerializer(Plain):
     requests = BedRequestSerializer(many=True)
+
+
+class PlanReasonSerializer(Plain):
+    reason = serializers.CharField(max_length=200)
+
+
+class PlanTonightSerializer(Plain):
+    id = serializers.UUIDField()
+    is_open = serializers.BooleanField()
+    opened_at = serializers.DateTimeField()
+    # Empty means that the forecast did it.
+    opened_by = serializers.CharField(allow_null=True)
+    open_reason = serializers.CharField(allow_blank=True)
+    closed_at = serializers.DateTimeField(allow_null=True)
+    closed_by = serializers.CharField(allow_null=True)
+    close_reason = serializers.CharField(allow_blank=True)
+
+
+class ReadingSerializer(Plain):
+    at = serializers.DateTimeField()
+    temperature = serializers.FloatField()
+
+
+class GoneSerializer(Plain):
+    name = serializers.CharField()
+    place = serializers.CharField()
+    refused_at = serializers.DateTimeField(allow_null=True)
+    team = serializers.CharField(allow_blank=True)
+
+
+class PromiseSerializer(Plain):
+    asked = serializers.IntegerField()
+    have_bed = serializers.IntegerField()
+    on_the_way = serializers.IntegerField()
+    turned_away = serializers.IntegerField()
+    waiting = serializers.IntegerField()
+    gone = GoneSerializer(many=True)
+
+
+class ExtraTonightSerializer(Plain):
+    place = serializers.CharField()
+    at_most = serializers.IntegerField()
+    ready = serializers.IntegerField()
+    taken = serializers.IntegerField()
+
+
+class ShelterTonightSerializer(Plain):
+    slug = serializers.CharField()
+    name = serializers.CharField()
+    protected = serializers.BooleanField()
+    free = serializers.IntegerField()
+    extra = ExtraTonightSerializer(allow_null=True)
+    mine = serializers.BooleanField()
+    show_extra_beds = serializers.BooleanField()
+
+
+class TeamRideSerializer(Plain):
+    first = serializers.CharField()
+    more = serializers.IntegerField()
+    site = serializers.CharField(allow_null=True)
+    arrives_at = serializers.DateTimeField()
+
+
+class TeamTonightSerializer(Plain):
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+    ride = TeamRideSerializer(allow_null=True)
+    hands_out = serializers.ListField(child=serializers.ChoiceField(choices=Gift.choices))
+    back_at = serializers.DateTimeField(allow_null=True)
+    seen_at = serializers.DateTimeField(allow_null=True)
+    offline = serializers.BooleanField()
+
+
+class NightTeamSerializer(Plain):
+    names = serializers.ListField(child=serializers.CharField())
+    needed = serializers.IntegerField()
+
+
+class ColdNightSerializer(Plain):
+    now = serializers.DateTimeField()
+    timezone = serializers.CharField()
+    plan = PlanTonightSerializer(allow_null=True)
+    opens_at = serializers.FloatField()
+    closes_above = serializers.FloatField()
+    readings = ReadingSerializer(many=True)
+    promise = PromiseSerializer()
+    shelters = ShelterTonightSerializer(many=True)
+    teams = TeamTonightSerializer(many=True)
+    night_team = NightTeamSerializer(allow_null=True)
+
+
+class RiderSerializer(Plain):
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+    place = serializers.CharField()
+    asked_at = serializers.DateTimeField()
+    bed_held = serializers.BooleanField()
+    held_at = serializers.CharField(allow_null=True)
+    ride_with = serializers.CharField(allow_null=True)
+    ride_at = serializers.DateTimeField(allow_null=True)
+    comes_along = serializers.BooleanField()
+
+
+class RideShelterSerializer(Plain):
+    slug = serializers.CharField()
+    name = serializers.CharField()
+    free = serializers.IntegerField()
+
+
+class RideTeamSerializer(Plain):
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+
+
+class TeamRidePlanSerializer(Plain):
+    now = serializers.DateTimeField()
+    timezone = serializers.CharField()
+    team = RideTeamSerializer()
+    people = RiderSerializer(many=True)
+    shelters = RideShelterSerializer(many=True)
+    to = serializers.CharField(allow_null=True)
+    arrives_at = serializers.DateTimeField(allow_null=True)
+
+
+class PlanRideSerializer(Plain):
+    people = serializers.ListField(child=serializers.UUIDField(), min_length=1, max_length=20)
+    to = serializers.SlugField()
+    arrives = serializers.TimeField()
+
+    def validate_people(self, value: list[Any]) -> list[Any]:
+        return list(dict.fromkeys(value))
+
+
+class ExtraBedsSerializer(Plain):
+    now = serializers.DateTimeField()
+    timezone = serializers.CharField()
+    site = serializers.CharField()
+    plan_is_open = serializers.BooleanField()
+    place = serializers.CharField(allow_null=True)
+    at_most = serializers.IntegerField()
+    ready = serializers.IntegerField()
+    taken = serializers.IntegerField()
+    on_board = serializers.BooleanField()
+
+
+class CountExtraBedsSerializer(Plain):
+    ready = serializers.IntegerField(min_value=1, max_value=500)

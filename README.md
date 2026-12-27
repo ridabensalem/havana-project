@@ -8,7 +8,7 @@ A management system for homeless shelters:
 
 This is a portfolio project. **All people and data are invented.** Never add real guest records.
 
-It is being built step by step from [docs/PROMPTS.md](docs/PROMPTS.md). **Done so far: steps 1 to 14.** [docs/results.md](docs/results.md) shows how well it works, and where it does not. A guest can be registered, get a bed, check in and check out, and make a plan with a case worker. The kitchen knows how much to cook. Visitors see what is needed, promise something or take a shift. Outreach teams write down whom they meet and ask for a bed, also without a connection. Managers and auditors see reports, and an admin looks after staff and shelters. All three apps speak English, Arabic and French. The Arabic and French texts are drafts that [a native speaker still has to check](docs/TRANSLATIONS-TO-CHECK.md).
+It is being built step by step from [docs/PROMPTS.md](docs/PROMPTS.md). **Done so far: steps 1 to 15.** [docs/results.md](docs/results.md) shows how well it works, and where it does not. A guest can be registered, get a bed, check in and check out, and make a plan with a case worker. The kitchen knows how much to cook. Visitors see what is needed, promise something or take a shift. Outreach teams write down whom they meet and ask for a bed, also without a connection. On a cold night the forecast opens a plan, and managers see who asked for a bed and who got one. Managers and auditors see reports, and an admin looks after staff and shelters. All three apps speak English, Arabic and French. The Arabic and French texts are drafts that [a native speaker still has to check](docs/TRANSLATIONS-TO-CHECK.md).
 
 ## What works now
 
@@ -29,6 +29,10 @@ It is being built step by step from [docs/PROMPTS.md](docs/PROMPTS.md). **Done s
 
 | <img src="docs/screenshots/outreach-tonight.png" width="300" alt="Phone without a connection, with two records that wait"> | <img src="docs/screenshots/outreach-saved.png" width="300" alt="Phone that says: saved, but no bed is confirmed yet"> |
 | **Outreach app.** It opens and saves without a connection, also after a restart, and sends later. Nothing is lost or sent twice. | **Honest about beds.** A request only looks confirmed after a shelter holds a bed. |
+
+| ![The cold night plan with four numbers, a temperature chart, beds and teams](docs/screenshots/cold-night.png) | ![The same page when one person was turned away](docs/screenshots/turned-away.png) |
+| --- | --- |
+| **Cold night plan.** The forecast opens it once, and everyone on duty is told once. Weather, SMS and email to staff are invented. | **Honest about failure.** If someone was sent away, the page says it first. Nobody can edit that number. |
 
 The other pages behind the menu are not built yet.
 
@@ -77,6 +81,15 @@ To keep two guests in different rooms, give the beds where they sleep now. `--en
 docker compose exec api python manage.py keep_apart harbour-street 1-01 1-02
 ```
 
+For cold nights, say where a shelter can put extra beds, and what a team hands out:
+
+```
+docker compose exec api python manage.py extra_space linden-house "Day room" 6
+docker compose exec api python manage.py team_tonight "Team North" --back 20:30 --gives blanket hot_drink
+```
+
+`COLD_PLAN_OPENS_AT` and `COLD_PLAN_CLOSES_ABOVE` in `.env` change the two temperatures.
+
 ### The outreach app on your own phone
 
 Phone and computer must be in the same Wi-Fi, at home and not in a public place: the demo is open to that network without a password.
@@ -124,6 +137,7 @@ docker compose exec api pytest -k test_proof_1_last_bed         200 requests for
 docker compose exec api pytest -s -k proof_3                    duplicate guests: how many are found, and how many warnings are wrong
 docker compose exec api pytest -s -k proof_4                    fair suggestions: what each group of guests gets
 docker compose exec api pytest -k proof_5                       every role against every type of record
+docker compose exec api pytest -k "proof_6 or simulated"        the cold night plan, and a whole cold night
 docker compose exec -e TEST_PART=_2 api pytest tests            a second run at the same time, with its own database
 docker compose exec api ruff check .
 docker compose exec api ruff format --check .
@@ -133,7 +147,7 @@ cd frontend && npm test
 cd frontend && npm run lint
 cd frontend && npm run api       writes the API client again
 cd frontend && npm run e2e       browser tests: keyboard, accessibility, real sign-in, live beds, new guest, arrivals,
-                                 cases, kitchen, public site, admin pages, outreach offline, and one guest from registration to check out
+                                 cases, kitchen, public site, admin pages, outreach offline, cold nights, and one guest from registration to check out
 cd design/check && npm run check -- sign-in      compares a screen with the design
 ```
 

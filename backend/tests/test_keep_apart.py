@@ -55,10 +55,10 @@ def test_the_room_is_left_out_of_the_suggestions_and_named_once(world, two_rooms
 def test_the_bed_board_does_not_offer_that_room(world, two_rooms, dana):
     sami, joel = world.guest("Sami"), world.guest("Joel")
     keep_apart(sami.pk, two_rooms.pk)
-    assert offers(dana) == {
-        "Room for men": [str(joel.pk)],
-        "Room 9": sorted([str(sami.pk), str(joel.pk)]),
-    }
+    found = offers(dana)
+    assert found["Room for men"] == [str(joel.pk)]
+    # They came at the same moment, so their order is chance.
+    assert set(found["Room 9"]) == {str(sami.pk), str(joel.pk)}
 
 
 def test_what_counts_for_one_counts_for_the_family(world, two_rooms, dana):

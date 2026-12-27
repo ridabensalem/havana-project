@@ -22,4 +22,4 @@ Outreach workers meet people where phones have no connection. Nothing they write
 - The name on a card is also the way to change the record. The design shows no other way.
 - Signing out needs a connection. Otherwise the phone would look signed out while the server still knows it.
 - Background sync does not exist in every browser, so records are sent only while the app is open.
-- The cold night line and the rides come from the demo data until step 15.
+- The cold night line and the rides came from the demo data until step 15 (decision 16).

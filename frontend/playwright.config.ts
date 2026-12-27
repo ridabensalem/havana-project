@@ -10,7 +10,12 @@ export default defineConfig({
   projects: [
     { name: 'sign-in', testMatch: 'sign-in*.spec.ts' },
     { name: 'bed-board', testMatch: 'bed-board.spec.ts' },
-    { name: 'new-guest', testMatch: 'new-guest.spec.ts', dependencies: ['bed-board'] },
+    {
+      name: 'bed-board-states',
+      testMatch: 'bed-board-states.spec.ts',
+      dependencies: ['bed-board'],
+    },
+    { name: 'new-guest', testMatch: 'new-guest.spec.ts', dependencies: ['bed-board-states'] },
     { name: 'arrivals', testMatch: 'arrivals.spec.ts', dependencies: ['new-guest'] },
     { name: 'journey', testMatch: 'journey.spec.ts', dependencies: ['arrivals'] },
     { name: 'cases', testMatch: 'cases.spec.ts', dependencies: ['journey'] },
@@ -18,7 +23,8 @@ export default defineConfig({
     { name: 'public-site', testMatch: 'public-site.spec.ts', dependencies: ['kitchen'] },
     { name: 'admin', testMatch: 'admin.spec.ts', dependencies: ['public-site'] },
     { name: 'outreach', testMatch: 'outreach.spec.ts', dependencies: ['admin'] },
-    { name: 'languages', testMatch: 'languages.spec.ts', dependencies: ['outreach'] },
+    { name: 'cold-night', testMatch: 'cold-night.spec.ts', dependencies: ['outreach'] },
+    { name: 'languages', testMatch: 'languages.spec.ts', dependencies: ['cold-night'] },
   ],
   use: {
     baseURL: process.env['APP_URL'] ?? 'http://localhost:8080',

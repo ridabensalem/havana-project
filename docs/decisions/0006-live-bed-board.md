@@ -15,7 +15,7 @@ Several people watch the same beds. A change must reach every screen within 2 se
 - If only the stream stops, the board checks every 15 seconds and says so. If the API does not answer, it shows the yellow bar and refuses to send anything.
 - A hold without an answer shows "Not confirmed". The app repeats it with the same key when the connection is back, so it cannot hold twice.
 - The explanation "Someone else took this bed" also appears when the bed goes while someone is choosing. The other beds it offers come from the newest board, by the same rule as the `suggestions` of the API.
-- The cold night line needs a plan before step 15. `outreach` has a small `cold_plan` table with the demo values. Step 15 fills it from the forecast.
+- The cold night line needs a plan before step 15. `outreach` has a small `cold_plan` table with the demo values. Step 15 fills it from the forecast (decision 16).
 
 ## Consequences
 

@@ -19,8 +19,8 @@ const { viewports, screens } = JSON.parse(
 ) as { viewports: Record<'console' | 'phone', [number, number]>; screens: Screen[] };
 
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
-/** The cold night plan is not built yet. The other one is drawn in Arabic, so it has its own check. */
-const LATER = ['cold-night', 'outreach-contact-ar'];
+/** Drawn in Arabic, so it has its own check. */
+const LATER = ['outreach-contact-ar'];
 const GROUPS = 4;
 
 const isPublic = (screen: Screen) => !/^\/(staff|outreach)/.test(screen.route);

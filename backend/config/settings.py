@@ -200,7 +200,8 @@ SPECTACULAR_SETTINGS = {
     "ENUM_NAME_OVERRIDES": {
         "HealthState": "modules.core.serializers.STATES",
         "Role": "modules.access.models.Role",
-        "RoomKind": "modules.beds.models.RoomKind",
+        "RoomKind": "modules.beds.models.ROOMS_THAT_SUIT",
+        "BoardRoomKind": "modules.beds.models.RoomKind",
         "AllocationKind": "modules.beds.models.Kind",
         "WaitingSource": "modules.beds.models.Source",
         "BedStatus": "modules.beds.serializers.STATUSES",
@@ -234,6 +235,12 @@ SPECTACULAR_SETTINGS = {
     },
 }
 
+# Only invented weather and unsent messages exist. See modules/outreach/weather.py.
+WEATHER_SERVICE = env("WEATHER_SERVICE", "test")
+MESSAGE_SERVICE = env("MESSAGE_SERVICE", "test")
+COLD_PLAN_OPENS_AT = float(env("COLD_PLAN_OPENS_AT", "-5"))
+COLD_PLAN_CLOSES_ABOVE = float(env("COLD_PLAN_CLOSES_ABOVE", "-2"))
+
 CELERY_BROKER_URL = env("CELERY_BROKER_URL", "redis://redis:6379/1")
 CELERY_TASK_IGNORE_RESULT = True
 CELERY_TIMEZONE = TIME_ZONE
@@ -245,6 +252,11 @@ CELERY_BEAT_SCHEDULE = {
         "task": "modules.core.tasks.publish_due_events",
         "schedule": 5.0,
         "options": {"expires": 5},
+    },
+    "look-at-forecast": {
+        "task": "modules.outreach.tasks.look_at_forecast",
+        "schedule": 30 * 60.0,
+        "options": {"expires": 25 * 60},
     },
     "forget-volunteers": {
         "task": "modules.volunteers.tasks.forget_old_volunteers",

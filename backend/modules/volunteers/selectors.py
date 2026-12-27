@@ -1,7 +1,9 @@
 """What visitors, volunteers and managers see of shifts."""
 
-from datetime import timedelta
+from collections.abc import Collection
+from datetime import datetime, time, timedelta
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from django.db.models import Count, F, Q, QuerySet
 from django.http import Http404
@@ -11,6 +13,37 @@ from modules.core import clock
 from modules.volunteers.models import HeldSkill, Link, Shift, Signup, Volunteer
 
 NEWS_FOR = timedelta(minutes=10)
+NIGHT = time(2)
+
+
+def is_at_night(shift: Shift, timezone: str) -> bool:
+    """Someone is there at two in the morning."""
+    zone = ZoneInfo(timezone)
+    first = shift.starts_at.astimezone(zone)
+    day = first.date() + timedelta(days=first.time() > NIGHT)
+    return first <= datetime.combine(day, NIGHT, zone) < shift.ends_at
+
+
+def night_team(site_ids: Collection[str], evening: datetime) -> dict[str, Any] | None:
+    """Who stays all night at these shelters. The night that begins on this day."""
+    night = datetime.combine(evening + timedelta(days=1), NIGHT, evening.tzinfo)
+    shifts = list(
+        Shift.objects.filter(
+            site_id__in=site_ids, cancelled_at=None, starts_at__lte=night, ends_at__gt=night
+        )
+    )
+    if not shifts:
+        return None
+    people = Signup.objects.filter(shift__in=shifts, ended_at=None).order_by("volunteer__name")
+    return {
+        "names": [_short(name) for name in people.values_list("volunteer__name", flat=True)],
+        "needed": sum(shift.places for shift in shifts),
+    }
+
+
+def _short(name: str) -> str:
+    first, *rest = name.split()
+    return f"{first} {rest[-1][0]}." if rest else first
 
 
 def public_shifts(*, with_places: bool = False) -> QuerySet[Shift]:
@@ -69,6 +102,9 @@ def site_shifts(site: SiteName) -> dict[str, Any]:
     """For the manager: what is coming, and who comes."""
     now = clock.now()
     shifts = Shift.objects.filter(site_id=site.id, cancelled_at=None, ends_at__gt=now)
+    # The night team that has begun is on the page "Tonight".
+    begun = [row.pk for row in shifts.filter(starts_at__lte=now) if is_at_night(row, site.timezone)]
+    shifts = shifts.exclude(pk__in=begun)
     signups = (
         Signup.objects.filter(shift__in=shifts, ended_at=None)
         .select_related("volunteer")

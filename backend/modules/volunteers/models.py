@@ -122,5 +122,7 @@ class Link(Row):
     has_skill = models.BooleanField(default=False)
     language = models.CharField(max_length=2, choices=Language.choices, default=Language.ENGLISH)
     created_at = models.DateTimeField()
+    # We asked them to help on a night shift. It lasts until the shift starts.
+    is_offer = models.BooleanField(default=False)
     used_at = models.DateTimeField(null=True, blank=True)
     outcome = models.CharField(max_length=10, choices=Outcome.choices, blank=True)

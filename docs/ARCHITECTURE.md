@@ -150,7 +150,7 @@ All business code asks `core.clock.now()`. Never use `timezone.now()`, `datetime
 | Arrivals | `GET /sites/{slug}/arrivals`, `PATCH /arrivals/{id}/steps`, `POST /stays`, `POST /stays/{id}/check-out` |
 | Case plan | `GET /cases/{id}`, `PATCH /tasks/{id}`, `POST /cases/{id}/notes`, `POST /cases/{id}/referrals`, `POST /cases/{id}/emergency-access` |
 | Kitchen | `GET /sites/{slug}/kitchen`, `PATCH /meal-plans/{id}`, `POST /stock-movements` |
-| Cold night | `GET /cold-plans/current`, `POST /cold-plans/{id}/override` |
+| Cold night | `GET /cold-plans/tonight`, `POST /cold-plans`, `POST /cold-plans/{id}/override`, `GET` and `POST /cold-plans/rides/{team}`, `GET`, `PUT` and `DELETE /cold-plans/extra-beds/{slug}`, `POST /cold-plans/extra-beds/{slug}/show` |
 | Outreach | `GET /outreach/tonight`, `POST /sync/actions` |
 | Outreach requests at the desk | `GET /outreach/requests`, `POST /outreach/requests/{id}/no-bed` |
 | Public | `GET /public/needs`, `GET /public/shifts`, `POST /public/pledges`, `POST /public/signups`, `GET /public/receipts/{number}` |

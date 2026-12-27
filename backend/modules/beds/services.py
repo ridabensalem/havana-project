@@ -26,7 +26,14 @@ from modules.beds.models import (
     Source,
     WaitlistEntry,
 )
-from modules.beds.selectors import BED_ROLES, active, allocations_of, beds_of, other_free_beds
+from modules.beds.selectors import (
+    BED_ROLES,
+    active,
+    allocations_of,
+    beds_of,
+    open_for_new_guests,
+    other_free_beds,
+)
 from modules.core import clock, live, rls
 from modules.core.errors import ApiError
 from modules.guests import api as guests
@@ -93,6 +100,16 @@ def _allocate(
 ) -> Allocation:
     """The database decides who gets the bed. We only explain its answer."""
     _refuse_if_not_ready(bed, guest_id, household_id)
+    if not Bed.objects.filter(open_for_new_guests(), pk=bed.pk).exists():
+        raise ApiError(
+            "bed_not_ready",
+            "The extra beds are closed.",
+            status=409,
+            details={
+                "state": BedState.CLOSED,
+                "suggestions": other_free_beds(bed, guest_id, household_id),
+            },
+        )
     until = now + hold_time(guest_id, household_id) if kind == Kind.HOLD else None
     try:
         with transaction.atomic():

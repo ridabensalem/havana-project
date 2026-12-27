@@ -116,6 +116,24 @@ const READY: Partial<Record<string, Routes>> = {
       loadComponent: () => import('./kitchen/deliveries').then((m) => m.DeliveriesPage),
     },
   ],
+  tonight: [
+    {
+      path: '',
+      resolve: { demo: isDraftInDemo },
+      loadComponent: () => import('./cold-night/tonight').then((m) => m.TonightPage),
+    },
+    {
+      path: 'ride',
+      title: title('ride.heading'),
+      resolve: { demo: isDraftInDemo },
+      loadComponent: () => import('./cold-night/ride').then((m) => m.RidePage),
+    },
+    {
+      path: 'extra-beds',
+      title: title('extraBeds.heading'),
+      loadComponent: () => import('./cold-night/extra-beds').then((m) => m.ExtraBedsPage),
+    },
+  ],
   volunteers: [
     {
       path: '',

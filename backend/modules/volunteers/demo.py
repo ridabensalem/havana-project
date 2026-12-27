@@ -1,6 +1,6 @@
 """The shifts in design/demo-data.json, and three invented volunteers."""
 
-from datetime import datetime, time
+from datetime import datetime, time, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -28,7 +28,38 @@ def clear(data: dict[str, Any]) -> None:
         model._default_manager.all().delete()
 
 
+def _seed_night_team(night: dict[str, Any]) -> None:
+    """The design gives two short names. The rest of each name is invented."""
+    start = clock.DEMO_EVENING.replace(hour=18, minute=0)
+    end = start + timedelta(hours=14)
+    shift = Shift.objects.create(
+        id=demo_id("shift", "Night team"),
+        site_id=demo_id("site", "harbour-street"),
+        code=code_for("Night team", start),
+        name="Night team",
+        starts_at=start,
+        ends_at=end,
+        places=night["teams"][2]["needed"],
+        on_arrival="Ring the bell",
+        published_by_id=demo_id("staff", "helena"),
+    )
+    for person in ("Ines Paro", "Karim Bell"):
+        volunteer = Volunteer.objects.create(
+            id=demo_id("volunteer", person),
+            name=person,
+            email=f"{person.lower().replace(' ', '.')}@example.org",
+            created_at=clock.DEMO_EVENING,
+        )
+        Signup.objects.create(
+            id=demo_id("signup", person),
+            shift=shift,
+            volunteer=volunteer,
+            period=DateTimeTZRange(start, end),
+        )
+
+
 def seed(data: dict[str, Any]) -> None:
+    _seed_night_team(data["cold_night"])
     for row in data["public"]["shifts"]:
         name, people = row["name"], COMING.get(row["name"], [])
         start = datetime.fromisoformat(row["start"]).replace(tzinfo=ZoneInfo("UTC"))

@@ -20,8 +20,9 @@ const RISKS = [
     heading: 'Finding help tonight',
     harm: 'Someone does not call, because they think they need papers or that the desk is closed.',
     public: 'bed.need bed.call bed.anyHour',
-    outreach: 'pin.tryFirst box.callDesk tonight.plan',
-    staff: 'beds.coldNight',
+    outreach: 'pin.tryFirst box.callDesk tonight.plan tonight.planOnly',
+    staff:
+      'beds.coldNight beds.coldNightOnly tonight.heading tonight.plan tonight.gone tonight.remind tonight.promise tonight.notToldYet ride.asked ride.notHeld ride.heldAt ride.heldElsewhere ride.holdsNothing ride.notSavedYet extraBeds.notOnBoard extraBeds.onBoard extraBeds.until',
   },
   {
     heading: 'Records that get lost',
@@ -47,7 +48,7 @@ const RISKS = [
     heading: 'A secret address',
     harm: 'Someone writes down where a protected shelter is.',
     staff:
-      'beds.protected shelters.secret shelters.isSecret shelters.isSecretHint shelters.noAddress shelters.notPublic volunteers.protected volunteers.publicHint',
+      'beds.protected shelters.secret shelters.isSecret tonight.shelter.protected ride.protected shelters.isSecretHint shelters.noAddress shelters.notPublic volunteers.protected volunteers.publicHint',
   },
   {
     heading: 'Two people, or one',
@@ -110,7 +111,7 @@ Questions for the reader:
 - Is "نوبة" the right word for a volunteer's shift, and "حجز" for a bed that is held for 15 minutes?
 - French says "la personne" for a guest in most places. Does it sound respectful?
 - The chart in the reports writes the days without their article ("خميس"), because the full names do not fit on a phone.
-- The emails to volunteers are in \`backend/modules/volunteers/emails.py\`. The first one must say that the shift is not theirs yet.
+- The emails to volunteers are in \`backend/modules/volunteers/emails.py\`. The first one must say that the shift is not theirs yet. The one that asks for help at night must say that only the first person who presses the link gets the shift.
 
 ${parts.join('\n')}`;
 

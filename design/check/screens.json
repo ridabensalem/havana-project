@@ -104,6 +104,11 @@
       "start": [],
       "close-early": [{ "button": "^Close the plan early$" }]
     } },
+    { "id": "cold-night-turned-away", "route": "/staff/tonight?draft=demo&state=turned-away", "persona": "helena", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "cold-night-closed-early", "route": "/staff/tonight?draft=demo&state=closed-early", "persona": "helena", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "cold-night-no-plan", "route": "/staff/tonight?draft=demo&state=no-plan", "persona": "helena", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "cold-night-ride", "route": "/staff/tonight/ride?draft=demo", "persona": "helena", "at": ["console", "phone"], "states": { "start": [] } },
+    { "id": "cold-night-extra-beds", "route": "/staff/tonight/extra-beds?draft=demo", "persona": "helena", "at": ["console", "phone"], "states": { "start": [] } },
     { "id": "outreach-tonight", "route": "/outreach/", "persona": "samir", "at": ["phone"], "offline": true, "states": { "start": [] } },
     { "id": "outreach-contact", "route": "/outreach/contacts/new?draft=demo", "persona": "samir", "at": ["phone"], "offline": true, "states": {
       "start": [],

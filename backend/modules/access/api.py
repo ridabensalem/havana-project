@@ -14,6 +14,7 @@ from modules.access.selectors import (
     organisations,
     other_sites,
     staff_names,
+    staff_on_duty,
     staff_with_role,
     who_opened,
 )
@@ -40,6 +41,7 @@ __all__ = [
     "other_sites",
     "record",
     "staff_names",
+    "staff_on_duty",
     "staff_with_role",
     "who_opened",
 ]

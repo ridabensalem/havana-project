@@ -19,12 +19,16 @@ import { boxWords, Translate } from './words';
         </h1>
         @if (shift.tonight()?.plan; as plan) {
           <div class="muted">
-            {{
-              t('tonight.plan', {
-                degrees: formats().temperature(plan.lowest_temperature),
-                time: formats().time(plan.lowest_at),
-              })
-            }}
+            @if (plan.lowest_at !== null && plan.lowest_temperature !== null) {
+              {{
+                t('tonight.plan', {
+                  degrees: formats().temperature(plan.lowest_temperature),
+                  time: formats().time(plan.lowest_at),
+                })
+              }}
+            } @else {
+              {{ t('tonight.planOnly') }}
+            }
           </div>
         }
       </header>

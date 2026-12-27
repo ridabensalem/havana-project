@@ -13,6 +13,11 @@ class RoomKind(models.TextChoices):
     WOMEN = "women"
     FAMILY = "family"
     STEP_FREE = "step_free"
+    # Extra beds on a cold night, for any single guest. It is no answer to "which room suits?".
+    EXTRA = "extra"
+
+
+ROOMS_THAT_SUIT = [choice for choice in RoomKind.choices if choice[0] != RoomKind.EXTRA]
 
 
 class BedState(models.TextChoices):
@@ -114,6 +119,32 @@ class Bed(models.Model):
         return self.label
 
 
+class ExtraSpace(models.Model):
+    """Where a shelter can open extra beds on a cold night, and how many are ready."""
+
+    site = models.OneToOneField(
+        "access.Site", on_delete=models.CASCADE, primary_key=True, related_name="+"
+    )
+    place = models.CharField(max_length=60)
+    at_most = models.PositiveSmallIntegerField()
+    ready = models.PositiveSmallIntegerField(default=0)
+    # The room with these beds on the bed board. A manager puts it there.
+    room = models.OneToOneField(
+        Room, on_delete=models.SET_NULL, null=True, blank=True, related_name="extra_space"
+    )
+    on_board = models.BooleanField(default=False)
+
+    class Meta:
+        constraints: ClassVar = [
+            models.CheckConstraint(
+                condition=Q(ready__lte=models.F("at_most")), name="extra_beds_fit"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return str(self.pk)
+
+
 class Allocation(models.Model):
     """A hold or a stay. Both occupy a bed, so one constraint protects both."""
 
@@ -177,7 +208,7 @@ class WaitlistEntry(models.Model):
         "guests.Household", on_delete=models.PROTECT, null=True, blank=True
     )
     # The kinds of room that suit them. Empty if nobody has asked yet.
-    fits = ArrayField(models.CharField(max_length=20, choices=RoomKind.choices))
+    fits = ArrayField(models.CharField(max_length=20, choices=ROOMS_THAT_SUIT))
     source = models.CharField(max_length=20, choices=Source.choices, blank=True)
     since = models.DateTimeField(null=True, blank=True)
     coming_by_van = models.BooleanField(default=False)

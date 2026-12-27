@@ -1,6 +1,6 @@
 # Results
 
-What the five proofs of phases 1 to 3 measure, and what does not work well. All names, guests and evenings are invented. Nothing here says how the system does with real people.
+What the six proofs measure, and what does not work well. All names, guests and evenings are invented. Nothing here says how the system does with real people.
 
 Print the numbers yourself:
 
@@ -91,10 +91,21 @@ What the numbers do not say:
 ## 5. Permissions
 
 - **The API:** every role, and a visitor without a role, tries every endpoint. An endpoint that is missing in the table fails the build.
-- **The database:** as if every check in the API were missing, each of the 8 roles reads all 47 types of record. A new type that is missing in the table fails the build. Every type has at least one row in the test, because an empty table proves nothing.
+- **The database:** as if every check in the API were missing, each of the 8 roles reads all 52 types of record. A new type that is missing in the table fails the build. Every type has at least one row in the test, because an empty table proves nothing.
 - Nobody reads anything of another organisation. A case is open only for its team.
 
 What does not work well:
 
 - **Staff accounts have no second lock.** Signing in needs that table before anyone has a role. Only the API protects names and emails of staff.
 - **The system's own work passes the second lock.** Code that runs as the system sees everything, so a mistake there is not caught by the database.
+
+## 6. Cold night plan
+
+- **One opening, one alert.** A forecast that moves around −5° for a whole night opens the plan once and tells each person on duty once. The database refuses a second alert, whatever the code asks.
+- **A whole night in one test.** People ask in the street, at doors and on the list, across the three shelters. With enough beds nobody is turned away. With too few, the number turned away is exactly the number of people without a bed or a ride in the morning.
+
+What does not work well:
+
+- **The weather is invented.** No real forecast has opened a plan yet, and no real SMS was sent.
+- **The numbers know only who asked.** Someone who gave up before asking is not counted.
+- **A planned ride counts as "on the way"** until it is an hour late. Nobody confirms that people got into the van.

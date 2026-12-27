@@ -25,6 +25,7 @@
     "heading": "Tonight, {{team}}",
     "headingAlone": "Tonight",
     "plan": "Cold night plan open, {{degrees}} by {{time}}",
+    "planOnly": "Cold night plan open",
     "new": "Meet someone new",
     "signOut": "Sign out",
     "none": "Nobody yet tonight",

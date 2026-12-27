@@ -30,6 +30,9 @@ These are the approved screens. Follow them exactly.
 | `outreach-contact` | `/outreach/contacts/new` | Outreach worker | 12 |
 | `outreach-contact-ar` | the same page in Arabic | Outreach worker | 13 |
 | `cold-night` | `/staff/tonight` | Manager | 15 |
+| `cold-night-turned-away`, `-closed-early`, `-no-plan` | the same page in other states | Manager | 15 |
+| `cold-night-ride` | `/staff/tonight/ride` | Manager | 15 |
+| `cold-night-extra-beds` | `/staff/tonight/extra-beds` | Manager | 15 |
 
 ## The idea
 

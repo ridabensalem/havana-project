@@ -24,12 +24,16 @@
       @if (store.coldPlan(); as plan) {
         <div class="cold">
           <svg hhIcon="snow"></svg>
-          {{
-            t('beds.coldNight', {
-              temperature: formats().temperature(plan.lowest_temperature),
-              time: formats().time(plan.lowest_at),
-            })
-          }}
+          @if (plan.lowest_at !== null && plan.lowest_temperature !== null) {
+            {{
+              t('beds.coldNight', {
+                temperature: formats().temperature(plan.lowest_temperature),
+                time: formats().time(plan.lowest_at),
+              })
+            }}
+          } @else {
+            {{ t('beds.coldNightOnly') }}
+          }
         </div>
       }
       @if (mayRegister()) {

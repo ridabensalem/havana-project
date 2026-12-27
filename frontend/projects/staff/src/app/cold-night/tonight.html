@@ -1,0 +1,181 @@
+<ng-container *transloco="let t">
+  @if (page.data(); as night) {
+    @if (page.connection() === 'lost') {
+      <hh-message kind="connection" icon="offline">{{
+        t('tonight.noConnection', { time: formats().time(night.now) })
+      }}</hh-message>
+    }
+    <header>
+      <div>
+        <h1 hhPageHeading tabindex="-1" id="plan">{{ t('tonight.heading.' + state()) }}</h1>
+        <p class="muted">{{ planWords() }}</p>
+      </div>
+      <button
+        type="button"
+        hhButton="secondary"
+        id="change"
+        [attr.aria-expanded]="asks()"
+        [attr.aria-disabled]="sending.busy() || null"
+        (click)="toggle()"
+      >
+        {{ t((asks() ? 'tonight.leave.' : 'tonight.change.') + state()) }}
+      </button>
+    </header>
+    @if (asks()) {
+      <form hhCard novalidate (submit)="$event.preventDefault(); save()">
+        <label hhField
+          >{{ t(state() === 'open' ? 'tonight.whyClose' : 'tonight.whyOpen')
+          }}<input
+            hhInput
+            id="reason"
+            type="text"
+            autocomplete="off"
+            maxlength="200"
+            [readonly]="sending.busy()"
+            [attr.aria-invalid]="missing() || null"
+            [value]="reason()"
+            (typed)="reason.set($event); missing.set(false)"
+          />
+          @if (missing()) {
+            <span class="wrong">{{ t('tonight.reasonMissing') }}</span>
+          }
+        </label>
+        <button type="submit" hhButton="primary" [attr.aria-disabled]="sending.busy() || null">
+          {{ t(state() === 'open' ? 'tonight.closeNow' : 'tonight.openNow') }}
+        </button>
+        @if (sending.unanswered()) {
+          <hh-uncertain [heading]="t('cases.notSavedYet')">{{
+            t('tonight.notToldYet')
+          }}</hh-uncertain>
+        }
+      </form>
+    }
+    @if (sending.problem(); as code) {
+      <hh-message kind="problem" icon="warning">{{
+        t(code === 'changed_meanwhile' ? 'tonight.changedMeanwhile' : 'tonight.notSaved')
+      }}</hh-message>
+    }
+    @if (night.promise.turned_away) {
+      <section class="gone" role="alert">
+        <h2>{{ t('tonight.gone.heading', { count: night.promise.turned_away }) }}</h2>
+        @for (person of night.promise.gone; track $index) {
+          <p>
+            {{ t('tonight.gone.who', { name: person.name, place: person.place }) }}
+            @if (person.refused_at; as refused) {
+              {{ t('tonight.gone.refused', { time: formats().time(refused) }) }}
+            } @else {
+              {{ t('tonight.gone.planClosed') }}
+            }
+            @if (person.team) {
+              {{ t('tonight.gone.team', { team: person.team }) }}
+            }
+          </p>
+        }
+        @if (night.promise.turned_away - night.promise.gone.length; as others) {
+          @if (others > 0) {
+            <p>{{ t('tonight.gone.atDoor', { count: others }) }}</p>
+          }
+        }
+        <p>{{ t(state() === 'open' ? 'tonight.gone.help' : 'tonight.gone.helpClosed') }}</p>
+      </section>
+    }
+    @for (shelter of remind(); track shelter.slug) {
+      <hh-message kind="note" icon="bed"
+        >{{ t('tonight.remind', { site: shelter.name, count: shelter.extra?.ready ?? 0 }) }}
+        <a routerLink="/tonight/extra-beds" [queryParams]="{ shelter: shelter.slug }">{{
+          t('tonight.remindLink')
+        }}</a></hh-message
+      >
+    }
+    @if (night.plan) {
+      <section class="promise" [attr.aria-label]="t('tonight.promise.heading')">
+        <div class="words">
+          <h2>{{ t('tonight.promise.heading') }}</h2>
+          <p>{{ promiseWords() }}</p>
+        </div>
+        <div class="numbers">
+          @for (item of numbers(); track item.key) {
+            <div [class.bad]="item.key === 'turned_away' && item.count > 0">
+              <div class="number" [class.lit]="item.key === 'have_bed'">{{ item.count }}</div>
+              <div>{{ t('tonight.promise.' + item.key, { count: item.count }) }}</div>
+            </div>
+          }
+        </div>
+      </section>
+    }
+    <hh-temperature-chart
+      [readings]="night.readings"
+      [formats]="formats()"
+      [opensAt]="night.opens_at"
+      [closesAbove]="night.closes_above"
+    />
+    <div class="cards">
+      <section hhCard>
+        <h2 hhSectionHeading>{{ t('tonight.beds') }}</h2>
+        @for (row of shelters(); track row.slug) {
+          <div class="row wrap">
+            <span
+              ><strong class="site">
+                @if (row.canOpen) {
+                  <a routerLink="/tonight/extra-beds" [queryParams]="{ shelter: row.slug }">{{
+                    row.name
+                  }}</a>
+                } @else {
+                  {{ row.name }}
+                }</strong
+              ><br /><span class="small">{{ row.rooms }}</span></span
+            >
+            <span class="end"
+              ><strong class="free">{{ t('tonight.shelter.free', { count: row.free }) }}</strong
+              ><br /><span class="small">{{ row.extra }}</span></span
+            >
+          </div>
+        }
+      </section>
+      <section hhCard>
+        <h2 hhSectionHeading>{{ t('tonight.teams') }}</h2>
+        @for (row of teams(); track row.id) {
+          <div class="row">
+            <svg hhIcon="van" [size]="26"></svg>
+            <span class="what"
+              ><strong
+                ><a
+                  routerLink="/tonight/ride"
+                  [queryParams]="{ team: row.id }"
+                  [attr.aria-label]="t('tonight.rideWith', { team: row.name })"
+                  >{{ row.name }}</a
+                ></strong
+              ><br /><span class="muted">{{ row.text }}</span></span
+            >
+            <span class="when">{{ row.time }}</span>
+          </div>
+        }
+        @if (night.night_team; as team) {
+          <div class="row">
+            <svg hhIcon="people" [size]="26"></svg>
+            <span class="what"
+              ><strong>{{ t('tonight.nightTeam') }}</strong
+              ><br /><span class="muted">{{
+                t('tonight.onSite', {
+                  count: team.names.length,
+                  names: formats().list(team.names),
+                })
+              }}</span></span
+            >
+            <span class="when">{{
+              t('tonight.ofNeeded', { count: team.names.length, needed: team.needed })
+            }}</span>
+          </div>
+        }
+      </section>
+    </div>
+  } @else {
+    <hh-kitchen-not-loaded
+      failedKey="tonight.failed"
+      [back]="false"
+      [heading]="t('menu.tonight')"
+      [failed]="page.failed()"
+      (again)="page.open()"
+    />
+  }
+</ng-container>

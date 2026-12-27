@@ -14,7 +14,7 @@ Questions for the reader:
 - Is "نوبة" the right word for a volunteer's shift, and "حجز" for a bed that is held for 15 minutes?
 - French says "la personne" for a guest in most places. Does it sound respectful?
 - The chart in the reports writes the days without their article ("خميس"), because the full names do not fit on a phone.
-- The emails to volunteers are in `backend/modules/volunteers/emails.py`. The first one must say that the shift is not theirs yet.
+- The emails to volunteers are in `backend/modules/volunteers/emails.py`. The first one must say that the shift is not theirs yet. The one that asks for help at night must say that only the first person who presses the link gets the shift.
 
 ## A bed that is not confirmed
 
@@ -68,7 +68,47 @@ Someone does not call, because they think they need papers or that the desk is c
 | `outreach: pin.tryFirst` | Try again first. Then call the shelter desk and tell them whom you met and who wants a bed. | حاول مرة أخرى أولًا. ثم اتصل بمكتب المأوى وأخبرهم بمن التقيت ومن يريد سريرًا. | Réessayez d’abord. Puis appelez l’accueil du centre : dites qui vous avez rencontré et qui veut un lit. | |
 | `outreach: box.callDesk` | Call the desk | اتصل بالمكتب | Appelez l’accueil | |
 | `outreach: tonight.plan` | Cold night plan open, {{degrees}} by {{time}} | خطة الليلة الباردة مفتوحة، {{degrees}} عند {{time}} | Plan grand froid ouvert, {{degrees}} à {{time}} | |
+| `outreach: tonight.planOnly` | Cold night plan open | خطة الليلة الباردة مفتوحة | Plan grand froid ouvert | |
 | `staff: beds.coldNight` | Cold night plan open, {{temperature}} by {{time}} | خطة الليلة الباردة مفتوحة، {{temperature}} عند {{time}} | Plan grand froid ouvert, {{temperature}} à {{time}} | |
+| `staff: beds.coldNightOnly` | Cold night plan open | خطة الليلة الباردة مفتوحة | Plan grand froid ouvert | |
+| `staff: tonight.heading.open` | The cold night plan is open | خطة الليلة الباردة مفتوحة | Le plan grand froid est ouvert | |
+| `staff: tonight.heading.closed` | The cold night plan is closed | خطة الليلة الباردة مغلقة | Le plan grand froid est fermé | |
+| `staff: tonight.heading.none` | No cold night plan tonight | لا توجد خطة ليلة باردة الليلة | Pas de plan grand froid ce soir | |
+| `staff: tonight.plan.opened` | Opened by the forecast at {{time}} on {{day}}. Everyone on duty was told once. | فتحتها توقعات الطقس في {{time}}، {{day}}. أُبلغ كل من في الخدمة مرة واحدة. | Ouvert par la météo à {{time}}, {{day}}. Toute l’équipe de service a été prévenue une fois. | |
+| `staff: tonight.plan.openedBy` | Opened by {{name}} at {{time}} on {{day}}: “{{reason}}” Everyone on duty was told once. | فُتحت من قِبل {{name}} في {{time}}، {{day}}: «{{reason}}» أُبلغ كل من في الخدمة مرة واحدة. | Ouvert par {{name}} à {{time}}, {{day}} : « {{reason}} » Toute l’équipe de service a été prévenue une fois. | |
+| `staff: tonight.plan.closed` | Closed by the forecast at {{time}} on {{day}}. The teams were told. | أغلقتها توقعات الطقس في {{time}}، {{day}}. أُبلغت الفرق. | Fermé par la météo à {{time}}, {{day}}. Les équipes ont été prévenues. | |
+| `staff: tonight.plan.closedBy` | Closed early by {{name}} at {{time}} on {{day}}: “{{reason}}” The teams were told. | أُغلقت مبكرًا من قِبل {{name}} في {{time}}، {{day}}: «{{reason}}» أُبلغت الفرق. | Fermé plus tôt par {{name}} à {{time}}, {{day}} : « {{reason}} » Les équipes ont été prévenues. | |
+| `staff: tonight.plan.mild` | The forecast stays above {{degrees}}. The plan opens by itself if that changes. | تبقى الحرارة المتوقعة فوق {{degrees}}. تُفتح الخطة تلقائيًا إذا تغيّر ذلك. | La météo reste au-dessus de {{degrees}}. Le plan s’ouvre tout seul si cela change. | |
+| `staff: tonight.plan.soon` | The forecast goes down to {{degrees}} or less. The plan opens by itself in the next half hour. | تنخفض الحرارة المتوقعة إلى {{degrees}} أو أقل. تُفتح الخطة تلقائيًا خلال نصف ساعة. | La météo descend à {{degrees}} ou moins. Le plan s’ouvre tout seul dans la demi-heure. | |
+| `staff: tonight.plan.noForecast` | There is no forecast now. Open the plan yourself if the night gets cold. | لا توجد توقعات للطقس الآن. افتح الخطة بنفسك إذا اشتد البرد. | Il n’y a pas de météo en ce moment. Ouvrez le plan vous-même si la nuit devient froide. | |
+| `staff: tonight.gone.heading` | {count, plural, one {1 person was} other {{{count}} people were}} turned away tonight | رُدّ الليلة بلا سرير: {count, plural, zero {لا أحد} one {شخص واحد} two {شخصان} few {{{count}} أشخاص} many {{{count}} شخصًا} other {{{count}} شخص}} | {count, plural, one {1 personne est repartie} other {{{count}} personnes sont reparties}} sans lit ce soir | |
+| `staff: tonight.gone.who` | {{name}}, at {{place}}. | {{name}}، {{place}}. | {{name}} ({{place}}). | |
+| `staff: tonight.gone.refused` | No shelter had a bed for them at {{time}}. | لم يكن لدى أي مأوى سرير لهذا الشخص في {{time}}. | Aucun centre n’avait de lit pour cette personne à {{time}}. | |
+| `staff: tonight.gone.planClosed` | The plan closed before they got a bed. | أُغلقت الخطة قبل أن يحصل هذا الشخص على سرير. | Le plan a fermé avant que cette personne ait un lit. | |
+| `staff: tonight.gone.team` | {{team}} met them last. | آخر من التقى به: {{team}}. | {{team}} l’a vue en dernier. | |
+| `staff: tonight.gone.atDoor` | {count, plural, one {1 person} other {{{count}} people}} waited at a door or on a list until the morning. | انتظر عند باب أو في قائمة حتى الصباح: {count, plural, zero {لا أحد} one {شخص واحد} two {شخصان} few {{{count}} أشخاص} many {{{count}} شخصًا} other {{{count}} شخص}}. | {count, plural, one {1 personne a attendu} other {{{count}} personnes ont attendu}} à une porte ou sur une liste jusqu’au matin. | |
+| `staff: tonight.gone.help` | You can still help. Open extra beds, then ask the team to look for them. | ما زال بإمكانك المساعدة. افتح أسرّة إضافية، ثم اطلب من الفريق البحث عنهم. | Vous pouvez encore aider. Ouvrez des lits en plus, puis demandez à l’équipe de chercher ces personnes. | |
+| `staff: tonight.gone.helpClosed` | You can still help. Open the plan again, then ask the team to look for them. | ما زال بإمكانك المساعدة. افتح الخطة من جديد، ثم اطلب من الفريق البحث عنهم. | Vous pouvez encore aider. Ouvrez à nouveau le plan, puis demandez à l’équipe de chercher ces personnes. | |
+| `staff: tonight.remind` | Someone at {{site}} needs a bed, and no regular bed that suits them is free. {count, plural, one {1 extra bed is} other {{{count}} extra beds are}} ready, but not on the bed board. | شخص في {{site}} يحتاج إلى سرير، ولا يوجد سرير عادي مناسب متاح. الأسرّة الإضافية الجاهزة: {{count}}، لكنها ليست على لوحة الأسرّة. | Quelqu’un à {{site}} a besoin d’un lit, et aucun lit habituel qui convient n’est libre. {count, plural, one {1 lit en plus est prêt, mais pas} other {{{count}} lits en plus sont prêts, mais pas}} sur le tableau des lits. | |
+| `staff: tonight.promise.heading` | Warm Night Promise | وعد الليلة الدافئة | Promesse d’une nuit au chaud | |
+| `staff: tonight.promise.text` | Nobody who asks tonight is sent away without a bed or a ride to one. | لا يُرَدّ أحد يطلب المساعدة الليلة من دون سرير أو توصيلة إلى سرير. | Personne qui demande ce soir ne repart sans un lit ou un trajet vers un lit. | |
+| `staff: tonight.promise.broken` | We did not keep it tonight. {count, plural, one {1 person was} other {{{count}} people were}} sent away without a bed or a ride. | لم نفِ به الليلة. رُدّ من دون سرير أو توصيلة: {count, plural, zero {لا أحد} one {شخص واحد} two {شخصان} few {{{count}} أشخاص} many {{{count}} شخصًا} other {{{count}} شخص}}. | Nous ne l’avons pas tenue ce soir. {count, plural, one {1 personne est repartie} other {{{count}} personnes sont reparties}} sans lit ni trajet. | |
+| `staff: tonight.promise.moreWait` | {count, plural, one {1 more still waits} other {{{count}} more still wait}} for an answer. | وما زال ينتظر جوابًا: {count, plural, zero {لا أحد} one {شخص واحد} two {شخصان} few {{{count}} أشخاص} many {{{count}} شخصًا} other {{{count}} شخص}}. | {count, plural, one {1 autre attend} other {{{count}} autres attendent}} encore une réponse. | |
+| `staff: tonight.promise.wait` | {count, plural, one {1 person still waits} other {{{count}} people still wait}} for an answer. | ما زال ينتظر جوابًا: {count, plural, zero {لا أحد} one {شخص واحد} two {شخصان} few {{{count}} أشخاص} many {{{count}} شخصًا} other {{{count}} شخص}}. | {count, plural, one {1 personne attend} other {{{count}} personnes attendent}} encore une réponse. | |
+| `staff: tonight.promise.asked` | asked for a bed | طلبوا سريرًا | ont demandé un lit | |
+| `staff: tonight.promise.have_bed` | {count, plural, one {has one} other {have one}} | {count, plural, zero {لديهم سرير} one {لديه سرير} two {لديهما سرير} few {لديهم سرير} many {لديهم سرير} other {لديهم سرير}} | {count, plural, one {en a un} other {en ont un}} | |
+| `staff: tonight.promise.on_the_way` | on the way | في الطريق | en route | |
+| `staff: tonight.promise.turned_away` | turned away | رُدّوا بلا سرير | sans lit ni trajet | |
+| `staff: tonight.notToldYet` | The teams are not told yet. We keep trying. Do not close this page. | لم تُبلَّغ الفرق بعد. نواصل المحاولة. لا تغلق هذه الصفحة. | Les équipes ne sont pas encore prévenues. Nous continuons d’essayer. Ne fermez pas cette page. | |
+| `staff: ride.asked` | {{place}}, asked at {{time}} | {{place}}، وقت الطلب {{time}} | {{place}}, demande à {{time}} | |
+| `staff: ride.notHeld` | No bed held yet | لا يوجد سرير محجوز بعد | Pas encore de lit réservé | |
+| `staff: ride.heldAt` | Bed held at {{site}} | سرير محجوز في {{site}} | Lit réservé à {{site}} | |
+| `staff: ride.heldElsewhere` | Bed held at another shelter | سرير محجوز في مأوى آخر | Lit réservé dans un autre centre | |
+| `staff: ride.holdsNothing` | A ride does not hold a bed. Hold one on the bed board, so that nobody else gets it. | التوصيلة لا تحجز سريرًا. احجز سريرًا على لوحة الأسرّة حتى لا يأخذه أحد غيره. | Un trajet ne réserve pas de lit. Réservez-en un sur le tableau des lits, pour que personne d’autre ne le prenne. | |
+| `staff: ride.notSavedYet` | The team does not know about this ride yet. We keep trying. Do not close this page. | لا يعرف الفريق بهذه التوصيلة بعد. نواصل المحاولة. لا تغلق هذه الصفحة. | L’équipe ne connaît pas encore ce trajet. Nous continuons d’essayer. Ne fermez pas cette page. | |
+| `staff: extraBeds.notOnBoard` | They are not on the bed board yet. | ليست على لوحة الأسرّة بعد. | Ils ne sont pas encore sur le tableau des lits. | |
+| `staff: extraBeds.onBoard` | They are on the bed board. | هي على لوحة الأسرّة. | Ils sont sur le tableau des lits. | |
+| `staff: extraBeds.until` | Staff can hold them once they are on the bed board. When the plan closes, no new guest gets one. Whoever sleeps there stays until morning. | يمكن للموظفين حجزها عندما تكون على لوحة الأسرّة. عند إغلاق الخطة لا يحصل ضيف جديد على سرير منها. من ينام هناك يبقى حتى الصباح. | L’équipe peut les réserver quand ils sont sur le tableau des lits. Quand le plan ferme, aucun nouvel hôte n’en reçoit. Qui y dort reste jusqu’au matin. | |
 
 ## Records that get lost
 
@@ -150,6 +190,8 @@ Someone writes down where a protected shelter is.
 | `staff: beds.protected` | Protected, address hidden | مأوى محمي، العنوان مخفي | Centre protégé, adresse cachée | |
 | `staff: shelters.secret` | Secret address | عنوان سري | Adresse secrète | |
 | `staff: shelters.isSecret` | This shelter has a secret address | عنوان هذا المأوى سري | L’adresse de ce centre est secrète | |
+| `staff: tonight.shelter.protected` | Protected, address hidden | محمي، العنوان مخفي | Protégé, adresse cachée | |
+| `staff: ride.protected` | For a protected shelter, call them. They agree on a safe place to meet. | للمأوى المحمي، اتصل به. يتفق معك على مكان آمن للقاء. | Pour un centre protégé, appelez-le. Convenez ensemble d’un lieu de rencontre sûr. | |
 | `staff: shelters.isSecretHint` | It never appears on the public site. | لا يظهر أبدًا على الموقع العام. | Il n’apparaît jamais sur le site public. | |
 | `staff: shelters.noAddress` | We never write down an address | لا نكتب العنوان أبدًا | Nous n’écrivons jamais d’adresse | |
 | `staff: shelters.notPublic` | A shelter with a secret address never appears on the public site. | المأوى الذي عنوانه سري لا يظهر أبدًا على الموقع العام. | Un centre à l’adresse secrète n’apparaît jamais sur le site public. | |

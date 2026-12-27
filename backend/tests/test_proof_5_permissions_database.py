@@ -46,6 +46,7 @@ READS = {
     "beds.WaitlistEntry": BED_STAFF,
     "beds.Checklist": BED_STAFF,
     "beds.NightCount": NOBODY,
+    "beds.ExtraSpace": BED_STAFF,
     "cases.Case": NOBODY,
     "cases.TeamMember": NOBODY,
     "cases.Goal": NOBODY,
@@ -57,9 +58,13 @@ READS = {
     "cases.EmergencyAccess": {MANAGER},
     "cases.NoticeSeen": NOBODY,
     "outreach.ColdPlan": EVERYONE,
-    "outreach.Team": {OUTREACH},
+    "outreach.Team": {OUTREACH, MANAGER},
+    "outreach.Trip": {MANAGER},
+    "outreach.Forecast": EVERYONE,  # Hours and degrees.
+    "outreach.Alert": NOBODY,
+    "outreach.NightResult": {MANAGER},
     "outreach.TeamMember": NOBODY,
-    "outreach.Contact": NOBODY,
+    "outreach.Contact": {MANAGER},  # Only who asked for a bed.
     "outreach.SyncAction": NOBODY,
     "outreach.BedAsk": BED_STAFF,
     "kitchen.MealPlan": {KITCHEN, MANAGER},
@@ -83,7 +88,12 @@ CASES = {name for name in READS if name.startswith("cases.")} - {
     "cases.NoticeSeen",
 }
 # Everyone in the organisation, or the shelter itself, by design.
-SHARED = {"access.Organisation", "outreach.ColdPlan", "outreach.Team"}
+SHARED = {
+    "access.Organisation",
+    *("outreach.ColdPlan", "outreach.Forecast", "outreach.Team"),
+    # A cold night belongs to all shelters together.
+    *("outreach.Contact", "outreach.Trip", "outreach.NightResult"),
+}
 
 
 def models():
@@ -146,6 +156,10 @@ def filled(world):
         )  # fmt: skip
         add("volunteers.Link", fingerprint="f", email="new@example.org", created_at=now)
         add("access.AuditEvent", at=now, action="test", organisation=site.organisation)
+        add(
+            "outreach.NightResult", organisation=site.organisation, night=now.date(), asked=1,
+            have_bed=1, on_the_way=0, turned_away=0, counted_at=now,
+        )  # fmt: skip
         add("records.KeepingRules", organisation=site.organisation)
     world.demo, world.demo_team_member = site, staff
     return world

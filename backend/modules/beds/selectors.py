@@ -8,7 +8,17 @@ from uuid import UUID
 from django.db.models import Case, Count, Exists, F, IntegerField, OuterRef, Q, QuerySet, When
 
 from modules.access.api import Actor, Role, SiteName, other_sites
-from modules.beds.models import Allocation, Bed, BedState, Kind, Room, Source, WaitlistEntry
+from modules.beds.models import (
+    Allocation,
+    Bed,
+    BedState,
+    ExtraSpace,
+    Kind,
+    Room,
+    RoomKind,
+    Source,
+    WaitlistEntry,
+)
 from modules.beds.offers import Waiter, offer
 from modules.core import clock, rls
 from modules.guests import api as guests
@@ -29,9 +39,14 @@ def allocations_of(actor: Actor) -> QuerySet[Allocation]:
     return Allocation.objects.filter(bed__room__site_id__in=actor.site_ids(*BED_ROLES))
 
 
+def open_for_new_guests() -> Q:
+    """Extra beds count only while a manager shows them on the bed board."""
+    return ~Q(room__kind=RoomKind.EXTRA) | Q(room__extra_space__on_board=True)
+
+
 def free_beds() -> QuerySet[Bed]:
     taken = Allocation.objects.filter(active(clock.now()), bed=OuterRef("pk"))
-    return Bed.objects.filter(~Exists(taken), state=BedState.READY)
+    return Bed.objects.filter(open_for_new_guests(), ~Exists(taken), state=BedState.READY)
 
 
 def other_free_beds(
@@ -159,6 +174,21 @@ def _waiters(
     ]
 
 
+def _without_closed_extra_beds(
+    site: SiteName, rooms: list[Room], beds: list[Bed], allocations: dict[UUID, Allocation]
+) -> list[Bed]:
+    """After the cold night only the extra beds with someone in them are left."""
+    extra = {room.pk for room in rooms if room.kind == RoomKind.EXTRA}
+    on_board = ExtraSpace.objects.filter(site_id=site.id, on_board=True).exists()
+    return [
+        bed
+        for bed in beds
+        if bed.room_id not in extra
+        or bed.pk in allocations
+        or (on_board and bed.state != BedState.CLOSED)
+    ]
+
+
 def board(site: SiteName) -> dict[str, Any]:
     now = clock.now()
     rooms = list(Room.objects.filter(site_id=site.id).order_by("name"))
@@ -166,10 +196,14 @@ def board(site: SiteName) -> dict[str, Any]:
     allocations = {
         item.bed_id: item for item in Allocation.objects.filter(active(now), bed__in=beds)
     }
+    beds = _without_closed_extra_beds(site, rooms, beds, allocations)
+    filled = {bed.room_id for bed in beds}
+    rooms = [room for room in rooms if room.kind != RoomKind.EXTRA or room.pk in filled]
     waiting = _waiting(site, now)
     names = Names([*allocations.values(), *waiting])
     waiters = _waiters(waiting, allocations.values(), {bed.pk: bed.room_id for bed in beds})
     no_stairs = {item.who for item in waiters if item.step_free}
+    families = {entry.household_id for entry in waiting if entry.household_id}
     counts: Counter[str] = Counter()
 
     def show(bed: Bed) -> dict[str, Any]:
@@ -208,7 +242,17 @@ def board(site: SiteName) -> dict[str, Any]:
             "name": room.name,
             "kind": room.kind,
             "beds": [show(bed) for bed in beds if bed.room_id == room.pk],
-            "offer": [item.who for item in offer(str(room.pk), room.kind, waiters)],
+            "offer": [
+                item.who
+                for item in offer(
+                    str(room.pk),
+                    room.kind,
+                    # A family stays together, and never in the hall.
+                    [one for one in waiters if one.who not in families]
+                    if room.kind == RoomKind.EXTRA
+                    else waiters,
+                )
+            ],
         }
         for room in rooms
     ]

@@ -135,6 +135,7 @@
     "noneHint": "Un administrateur ajoute les chambres et les lits de ce centre. Ils apparaissent ici tout seuls.",
     "noConnection": "Pas de connexion. Vous voyez les lits comme ils étaient à {{time}}. Nous continuons d’essayer.",
     "coldNight": "Plan grand froid ouvert, {{temperature}} à {{time}}",
+    "coldNightOnly": "Plan grand froid ouvert",
     "register": "Enregistrer une personne",
     "board": "Tableau des lits",
     "filters": "Montrer les lits",
@@ -150,13 +151,15 @@
       "men": "Hommes",
       "women": "Femmes",
       "family": "Famille",
-      "step_free": "Sans marche"
+      "step_free": "Sans marche",
+      "extra": "Lits en plus"
     },
     "kindInRoom": {
       "men": "{{room}}, hommes",
       "women": "{{room}}, femmes",
       "family": "{{room}}, famille",
-      "step_free": "{{room}}, sans marche"
+      "step_free": "{{room}}, sans marche",
+      "extra": "{{room}}, lits en plus"
     },
     "tile": {
       "free": "Libre",
@@ -975,6 +978,160 @@
       "places": "Écrivez un nombre de 1 à 100."
     }
   },
+  "tonight": {
+    "heading": {
+      "open": "Le plan grand froid est ouvert",
+      "closed": "Le plan grand froid est fermé",
+      "none": "Pas de plan grand froid ce soir"
+    },
+    "plan": {
+      "opened": "Ouvert par la météo à {{time}}, {{day}}. Toute l’équipe de service a été prévenue une fois.",
+      "openedBy": "Ouvert par {{name}} à {{time}}, {{day}} : « {{reason}} » Toute l’équipe de service a été prévenue une fois.",
+      "closed": "Fermé par la météo à {{time}}, {{day}}. Les équipes ont été prévenues.",
+      "closedBy": "Fermé plus tôt par {{name}} à {{time}}, {{day}} : « {{reason}} » Les équipes ont été prévenues.",
+      "mild": "La météo reste au-dessus de {{degrees}}. Le plan s’ouvre tout seul si cela change.",
+      "soon": "La météo descend à {{degrees}} ou moins. Le plan s’ouvre tout seul dans la demi-heure.",
+      "noForecast": "Il n’y a pas de météo en ce moment. Ouvrez le plan vous-même si la nuit devient froide."
+    },
+    "change": {
+      "open": "Fermer le plan plus tôt",
+      "closed": "L’ouvrir à nouveau",
+      "none": "Ouvrir le plan maintenant"
+    },
+    "leave": {
+      "open": "Le laisser ouvert",
+      "closed": "Le laisser fermé",
+      "none": "Pas maintenant"
+    },
+    "whyClose": "Pourquoi fermer le plan plus tôt ?",
+    "whyOpen": "Pourquoi ouvrir le plan maintenant ?",
+    "reasonMissing": "Écrivez une courte raison. Tout le monde peut la lire.",
+    "closeNow": "Fermer et prévenir les équipes",
+    "openNow": "Ouvrir et prévenir les équipes",
+    "notToldYet": "Les équipes ne sont pas encore prévenues. Nous continuons d’essayer. Ne fermez pas cette page.",
+    "changedMeanwhile": "Quelqu’un d’autre a changé le plan. Regardez-le à nouveau.",
+    "notSaved": "Ce n’est pas enregistré. Veuillez réessayer.",
+    "noConnection": "Pas de connexion. Cette page montre {{time}}.",
+    "failed": "Nous n’avons pas pu charger cette page",
+    "back": "Retour à ce soir",
+    "gone": {
+      "heading": "{count, plural, one {1 personne est repartie} other {{{count}} personnes sont reparties}} sans lit ce soir",
+      "who": "{{name}} ({{place}}).",
+      "refused": "Aucun centre n’avait de lit pour cette personne à {{time}}.",
+      "planClosed": "Le plan a fermé avant que cette personne ait un lit.",
+      "team": "{{team}} l’a vue en dernier.",
+      "atDoor": "{count, plural, one {1 personne a attendu} other {{{count}} personnes ont attendu}} à une porte ou sur une liste jusqu’au matin.",
+      "help": "Vous pouvez encore aider. Ouvrez des lits en plus, puis demandez à l’équipe de chercher ces personnes.",
+      "helpClosed": "Vous pouvez encore aider. Ouvrez à nouveau le plan, puis demandez à l’équipe de chercher ces personnes."
+    },
+    "remind": "Quelqu’un à {{site}} a besoin d’un lit, et aucun lit habituel qui convient n’est libre. {count, plural, one {1 lit en plus est prêt, mais pas} other {{{count}} lits en plus sont prêts, mais pas}} sur le tableau des lits.",
+    "remindLink": "Voir les lits en plus",
+    "promise": {
+      "heading": "Promesse d’une nuit au chaud",
+      "text": "Personne qui demande ce soir ne repart sans un lit ou un trajet vers un lit.",
+      "broken": "Nous ne l’avons pas tenue ce soir. {count, plural, one {1 personne est repartie} other {{{count}} personnes sont reparties}} sans lit ni trajet.",
+      "moreWait": "{count, plural, one {1 autre attend} other {{{count}} autres attendent}} encore une réponse.",
+      "wait": "{count, plural, one {1 personne attend} other {{{count}} personnes attendent}} encore une réponse.",
+      "asked": "ont demandé un lit",
+      "have_bed": "{count, plural, one {en a un} other {en ont un}}",
+      "on_the_way": "en route",
+      "turned_away": "sans lit ni trajet"
+    },
+    "temperature": "Température ce soir",
+    "hour": "Température heure par heure",
+    "everyHour": "Température de chaque heure",
+    "noForecast": "Il n’y a pas encore de météo pour ce soir.",
+    "plansOpens": "Ouverture à {{degrees}}",
+    "plansCloses": "Fermeture au-dessus de {{degrees}}",
+    "coldest": "{{degrees}} à {{time}}",
+    "beds": "Les lits de tous les centres",
+    "shelter": {
+      "opened": "{{place}} : ouvert pour {{count}} de plus",
+      "regular": "Chambres habituelles seulement",
+      "protected": "Protégé, adresse cachée",
+      "free": "{count, plural, one {{{count}} libre} other {{{count}} libres}}",
+      "plus": "plus {{count}} en plus",
+      "canOpen": "peut en ouvrir {{count}} de plus",
+      "noSpace": "pas de place en plus"
+    },
+    "teams": "Équipes dehors",
+    "rideWith": "{{team}}, prévoir un trajet",
+    "team": {
+      "brings": "Amène {{name}} à {{site}}",
+      "bringsMore": "Amène {{name}} et {count, plural, one {une autre personne} other {{{count}} autres personnes}} à {{site}}",
+      "handsOut": "Distribue : {{things}}",
+      "outside": "Dehors",
+      "offline": "Téléphone hors ligne, vu à {{time}}",
+      "neverSeen": "Téléphone pas encore vu",
+      "arrives": "Arrive à {{time}}",
+      "back": "De retour à {{time}}"
+    },
+    "gift": {
+      "hot_drink": "thé",
+      "blanket": "couvertures",
+      "coat": "manteaux",
+      "socks": "chaussettes",
+      "hygiene_kit": "kits d’hygiène"
+    },
+    "nightTeam": "Équipe de nuit",
+    "onSite": "{count, plural, =0 {Personne ne vient encore cette nuit} one {{{names}} est sur place toute la nuit} other {{{names}} sont sur place toute la nuit}}",
+    "ofNeeded": "{{count}} sur {{needed}}"
+  },
+  "ride": {
+    "heading": "Prévoir un trajet",
+    "who": "Qui vient ?",
+    "where": "Où, et quand ?",
+    "when": "Quand arrivent-ils ?",
+    "plan": "Prévoir ce trajet",
+    "asked": "{{place}}, demande à {{time}}",
+    "notHeld": "Pas encore de lit réservé",
+    "heldAt": "Lit réservé à {{site}}",
+    "heldElsewhere": "Lit réservé dans un autre centre",
+    "with": "Trajet avec {{team}} à {{time}}",
+    "free": "{count, plural, one {{{count}} lit libre} other {{{count}} lits libres}}",
+    "tooFew": "{count, plural, =0 {Aucun lit libre} one {1 lit libre. Ce n’est pas assez} other {{{count}} lits libres. Ce n’est pas assez}}",
+    "toBed": "Un trajet mène à un lit",
+    "enoughBeds": "Vous pouvez seulement choisir un centre qui a assez de lits libres pour toutes les personnes qui viennent.",
+    "holdsNothing": "Un trajet ne réserve pas de lit. Réservez-en un sur le tableau des lits, pour que personne d’autre ne le prenne.",
+    "protected": "Pour un centre protégé, appelez-le. Convenez ensemble d’un lieu de rencontre sûr.",
+    "nobody": "Personne n’a besoin d’un trajet",
+    "nobodyHint": "Les personnes qui demandent un lit à une équipe ce soir apparaissent ici.",
+    "notSavedYet": "L’équipe ne connaît pas encore ce trajet. Nous continuons d’essayer. Ne fermez pas cette page.",
+    "missing": {
+      "who": "Choisissez qui vient.",
+      "where": "Choisissez un centre avec assez de lits libres.",
+      "when": "Écrivez une heure, par exemple 19:10."
+    },
+    "problem": {
+      "changed_meanwhile": "Quelque chose a changé. Regardez la liste à nouveau.",
+      "not_enough_beds": "Ce centre n’a plus assez de lits libres. Choisissez-en un autre.",
+      "too_late": "Cette heure est passée, ou elle est trop loin.",
+      "other": "Ce trajet n’est pas enregistré. Veuillez réessayer."
+    }
+  },
+  "extraBeds": {
+    "heading": "Lits en plus",
+    "howMany": "Combien de lits en plus sont prêts ?",
+    "save": "Enregistrer",
+    "show": "Les montrer sur le tableau des lits",
+    "close": "Fermer les lits en plus",
+    "open": "{count, plural, one {1 lit en plus est ouvert} other {{{count}} lits en plus sont ouverts}} ce soir.",
+    "taken": "{count, plural, one {{{count}} est pris} other {{{count}} sont pris}}.",
+    "notOnBoard": "Ils ne sont pas encore sur le tableau des lits.",
+    "onBoard": "Ils sont sur le tableau des lits.",
+    "none": "Aucun lit en plus n’est prêt. Il y a de la place pour {{count}}.",
+    "before": "Avant de les ouvrir",
+    "countWarm": "Comptez seulement les lits qui sont faits et au chaud.",
+    "until": "L’équipe peut les réserver quand ils sont sur le tableau des lits. Quand le plan ferme, aucun nouvel hôte n’en reçoit. Qui y dort reste jusqu’au matin.",
+    "wrong": "Écrivez un nombre de 1 à {{count}}.",
+    "noSpace": "Ce centre n’a pas de place pour des lits en plus",
+    "noSpaceHint": "La personne qui gère le serveur peut ajouter un lieu.",
+    "problem": {
+      "no_plan": "Ouvrez d’abord le plan grand froid.",
+      "beds_taken": "Plus de personnes que cela y dorment.",
+      "other": "Ce n’est pas enregistré. Veuillez réessayer."
+    }
+  },
   "ownPassword": {
     "heading": "Choisissez votre propre mot de passe",
     "next": "Après cela, vous seul le connaissez. Ensuite, vous préparez votre téléphone.",
@@ -1210,8 +1367,8 @@
       "account_ended": "Compte terminé",
       "account_made": "Compte créé",
       "arrivals_viewed": "Arrivées consultées",
-      "bed_asked_for": "Lit demandé par la maraude",
       "bed_added": "Lit ajouté",
+      "bed_asked_for": "Lit demandé par la maraude",
       "bed_closed": "Lit fermé",
       "bed_held": "Lit réservé",
       "bed_opened": "Lit rouvert",
@@ -1229,6 +1386,11 @@
       "case_team_left": "Départ d’une équipe de dossier",
       "checked_in": "Arrivée enregistrée",
       "checked_out": "Départ enregistré",
+      "cold_plan_closed": "Plan grand froid fermé",
+      "cold_plan_opened": "Plan grand froid ouvert",
+      "extra_beds_closed": "Lits en plus fermés",
+      "extra_beds_counted": "Lits en plus comptés",
+      "extra_beds_shown": "Lits en plus mis sur le tableau",
       "food_needs_saved": "Besoins alimentaires enregistrés",
       "guest_completed": "Fiche d’une personne complétée",
       "guest_data_copied": "Copie faite pour une personne",
@@ -1255,6 +1417,7 @@
       "plan_step_undone": "Étape du projet finalement pas faite",
       "referral_answered": "Réponse à une orientation",
       "referral_made": "Orientation faite",
+      "ride_planned": "Trajet prévu",
       "role_ended": "Rôle terminé",
       "role_given": "Rôle donné",
       "room_added": "Chambre ajoutée",

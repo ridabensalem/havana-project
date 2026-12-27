@@ -21,6 +21,11 @@ export class Formats {
     );
   }
 
+  /** Friday */
+  dayName(moment: string): string {
+    return this.format(moment, { weekday: 'long' });
+  }
+
   /** 25 March, from a date without a time */
   date(day: string): string {
     const options = { day: 'numeric', month: 'long', timeZone: 'UTC' } as const;
@@ -84,11 +89,11 @@ export class Formats {
     );
   }
 
-  /** −7°, with a real minus sign */
-  temperature(degrees: number): string {
-    const round = new Intl.NumberFormat(this.locale(), { maximumFractionDigits: 0 });
+  /** −7°, with a real minus sign. With one digit, −5.4° */
+  temperature(degrees: number, digits: 0 | 1 = 0): string {
+    const round = new Intl.NumberFormat(this.locale(), { maximumFractionDigits: digits });
     const number = round.format(Math.abs(degrees));
-    const sign = Math.round(degrees) < 0 ? '−' : '';
+    const sign = Math.round(degrees * 10 ** digits) < 0 ? '−' : '';
     return leftToRight(`${sign}${number}°`, this.language);
   }
 

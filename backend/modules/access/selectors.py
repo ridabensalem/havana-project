@@ -133,6 +133,23 @@ def staff_names(ids: Iterable[UUID]) -> dict[UUID, str]:
     return {key: names[key] for key in ids}
 
 
+def staff_on_duty(organisation_id: str, roles: Collection[Role]) -> dict[UUID, set[str]]:
+    """Everyone who has one of these roles today, with those roles. Call it as the system."""
+    now = clock.now()
+    rows = RoleAssignment.objects.filter(
+        Q(ends_at__isnull=True) | Q(ends_at__gt=now),
+        Q(site=None) | Q(site__closed_at=None),
+        organisation_id=organisation_id,
+        role__in=roles,
+        starts_at__lte=now,
+        staff__is_active=True,
+    )
+    found: dict[UUID, set[str]] = {}
+    for staff_id, role in rows.values_list("staff_id", "role"):
+        found.setdefault(staff_id, set()).add(role)
+    return found
+
+
 def staff_with_role(role: Role, site_id: str) -> dict[UUID, str]:
     """Who has this role at this site today, by name. The system asks for them."""
     now = clock.now()

@@ -1091,6 +1091,77 @@
                 }
             }
         },
+        "/api/v1/cold-plans": {
+            "post": {
+                "operationId": "openColdPlan",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Open the cold night plan by hand, with a reason, and tell the teams",
+                "tags": [
+                    "cold nights"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PlanReason"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/cold-plans/{plan_id}/override": {
+            "post": {
+                "operationId": "closeColdPlan",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Close this plan early, with a reason, and tell the teams",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "plan_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "cold nights"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PlanReason"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
         "/api/v1/cold-plans/current": {
             "get": {
                 "operationId": "currentColdPlan",
@@ -1110,6 +1181,264 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/CurrentPlan"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/cold-plans/extra-beds/{slug}": {
+            "get": {
+                "operationId": "extraBeds",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "The extra beds of my shelter tonight",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "cold nights"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExtraBeds"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "put": {
+                "operationId": "countExtraBeds",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "How many extra beds are made up and warm",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "cold nights"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CountExtraBeds"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExtraBeds"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "closeExtraBeds",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "No new guest gets an extra bed. Whoever sleeps there stays",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "cold nights"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExtraBeds"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/cold-plans/extra-beds/{slug}/show": {
+            "post": {
+                "operationId": "showExtraBeds",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Put the extra beds on the bed board, so that staff can hold them",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "cold nights"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExtraBeds"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/cold-plans/rides/{team_id}": {
+            "get": {
+                "operationId": "teamRide",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Who can come along with this team, and which shelters have beds",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "team_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "cold nights"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamRidePlan"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "planRide",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Bring these people to a shelter. It replaces the ride of this team",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "team_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "cold nights"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PlanRide"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/cold-plans/tonight": {
+            "get": {
+                "operationId": "coldNight",
+                "description": "Base for every endpoint that staff use.\n\nOne transaction per request. The database learns who is asking right after sign-in is\nchecked, and before the policy runs. An error answer undoes everything.",
+                "summary": "Tonight: the plan, the forecast, the promise, the beds and the teams",
+                "tags": [
+                    "cold nights"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ColdNight"
                                 }
                             }
                         },
@@ -4349,7 +4678,7 @@
                         "type": "string"
                     },
                     "kind": {
-                        "$ref": "#/components/schemas/RoomKind"
+                        "$ref": "#/components/schemas/BoardRoomKind"
                     },
                     "beds": {
                         "type": "array",
@@ -4371,6 +4700,17 @@
                     "name",
                     "offer"
                 ]
+            },
+            "BoardRoomKind": {
+                "enum": [
+                    "men",
+                    "women",
+                    "family",
+                    "step_free",
+                    "extra"
+                ],
+                "type": "string",
+                "description": "* `men` - Men\n* `women` - Women\n* `family` - Family\n* `step_free` - Step Free\n* `extra` - Extra"
             },
             "BoardSite": {
                 "type": "object",
@@ -4636,6 +4976,75 @@
                 "type": "string",
                 "description": "* `repair` - Repair\n* `pests` - Pests\n* `staff` - Staff\n* `other` - Other"
             },
+            "ColdNight": {
+                "type": "object",
+                "properties": {
+                    "now": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "timezone": {
+                        "type": "string"
+                    },
+                    "plan": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PlanTonight"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "opens_at": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "closes_above": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "readings": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Reading"
+                        }
+                    },
+                    "promise": {
+                        "$ref": "#/components/schemas/Promise"
+                    },
+                    "shelters": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ShelterTonight"
+                        }
+                    },
+                    "teams": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TeamTonight"
+                        }
+                    },
+                    "night_team": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/NightTeam"
+                            }
+                        ],
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "closes_above",
+                    "night_team",
+                    "now",
+                    "opens_at",
+                    "plan",
+                    "promise",
+                    "readings",
+                    "shelters",
+                    "teams",
+                    "timezone"
+                ]
+            },
             "ColdPlan": {
                 "type": "object",
                 "properties": {
@@ -4645,11 +5054,13 @@
                     },
                     "lowest_temperature": {
                         "type": "number",
-                        "format": "double"
+                        "format": "double",
+                        "nullable": true
                     },
                     "lowest_at": {
                         "type": "string",
-                        "format": "date-time"
+                        "format": "date-time",
+                        "nullable": true
                     }
                 },
                 "required": [
@@ -4978,6 +5389,19 @@
                     "done_on",
                     "due",
                     "text"
+                ]
+            },
+            "CountExtraBeds": {
+                "type": "object",
+                "properties": {
+                    "ready": {
+                        "type": "integer",
+                        "maximum": 500,
+                        "minimum": 1
+                    }
+                },
+                "required": [
+                    "ready"
                 ]
             },
             "CountReason": {
@@ -5508,6 +5932,74 @@
                     "found"
                 ]
             },
+            "ExtraBeds": {
+                "type": "object",
+                "properties": {
+                    "now": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "timezone": {
+                        "type": "string"
+                    },
+                    "site": {
+                        "type": "string"
+                    },
+                    "plan_is_open": {
+                        "type": "boolean"
+                    },
+                    "place": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "at_most": {
+                        "type": "integer"
+                    },
+                    "ready": {
+                        "type": "integer"
+                    },
+                    "taken": {
+                        "type": "integer"
+                    },
+                    "on_board": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "at_most",
+                    "now",
+                    "on_board",
+                    "place",
+                    "plan_is_open",
+                    "ready",
+                    "site",
+                    "taken",
+                    "timezone"
+                ]
+            },
+            "ExtraTonight": {
+                "type": "object",
+                "properties": {
+                    "place": {
+                        "type": "string"
+                    },
+                    "at_most": {
+                        "type": "integer"
+                    },
+                    "ready": {
+                        "type": "integer"
+                    },
+                    "taken": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "at_most",
+                    "place",
+                    "ready",
+                    "taken"
+                ]
+            },
             "FamilyMember": {
                 "type": "object",
                 "description": "Someone who is here already, or a nickname.",
@@ -5782,6 +6274,31 @@
                     "area",
                     "steps",
                     "text"
+                ]
+            },
+            "Gone": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "place": {
+                        "type": "string"
+                    },
+                    "refused_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "team": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "name",
+                    "place",
+                    "refused_at",
+                    "team"
                 ]
             },
             "GuestCopy": {
@@ -6601,6 +7118,24 @@
                     "email"
                 ]
             },
+            "NightTeam": {
+                "type": "object",
+                "properties": {
+                    "names": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "needed": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "names",
+                    "needed"
+                ]
+            },
             "NoteVersions": {
                 "type": "object",
                 "properties": {
@@ -7123,6 +7658,124 @@
                     "label"
                 ]
             },
+            "PlanReason": {
+                "type": "object",
+                "properties": {
+                    "reason": {
+                        "type": "string",
+                        "maxLength": 200
+                    }
+                },
+                "required": [
+                    "reason"
+                ]
+            },
+            "PlanRide": {
+                "type": "object",
+                "properties": {
+                    "people": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "maxItems": 20,
+                        "minItems": 1
+                    },
+                    "to": {
+                        "type": "string",
+                        "pattern": "^[-a-zA-Z0-9_]+$"
+                    },
+                    "arrives": {
+                        "type": "string",
+                        "format": "time"
+                    }
+                },
+                "required": [
+                    "arrives",
+                    "people",
+                    "to"
+                ]
+            },
+            "PlanTonight": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "is_open": {
+                        "type": "boolean"
+                    },
+                    "opened_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "opened_by": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "open_reason": {
+                        "type": "string"
+                    },
+                    "closed_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "closed_by": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "close_reason": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "close_reason",
+                    "closed_at",
+                    "closed_by",
+                    "id",
+                    "is_open",
+                    "open_reason",
+                    "opened_at",
+                    "opened_by"
+                ]
+            },
+            "Promise": {
+                "type": "object",
+                "properties": {
+                    "asked": {
+                        "type": "integer"
+                    },
+                    "have_bed": {
+                        "type": "integer"
+                    },
+                    "on_the_way": {
+                        "type": "integer"
+                    },
+                    "turned_away": {
+                        "type": "integer"
+                    },
+                    "waiting": {
+                        "type": "integer"
+                    },
+                    "gone": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Gone"
+                        }
+                    }
+                },
+                "required": [
+                    "asked",
+                    "gone",
+                    "have_bed",
+                    "on_the_way",
+                    "turned_away",
+                    "waiting"
+                ]
+            },
             "Promised": {
                 "type": "object",
                 "properties": {
@@ -7279,6 +7932,23 @@
                     "skill",
                     "starts",
                     "until"
+                ]
+            },
+            "Reading": {
+                "type": "object",
+                "properties": {
+                    "at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "temperature": {
+                        "type": "number",
+                        "format": "double"
+                    }
+                },
+                "required": [
+                    "at",
+                    "temperature"
                 ]
             },
             "Reason": {
@@ -7825,6 +8495,90 @@
                     "team"
                 ]
             },
+            "RideShelter": {
+                "type": "object",
+                "properties": {
+                    "slug": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "free": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "free",
+                    "name",
+                    "slug"
+                ]
+            },
+            "RideTeam": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name"
+                ]
+            },
+            "Rider": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "place": {
+                        "type": "string"
+                    },
+                    "asked_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "bed_held": {
+                        "type": "boolean"
+                    },
+                    "held_at": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "ride_with": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "ride_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "comes_along": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "asked_at",
+                    "bed_held",
+                    "comes_along",
+                    "held_at",
+                    "id",
+                    "name",
+                    "place",
+                    "ride_at",
+                    "ride_with"
+                ]
+            },
             "Role": {
                 "enum": [
                     "intake_worker",
@@ -8127,6 +8881,46 @@
                     "name",
                     "protected",
                     "rooms",
+                    "slug"
+                ]
+            },
+            "ShelterTonight": {
+                "type": "object",
+                "properties": {
+                    "slug": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "protected": {
+                        "type": "boolean"
+                    },
+                    "free": {
+                        "type": "integer"
+                    },
+                    "extra": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ExtraTonight"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "mine": {
+                        "type": "boolean"
+                    },
+                    "show_extra_beds": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "extra",
+                    "free",
+                    "mine",
+                    "name",
+                    "protected",
+                    "show_extra_beds",
                     "slug"
                 ]
             },
@@ -8762,6 +9556,124 @@
                     "me",
                     "name",
                     "short"
+                ]
+            },
+            "TeamRide": {
+                "type": "object",
+                "properties": {
+                    "first": {
+                        "type": "string"
+                    },
+                    "more": {
+                        "type": "integer"
+                    },
+                    "site": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "arrives_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "arrives_at",
+                    "first",
+                    "more",
+                    "site"
+                ]
+            },
+            "TeamRidePlan": {
+                "type": "object",
+                "properties": {
+                    "now": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "timezone": {
+                        "type": "string"
+                    },
+                    "team": {
+                        "$ref": "#/components/schemas/RideTeam"
+                    },
+                    "people": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Rider"
+                        }
+                    },
+                    "shelters": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RideShelter"
+                        }
+                    },
+                    "to": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "arrives_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "arrives_at",
+                    "now",
+                    "people",
+                    "shelters",
+                    "team",
+                    "timezone",
+                    "to"
+                ]
+            },
+            "TeamTonight": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "ride": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/TeamRide"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "hands_out": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Gift"
+                        }
+                    },
+                    "back_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "seen_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "offline": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "back_at",
+                    "hands_out",
+                    "id",
+                    "name",
+                    "offline",
+                    "ride",
+                    "seen_at"
                 ]
             },
             "ToStart": {

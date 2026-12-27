@@ -27,6 +27,8 @@ def offer(room: str, kind: str, waiting: Iterable[Waiter]) -> list[Waiter]:
     def suits(item: Waiter) -> bool:
         if room in item.apart_from:
             return False
+        if kind == "extra":  # One hall for every single guest.
+            return True
         return not item.fits or kind in item.fits or (is_step_free and item.step_free)
 
     def place(item: Waiter) -> tuple[bool, int, datetime]:

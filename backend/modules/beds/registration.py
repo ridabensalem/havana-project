@@ -262,7 +262,7 @@ def suggest_for(site: SiteName, who_id: UUID) -> list[suggestions.Suggestion]:
     )
     fits = set(entry.fits) if entry else set()
     if last:
-        fits.add(last.bed.room.kind)
+        fits.update({last.bed.room.kind} - {RoomKind.EXTRA})
     with rls.system():
         facts = guests.facts(guest_id) if guest_id else guests.Facts()
         family = who_has_a_bed(facts.family, clock.now())

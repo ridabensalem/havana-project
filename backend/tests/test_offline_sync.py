@@ -645,7 +645,9 @@ class TestRowLevelSecurity:
     def test_other_roles(self, world, phone, role):
         phone.send(phone.write(wants_bed=True))
         user = world.staff(role)
-        assert [self.seen_by(user, model) for model in (Contact, SyncAction, Team)] == [0, 0, 0]
+        # A manager sees who asked for a bed, and still not what the phone wrote.
+        asked = int(role == Role.SHELTER_MANAGER)
+        assert [self.seen_by(user, model) for model in (Contact, SyncAction)] == [asked, 0]
         desk = role in (Role.INTAKE_WORKER, Role.SHELTER_MANAGER)
         assert self.seen_by(user, BedAsk) == desk
 

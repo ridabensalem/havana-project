@@ -5,6 +5,7 @@ import {
   Api,
   background,
   Board,
+  BoardRoomKind,
   board as getBoard,
   BoardBed,
   BoardRoom,
@@ -16,7 +17,6 @@ import {
   isNoAnswer,
   markBedReady,
   releaseBed,
-  RoomKind,
   Waiting,
   Who,
 } from 'api';
@@ -42,7 +42,9 @@ interface Asked {
 const PROBLEMS: readonly string[] = ['guest_has_bed', 'bed_not_ready'];
 
 /** If nobody has asked yet which rooms suit someone, staff see them for every free bed. */
-const suits = ({ fits }: Waiting, kind: RoomKind) => !fits.length || fits.includes(kind);
+const suits = ({ fits, who }: Waiting, kind: BoardRoomKind) =>
+  // The extra beds of a cold night are in one hall, so not for a family.
+  kind === 'extra' ? who.type === 'guest' : !fits.length || fits.includes(kind);
 
 /** What the bed board knows. A bed changes on screen only after the server says so. */
 @Injectable()
